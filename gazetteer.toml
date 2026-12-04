@@ -1,0 +1,27 @@
+# Generic place/person surfaces for Stage 4 auto-mentions (UTF-8 exact match in originals).
+# Override with UKE_GAZETTEER_PATH. Does not merge identities on name alone.
+
+[[entry]]
+id = "sinjar"
+kind = "place"
+variants = ["سنجار"]
+
+[[entry]]
+id = "nineveh"
+kind = "place"
+variants = ["نينوى"]
+
+[[entry]]
+id = "baghdad"
+kind = "place"
+variants = ["بغداد"]
+
+[[entry]]
+id = "iraq"
+kind = "place"
+variants = ["العراق"]
+
+[[entry]]
+id = "dohuk"
+kind = "place"
+variants = ["دهوك"]

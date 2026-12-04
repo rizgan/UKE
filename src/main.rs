@@ -3,6 +3,7 @@ mod allowlist;
 mod bm25;
 mod candidates;
 mod config;
+mod entities;
 mod extract;
 mod hash;
 mod import_doc;
@@ -146,6 +147,125 @@ enum Commands {
         candidate_id: String,
         #[arg(long)]
         json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 4: построить grounded-упоминания (speakers/aliases/gazetteer) по текущим версиям.
+    MentionsBuild {
+        #[arg(long, alias = "source")]
+        archive: Option<String>,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Список entity_mention.
+    MentionsList {
+        #[arg(long, default_value = "all")]
+        kind: String,
+        #[arg(long, default_value = "all")]
+        status: String,
+        #[arg(long, alias = "source")]
+        archive: Option<String>,
+        #[arg(long, default_value = "50")]
+        limit: usize,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Прочитать mention(ы) по id (batch через запятую).
+    MentionsRead {
+        /// Один id или несколько через запятую.
+        mention_ids: String,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Открыть evidence mention (quote URI + исходное написание).
+    MentionsOpen {
+        mention_id: String,
+        #[arg(long, default_value = "64")]
+        margin: usize,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Кураторское grounded-упоминание по байтовым границам текущей версии.
+    MentionsAdd {
+        #[arg(long, alias = "source")]
+        archive: String,
+        #[arg(long)]
+        byte_start: usize,
+        #[arg(long)]
+        byte_end: usize,
+        #[arg(long, default_value = "person")]
+        kind: String,
+        #[arg(long)]
+        entity: Option<String>,
+        /// Пометить assignment как accepted.
+        #[arg(long)]
+        accept: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Список entity.
+    EntitiesList {
+        #[arg(long, default_value = "all")]
+        kind: String,
+        #[arg(long, default_value = "all")]
+        status: String,
+        #[arg(long, default_value = "50")]
+        limit: usize,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Разрешение поверхности: сущности/упоминания и ambiguous при нескольких identity.
+    EntitiesResolve {
+        surface: String,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Ручная привязка mention → entity (без авто-merge по имени).
+    EntitiesAssign {
+        #[arg(long)]
+        mention: String,
+        #[arg(long)]
+        entity: Option<String>,
+        #[arg(long)]
+        new: bool,
+        #[arg(long)]
+        accept: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Слить entity from → into (атомарно; обратимо через entities-undo-merge).
+    EntitiesMerge {
+        #[arg(long)]
+        from: String,
+        #[arg(long)]
+        into: String,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Откатить merge по decision_id (отказ при конфликтующих правках после merge).
+    EntitiesUndoMerge {
+        #[arg(long)]
+        decision: String,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Выделить mention в отдельную (или указанную) entity.
+    EntitiesSplit {
+        #[arg(long)]
+        mention: String,
+        #[arg(long)]
+        entity: Option<String>,
+        /// Создать новую entity (по умолчанию, если --entity не задан).
+        #[arg(long)]
+        new: bool,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -382,6 +502,169 @@ async fn main() -> Result<()> {
             let db = SurrealHttp::new(cfg.clone())?;
             candidates::read_candidate(&db, &cfg, &candidate_id, json).await
         }
+        Commands::MentionsBuild { archive, database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let aliases =
+                aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
+            let gazetteer = entities::Gazetteer::load(&entities::default_gazetteer_path())
+                .context("gazetteer")?;
+            let report = entities::build_mentions(
+                &db,
+                &cfg,
+                &aliases,
+                &gazetteer,
+                archive.as_deref(),
+            )
+            .await?;
+            println!(
+                "archives={} mentions_upserted={} preserved={} entities_touched={}",
+                report.archives,
+                report.mentions_upserted,
+                report.preserved_assignments,
+                report.entities_upserted
+            );
+            Ok(())
+        }
+        Commands::MentionsList {
+            kind,
+            status,
+            archive,
+            limit,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            entities::list_mentions(
+                &db,
+                &cfg,
+                Some(&kind),
+                Some(&status),
+                archive.as_deref(),
+                limit,
+                json,
+            )
+            .await
+        }
+        Commands::MentionsRead {
+            mention_ids,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let ids: Vec<String> = mention_ids
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            entities::read_mentions(&db, &cfg, &ids, json).await
+        }
+        Commands::MentionsOpen {
+            mention_id,
+            margin,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            entities::open_mention(&db, &cfg, &mention_id, margin).await
+        }
+        Commands::MentionsAdd {
+            archive,
+            byte_start,
+            byte_end,
+            kind,
+            entity,
+            accept,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let mid = entities::add_curator_mention(
+                &db,
+                &cfg,
+                &archive,
+                byte_start,
+                byte_end,
+                &kind,
+                entity.as_deref(),
+                accept,
+            )
+            .await?;
+            println!("{mid}");
+            Ok(())
+        }
+        Commands::EntitiesList {
+            kind,
+            status,
+            limit,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            entities::list_entities(&db, &cfg, Some(&kind), Some(&status), limit, json).await
+        }
+        Commands::EntitiesResolve {
+            surface,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            entities::resolve_surface(&db, &cfg, &surface, json).await
+        }
+        Commands::EntitiesAssign {
+            mention,
+            entity,
+            new,
+            accept,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let eid =
+                entities::assign_mention(&db, &cfg, &mention, entity.as_deref(), new, accept)
+                    .await?;
+            println!("assigned {mention} -> {eid}");
+            Ok(())
+        }
+        Commands::EntitiesMerge {
+            from,
+            into,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let _ = entities::merge_entities(&db, &cfg, &from, &into).await?;
+            Ok(())
+        }
+        Commands::EntitiesUndoMerge {
+            decision,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            entities::undo_merge(&db, &cfg, &decision).await
+        }
+        Commands::EntitiesSplit {
+            mention,
+            entity,
+            new,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let use_new = new || entity.is_none();
+            let eid =
+                entities::split_mention(&db, &cfg, &mention, use_new, entity.as_deref()).await?;
+            println!("split {mention} -> {eid}");
+            Ok(())
+        }
     }
 }
 
@@ -474,11 +757,17 @@ async fn cmd_smoke_test() -> Result<()> {
     uri.validate_context(&raw, context, 64)?;
     let selection = paragraph::slice_utf8(&raw, byte_start, byte_end)?;
     assert_eq!(selection, context);
+    let aliases =
+        aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
+    let gazetteer =
+        entities::Gazetteer::load(&entities::default_gazetteer_path()).context("gazetteer")?;
+    let ent = entities::build_mentions(&db, &cfg, &aliases, &gazetteer, Some(archive)).await?;
     println!(
-        "smoke ok: imported={} skipped={} quote_bytes={}",
+        "smoke ok: imported={} skipped={} quote_bytes={} mentions={}",
         run.imported,
         run.skipped,
-        uri.byte_end - uri.byte_start
+        uri.byte_end - uri.byte_start,
+        ent.mentions_upserted + ent.preserved_assignments
     );
     Ok(())
 }

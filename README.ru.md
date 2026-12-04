@@ -1,4 +1,4 @@
-# UKE — пилот Sinjar (8 статей): этап 1 + этап 2 (поиск) + этап 3 (извлечение)
+# UKE — пилот Sinjar (8 статей): этап 1 + этап 2 (поиск) + этап 3 (извлечение) + этап 4 (сущности)
 
 Локальный корпус из восьми markdown-файлов с **числовыми** именами в `tmp/`, версионирование по **SHA256 сырых UTF-8 байт**, абзацы с **байтовыми границами** (включая CRLF и арабский текст), устойчивые URI цитат `uke://quote/...`, журнал импорта.
 
@@ -33,6 +33,7 @@ cargo run -- import
 | `UKE_SURREAL_DB` | БД пилота, по умолчанию `pilot` |
 | `UKE_CORPUS_ID` | идентификатор корпуса, по умолчанию `sinjar-pilot-8` |
 | `UKE_ALIASES_PATH` | путь к TOML алиасов (по умолчанию `./aliases.toml`) |
+| `UKE_GAZETTEER_PATH` | путь к TOML gazetteer этапа 4 (по умолчанию `./gazetteer.toml`) |
 
 ## Allowlist (archive_id)
 
@@ -44,7 +45,7 @@ cargo run -- import
 
 | Таблица | Назначение |
 |---------|------------|
-| `meta` | версии схемы `uke-stage1-v1` / `uke-stage3-v1` |
+| `meta` | версии схемы `uke-stage1-v1` / `uke-stage3-v1` / `uke-stage4-v1` |
 | `corpus` | `corpus_id` |
 | `archive` | `archive_id` + basename |
 | `doc_version` | неизменяемая версия: `version_sha256`, `byte_len`, `raw_utf8` + `raw_b64` (точные байты; чтение предпочитает `raw_b64`) |
@@ -122,6 +123,40 @@ cargo run -- extract --database extract_smoke --archive 99593
 | `extraction_doc` | статус по (run, archive, version) — resume |
 | `statement_candidate` | grounded кандидат + quote_uri |
 
+## Этап 4 — grounded-упоминания и разрешение сущностей
+
+Источник: **текущие** версии в SurrealDB. Автоматические упоминания людей/мест строятся из:
+
+1. `speaker` кандидатов этапа 3 (только точное исходное написание в байтах версии);
+2. арабских вариантов `[[phrase_group]]` из `aliases.toml`;
+3. настраиваемого `gazetteer.toml` (`UKE_GAZETTEER_PATH`).
+
+Имена сохраняются **как в оригинале** с URI `uke://quote/{corpus}/{archive}/{version}/{byte_start}/{byte_end}`. Одинаковое написание **не** сливает identity автоматически (`entities-resolve` помечает `ambiguous=true` при нескольких сущностях). Кураторские решения (`accepted`, merge/split/assign) сохраняются при повторном `mentions-build` (стабильные `mention_id` / `entity_id`).
+
+```powershell
+cargo run -- init-schema
+cargo run -- mentions-build
+cargo run -- mentions-build --archive 99593 --database entities_smoke
+cargo run -- mentions-list --json
+cargo run -- mentions-list --kind place --status suggested --limit 20
+cargo run -- mentions-read men_<id> --json
+cargo run -- mentions-read men_<id1>,men_<id2> --json
+cargo run -- mentions-open men_<id>
+cargo run -- mentions-add --archive 99593 --byte-start 1448 --byte-end 1494 --kind place --accept
+cargo run -- entities-list --json
+cargo run -- entities-resolve "سنجار" --json
+cargo run -- entities-assign --mention men_<id> --entity ent_gz_sinjar --accept
+cargo run -- entities-assign --mention men_<id> --new --accept
+cargo run -- entities-merge --from ent_<a> --into ent_<b>
+cargo run -- entities-split --mention men_<id> --new
+```
+
+| Таблица | Назначение |
+|---------|------------|
+| `entity` | стабильная identity (`suggested` / `accepted` / `merged`) |
+| `entity_mention` | grounded span + surface + `entity_id` + source |
+| `entity_decision` | история assign / merge / split |
+
 ## Команды CLI
 
 ```powershell
@@ -133,6 +168,9 @@ cargo run -- search "..."          # этап 2
 cargo run -- extract               # этап 3
 cargo run -- candidates-list
 cargo run -- candidates-read <id>
+cargo run -- mentions-build          # этап 4
+cargo run -- mentions-list --json
+cargo run -- entities-resolve "..."
 cargo run -- run-log --limit 30
 cargo run -- quote-create --corpus sinjar-pilot-8 --archive 99593 --byte-start 1448 --byte-end 1494 --context "خطة لبناء 100 منزل في سنجار"
 cargo run -- quote-open "uke://quote/..."

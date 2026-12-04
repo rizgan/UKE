@@ -48,6 +48,8 @@ pub struct AliasIndex {
     /// Cyrillic alias surface forms (length ≥ 4) for bounded spelling match
     cyrillic_alias_forms: Vec<String>,
     phrases: Vec<PhraseEntry>,
+    /// Original TOML surface strings per phrase key (for evidence-grounded mentions).
+    phrase_surfaces: HashMap<String, Vec<String>>,
     max_phrase_len: usize,
 }
 
@@ -84,6 +86,7 @@ impl AliasIndex {
         }
 
         let mut phrases = Vec::new();
+        let mut phrase_surfaces: HashMap<String, Vec<String>> = HashMap::new();
         let mut max_phrase_len = 0usize;
         for (idx, group) in file.phrase_group.into_iter().enumerate() {
             if group.variants.is_empty() {
@@ -94,7 +97,11 @@ impl AliasIndex {
                 .unwrap_or_else(|| format!("phrase_{idx}"));
             let key = phrase_key(&id);
             let mut sequences = Vec::new();
+            let mut surfaces = Vec::new();
             for variant in &group.variants {
+                if !variant.trim().is_empty() && !surfaces.iter().any(|s| s == variant) {
+                    surfaces.push(variant.clone());
+                }
                 let seq: Vec<String> = tokenize(variant);
                 for expanded in equivalent_local_phrase_sequences(&seq) {
                     if expanded.len() < 2 {
@@ -109,6 +116,7 @@ impl AliasIndex {
             if sequences.is_empty() {
                 continue;
             }
+            phrase_surfaces.insert(key.clone(), surfaces);
             phrases.push(PhraseEntry { key, sequences });
         }
 
@@ -122,6 +130,7 @@ impl AliasIndex {
             canonical,
             cyrillic_alias_forms,
             phrases,
+            phrase_surfaces,
             max_phrase_len,
         })
     }
@@ -232,6 +241,19 @@ impl AliasIndex {
             .iter()
             .find(|p| p.key == key)
             .map(|p| p.sequences.clone())
+            .unwrap_or_default()
+    }
+
+    /// All phrase group keys (`pg:…`) in load order.
+    pub fn all_phrase_keys(&self) -> Vec<String> {
+        self.phrases.iter().map(|p| p.key.clone()).collect()
+    }
+
+    /// Original surface variants for a phrase key (from TOML), not only token sequences.
+    pub fn phrase_surface_variants(&self, key: &str) -> Vec<String> {
+        self.phrase_surfaces
+            .get(key)
+            .cloned()
             .unwrap_or_default()
     }
 
