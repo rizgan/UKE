@@ -1,0 +1,1554 @@
+//! Stage 3 — Rust orchestration of Python LangExtract against SurrealDB current docs.
+
+use crate::allowlist;
+use crate::config::Config;
+use crate::hash::sha256_hex;
+use crate::import_doc::{fetch_version_raw, resolve_current_version};
+use crate::paragraph::validate_utf8_quote_range;
+use crate::quote::QuoteUri;
+use crate::surreal::{SurrealHttp, json_string};
+use anyhow::{Context, Result, bail};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::Duration;
+use uuid::Uuid;
+
+const TXN_MAX_ATTEMPTS: u32 = 6;
+const TXN_RETRY_BASE_MS: u64 = 40;
+
+#[derive(Clone, Debug)]
+pub struct ExtractOptions {
+    pub archive_id: Option<String>,
+    pub run_id: Option<String>,
+    pub model_id: String,
+    pub base_url: String,
+    pub api_key: String,
+    pub python: PathBuf,
+    pub max_char_buffer: usize,
+}
+
+#[derive(Debug, Default)]
+pub struct ExtractReport {
+    pub run_id: String,
+    pub processed: usize,
+    pub skipped: usize,
+    pub failed: usize,
+    pub candidates: usize,
+}
+
+#[derive(Debug, Deserialize)]
+struct WorkerResponse {
+    ok: bool,
+    #[serde(default)]
+    error: Option<String>,
+    #[serde(default)]
+    model_id: Option<String>,
+    #[serde(default)]
+    prompt_id: Option<String>,
+    #[serde(default)]
+    prompt_sha256: Option<String>,
+    #[serde(default)]
+    candidates: Vec<WorkerCandidate>,
+    #[serde(default)]
+    rejected: Vec<Value>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone)]
+struct WorkerCandidate {
+    byte_start: usize,
+    byte_end: usize,
+    statement_ar: String,
+    #[serde(default)]
+    evidence_ar: Option<String>,
+    #[serde(default)]
+    speaker: Option<String>,
+    #[serde(default)]
+    polarity: String,
+    #[serde(default)]
+    modality: String,
+    #[serde(default)]
+    original_date: Option<String>,
+    #[serde(default)]
+    status: String,
+}
+
+pub fn default_python() -> PathBuf {
+    if let Ok(p) = std::env::var("UKE_PYTHON") {
+        return PathBuf::from(p);
+    }
+    let win = PathBuf::from(".venv/Scripts/python.exe");
+    if win.exists() {
+        return win;
+    }
+    let unix = PathBuf::from(".venv/bin/python");
+    if unix.exists() {
+        return unix;
+    }
+    PathBuf::from("python")
+}
+
+pub async fn extract_corpus(
+    db: &SurrealHttp,
+    cfg: &Config,
+    opts: &ExtractOptions,
+) -> Result<ExtractReport> {
+    let archives = resolve_archives(opts.archive_id.as_deref())?;
+    let run_id = opts
+        .run_id
+        .clone()
+        .unwrap_or_else(|| Uuid::new_v4().to_string());
+
+    // Resolve installed prompt once up front (including full-skip runs) so resume
+    // compatibility is checked before any candidate writes.
+    let installed = resolve_installed_prompt(&opts.python)?;
+    upsert_extraction_run(
+        db,
+        cfg,
+        &run_id,
+        &opts.model_id,
+        &opts.base_url,
+        "running",
+        None,
+        &installed.prompt_id,
+        &installed.prompt_sha256,
+        &installed.prompt_sha256_legacy,
+    )
+    .await?;
+
+    let mut report = ExtractReport {
+        run_id: run_id.clone(),
+        ..Default::default()
+    };
+    let mut hard_fail: Option<String> = None;
+
+    for archive_id in archives {
+        match extract_one_doc(db, cfg, opts, &run_id, &archive_id, &installed).await {
+            Ok(DocOutcome::Skipped) => report.skipped += 1,
+            Ok(DocOutcome::Done { candidates }) => {
+                report.processed += 1;
+                report.candidates += candidates;
+            }
+            Err(e) => {
+                report.failed += 1;
+                eprintln!("extract {archive_id}: {e:#}");
+                let msg = e.to_string();
+                let _ = mark_extraction_doc(
+                    db,
+                    cfg,
+                    &run_id,
+                    &archive_id,
+                    "",
+                    "failed",
+                    0,
+                    0,
+                    Some(&msg),
+                )
+                .await;
+                // Material infrastructure failures (LLM down, worker crash) stop the batch.
+                if is_material_failure(&e) {
+                    hard_fail = Some(msg);
+                    break;
+                }
+            }
+        }
+    }
+
+    let status = if hard_fail.is_some() || report.failed > 0 {
+        "failed"
+    } else {
+        "completed"
+    };
+    upsert_extraction_run(
+        db,
+        cfg,
+        &run_id,
+        &opts.model_id,
+        &opts.base_url,
+        status,
+        hard_fail.as_deref(),
+        &installed.prompt_id,
+        &installed.prompt_sha256,
+        &installed.prompt_sha256_legacy,
+    )
+    .await?;
+
+    if let Some(msg) = hard_fail {
+        bail!("extraction aborted: {msg}");
+    }
+    partial_failure_error(report.failed)?;
+    Ok(report)
+}
+
+enum DocOutcome {
+    Skipped,
+    Done { candidates: usize },
+}
+
+async fn extract_one_doc(
+    db: &SurrealHttp,
+    cfg: &Config,
+    opts: &ExtractOptions,
+    run_id: &str,
+    archive_id: &str,
+    installed: &InstalledPrompt,
+) -> Result<DocOutcome> {
+    let version_sha = resolve_current_version(db, &cfg.corpus_id, archive_id)
+        .await
+        .with_context(|| format!("doc_current missing for {archive_id}"))?;
+
+    if doc_already_done(db, cfg, run_id, archive_id, &version_sha).await? {
+        return Ok(DocOutcome::Skipped);
+    }
+
+    let (raw, _byte_len) =
+        fetch_version_raw(db, &cfg.corpus_id, archive_id, &version_sha).await?;
+    let text = std::str::from_utf8(&raw).context("doc_version raw is not UTF-8")?;
+
+    let worker = invoke_python_worker(opts, text)?;
+    if !worker.ok {
+        bail!(
+            "langextract worker failed: {}",
+            worker.error.unwrap_or_else(|| "unknown".into())
+        );
+    }
+    assert_worker_matches_installed(installed, &worker)?;
+
+    let model_id = worker
+        .model_id
+        .clone()
+        .unwrap_or_else(|| opts.model_id.clone());
+
+    let mut validated = Vec::new();
+    for cand in &worker.candidates {
+        match validate_candidate(&raw, cfg, archive_id, &version_sha, cand) {
+            Ok(v) => validated.push(v),
+            Err(e) => eprintln!("reject {archive_id} span: {e:#}"),
+        }
+    }
+    let rejected_count = worker.rejected.len() + (worker.candidates.len() - validated.len());
+
+    // Persist the installed (resolved) digest, not a post-hoc worker guess.
+    persist_doc_transaction(
+        db,
+        cfg,
+        run_id,
+        archive_id,
+        &version_sha,
+        &model_id,
+        &installed.prompt_id,
+        &installed.prompt_sha256,
+        &validated,
+        rejected_count,
+    )
+    .await?;
+
+    Ok(DocOutcome::Done {
+        candidates: validated.len(),
+    })
+}
+
+#[derive(Clone)]
+struct ValidatedCandidate {
+    byte_start: usize,
+    byte_end: usize,
+    quote_uri: String,
+    statement_ar: String,
+    evidence_ar: Option<String>,
+    speaker: Option<String>,
+    polarity: String,
+    modality: String,
+    original_date: Option<String>,
+}
+
+fn validate_candidate(
+    raw: &[u8],
+    cfg: &Config,
+    archive_id: &str,
+    version_sha: &str,
+    cand: &WorkerCandidate,
+) -> Result<ValidatedCandidate> {
+    validate_utf8_quote_range(raw, cand.byte_start, cand.byte_end)?;
+    let slice = raw
+        .get(cand.byte_start..cand.byte_end)
+        .context("byte range OOB")?;
+    let got = std::str::from_utf8(slice).context("slice utf8")?;
+    if got != cand.statement_ar {
+        bail!("statement_ar does not match exact UTF-8 bytes at claimed span");
+    }
+    if let Some(ev) = &cand.evidence_ar {
+        if !ev.is_empty() {
+            let full = std::str::from_utf8(raw).context("raw utf8")?;
+            if !full.contains(ev.as_str()) {
+                bail!("evidence_ar is not an exact substring of the document");
+            }
+        }
+    }
+    let uri = QuoteUri {
+        corpus_id: cfg.corpus_id.clone(),
+        archive_id: archive_id.to_string(),
+        version_sha256: version_sha.to_string(),
+        byte_start: cand.byte_start,
+        byte_end: cand.byte_end,
+    };
+    uri.validate_against_version(raw.len(), version_sha)?;
+    Ok(ValidatedCandidate {
+        byte_start: cand.byte_start,
+        byte_end: cand.byte_end,
+        quote_uri: uri.to_string(),
+        statement_ar: cand.statement_ar.clone(),
+        evidence_ar: cand.evidence_ar.clone().filter(|s| !s.is_empty()),
+        speaker: cand.speaker.clone().filter(|s| !s.is_empty()),
+        polarity: if cand.polarity.is_empty() {
+            "unknown".into()
+        } else {
+            cand.polarity.clone()
+        },
+        modality: if cand.modality.is_empty() {
+            "unknown".into()
+        } else {
+            cand.modality.clone()
+        },
+        original_date: cand.original_date.clone().filter(|s| !s.is_empty()),
+    })
+}
+
+fn candidate_id_for(
+    run_id: &str,
+    corpus_id: &str,
+    archive_id: &str,
+    version_sha: &str,
+    cand: &WorkerCandidate,
+) -> String {
+    let key = format!(
+        "{run_id}|{corpus_id}|{archive_id}|{version_sha}|{}|{}|{}",
+        cand.byte_start, cand.byte_end, cand.statement_ar
+    );
+    sha256_hex(key.as_bytes())
+}
+
+fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<WorkerResponse> {
+    let req = json!({
+        "text": text,
+        "model_id": opts.model_id,
+        "base_url": opts.base_url,
+        "api_key": opts.api_key,
+        "max_char_buffer": opts.max_char_buffer,
+    });
+    let mut cmd = Command::new(&opts.python);
+    cmd.arg("-m")
+        .arg("uke_extract")
+        .current_dir(python_root())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .env("PYTHONUTF8", "1")
+        .env("PYTHONIOENCODING", "utf-8");
+
+    let mut child = cmd.spawn().with_context(|| {
+        format!(
+            "failed to spawn {} -m uke_extract (create .venv / set UKE_PYTHON)",
+            opts.python.display()
+        )
+    })?;
+    {
+        let stdin = child.stdin.as_mut().context("worker stdin")?;
+        stdin.write_all(serde_json::to_string(&req)?.as_bytes())?;
+    }
+    let output = child.wait_with_output().context("worker wait")?;
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    if stdout.trim().is_empty() {
+        bail!(
+            "python worker produced no stdout (status={}): {stderr}",
+            output.status
+        );
+    }
+    let parsed: WorkerResponse = serde_json::from_str(stdout.trim()).with_context(|| {
+        format!(
+            "parse worker JSON failed; stderr={stderr}; stdout_prefix={}",
+            stdout.chars().take(400).collect::<String>()
+        )
+    })?;
+    if !parsed.ok && parsed.error.as_deref().is_some_and(|e| is_llm_transport_error(e)) {
+        bail!(
+            "LLM backend unreachable or failed: {}",
+            parsed.error.unwrap_or_default()
+        );
+    }
+    Ok(parsed)
+}
+
+fn python_root() -> PathBuf {
+    // Prefer repo-local python/ package root (parent of uke_extract).
+    let local = PathBuf::from("python");
+    if local.join("uke_extract").exists() {
+        return local;
+    }
+    PathBuf::from(".")
+}
+
+fn is_llm_transport_error(msg: &str) -> bool {
+    let m = msg.to_ascii_lowercase();
+    m.contains("connection")
+        || m.contains("connect")
+        || m.contains("timed out")
+        || m.contains("timeout")
+        || m.contains("10061")
+        || m.contains("refused")
+        || m.contains("api connection")
+}
+
+fn is_material_failure(err: &anyhow::Error) -> bool {
+    let s = format!("{err:#}").to_ascii_lowercase();
+    s.contains("llm backend")
+        || s.contains("langextract worker failed")
+        || s.contains("failed to spawn")
+        || s.contains("python worker produced no stdout")
+}
+
+async fn persist_doc_transaction(
+    db: &SurrealHttp,
+    cfg: &Config,
+    run_id: &str,
+    archive_id: &str,
+    version_sha: &str,
+    model_id: &str,
+    prompt_id: &str,
+    prompt_sha256: &str,
+    validated: &[ValidatedCandidate],
+    rejected_count: usize,
+) -> Result<()> {
+    let mut attempt = 0u32;
+    loop {
+        attempt += 1;
+        match persist_doc_once(
+            db,
+            cfg,
+            run_id,
+            archive_id,
+            version_sha,
+            model_id,
+            prompt_id,
+            prompt_sha256,
+            validated,
+            rejected_count,
+        )
+        .await
+        {
+            Ok(()) => return Ok(()),
+            Err(e) if is_transaction_conflict(&e) && attempt < TXN_MAX_ATTEMPTS => {
+                tokio::time::sleep(Duration::from_millis(TXN_RETRY_BASE_MS * u64::from(attempt)))
+                    .await;
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+async fn persist_doc_once(
+    db: &SurrealHttp,
+    cfg: &Config,
+    run_id: &str,
+    archive_id: &str,
+    version_sha: &str,
+    model_id: &str,
+    prompt_id: &str,
+    prompt_sha256: &str,
+    validated: &[ValidatedCandidate],
+    rejected_count: usize,
+) -> Result<()> {
+    let doc_rid = extraction_doc_rid(run_id, &cfg.corpus_id, archive_id, version_sha);
+    let mut body = String::new();
+    for cand in validated {
+        let wid = WorkerCandidate {
+            byte_start: cand.byte_start,
+            byte_end: cand.byte_end,
+            statement_ar: cand.statement_ar.clone(),
+            evidence_ar: cand.evidence_ar.clone(),
+            speaker: cand.speaker.clone(),
+            polarity: cand.polarity.clone(),
+            modality: cand.modality.clone(),
+            original_date: cand.original_date.clone(),
+            status: "candidate".into(),
+        };
+        let cid = candidate_id_for(run_id, &cfg.corpus_id, archive_id, version_sha, &wid);
+        let rid = format!("statement_candidate:`{cid}`");
+        // Preserve non-candidate evidence status and original created_at on races/retries.
+        body.push_str(&format!(
+            "UPSERT {rid} SET \
+                candidate_id = {}, \
+                run_id = {}, \
+                corpus_id = {}, \
+                archive_id = {}, \
+                version_sha256 = {}, \
+                byte_start = {}, \
+                byte_end = {}, \
+                quote_uri = {}, \
+                statement_ar = {}, \
+                evidence_ar = {}, \
+                speaker = {}, \
+                polarity = {}, \
+                modality = {}, \
+                original_date = {}, \
+                model_id = {}, \
+                prompt_id = {}, \
+                prompt_sha256 = {}, \
+                status = status OR 'candidate', \
+                created_at = created_at OR time::now();\n",
+            json_string(&cid),
+            json_string(run_id),
+            json_string(&cfg.corpus_id),
+            json_string(archive_id),
+            json_string(version_sha),
+            cand.byte_start,
+            cand.byte_end,
+            json_string(&cand.quote_uri),
+            json_string(&cand.statement_ar),
+            opt_str(cand.evidence_ar.as_deref()),
+            opt_str(cand.speaker.as_deref()),
+            json_string(&cand.polarity),
+            json_string(&cand.modality),
+            opt_str(cand.original_date.as_deref()),
+            json_string(model_id),
+            json_string(prompt_id),
+            json_string(prompt_sha256),
+        ));
+        let quote_key = QuoteUri {
+            corpus_id: cfg.corpus_id.clone(),
+            archive_id: archive_id.to_string(),
+            version_sha256: version_sha.to_string(),
+            byte_start: cand.byte_start,
+            byte_end: cand.byte_end,
+        }
+        .record_key();
+        let qrid = format!("quote:`{quote_key}`");
+        body.push_str(&format!(
+            "UPSERT {qrid} SET quote_uri = {}, corpus_id = {}, archive_id = {}, version_sha256 = {}, byte_start = {}, byte_end = {}, context_hint = {}, created_at = created_at OR time::now();\n",
+            json_string(&cand.quote_uri),
+            json_string(&cfg.corpus_id),
+            json_string(archive_id),
+            json_string(version_sha),
+            cand.byte_start,
+            cand.byte_end,
+            json_string(&cand.statement_ar),
+        ));
+    }
+
+    body.push_str(&format!(
+        "UPSERT {doc_rid} SET \
+            run_id = {}, corpus_id = {}, archive_id = {}, version_sha256 = {}, \
+            status = 'completed', candidate_count = {}, rejected_count = {}, \
+            message = NONE, started_at = started_at OR time::now(), finished_at = time::now();\n",
+        json_string(run_id),
+        json_string(&cfg.corpus_id),
+        json_string(archive_id),
+        json_string(version_sha),
+        validated.len(),
+        rejected_count,
+    ));
+
+    // Skip entire write if another worker already completed this (run, version) key.
+    let stmts = format!(
+        "BEGIN TRANSACTION;\n\
+LET $done = (SELECT * FROM {doc_rid} WHERE status = 'completed');\n\
+IF count($done) = 0 {{\n{body}}};\n\
+COMMIT TRANSACTION;"
+    );
+    db.sql(&stmts).await?;
+    Ok(())
+}
+
+fn opt_str(v: Option<&str>) -> String {
+    match v {
+        Some(s) => json_string(s),
+        None => "NONE".to_string(),
+    }
+}
+
+fn extraction_doc_rid(run_id: &str, corpus_id: &str, archive_id: &str, version_sha: &str) -> String {
+    let key = sha256_hex(format!("{run_id}|{corpus_id}|{archive_id}|{version_sha}").as_bytes());
+    format!("extraction_doc:`{key}`")
+}
+
+async fn doc_already_done(
+    db: &SurrealHttp,
+    cfg: &Config,
+    run_id: &str,
+    archive_id: &str,
+    version_sha: &str,
+) -> Result<bool> {
+    let q = format!(
+        "SELECT status FROM extraction_doc WHERE run_id = {} AND corpus_id = {} AND archive_id = {} AND version_sha256 = {} LIMIT 1;",
+        json_string(run_id),
+        json_string(&cfg.corpus_id),
+        json_string(archive_id),
+        json_string(version_sha),
+    );
+    let rows = db.sql(&q).await?;
+    let status = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first())
+        .and_then(|o| o.get("status"))
+        .and_then(|s| s.as_str());
+    Ok(status == Some("completed"))
+}
+
+async fn mark_extraction_doc(
+    db: &SurrealHttp,
+    cfg: &Config,
+    run_id: &str,
+    archive_id: &str,
+    version_sha: &str,
+    status: &str,
+    candidate_count: usize,
+    rejected_count: usize,
+    message: Option<&str>,
+) -> Result<()> {
+    let ver = if version_sha.is_empty() {
+        "unknown"
+    } else {
+        version_sha
+    };
+    let rid = extraction_doc_rid(run_id, &cfg.corpus_id, archive_id, ver);
+    let stmt = format!(
+        "UPSERT {rid} SET run_id = {}, corpus_id = {}, archive_id = {}, version_sha256 = {}, status = {}, candidate_count = {}, rejected_count = {}, message = {}, started_at = time::now(), finished_at = time::now();",
+        json_string(run_id),
+        json_string(&cfg.corpus_id),
+        json_string(archive_id),
+        json_string(ver),
+        json_string(status),
+        candidate_count,
+        rejected_count,
+        opt_str(message),
+    );
+    db.sql(&stmt).await?;
+    Ok(())
+}
+
+#[derive(Debug, Clone)]
+struct ExtractionRunRow {
+    corpus_id: String,
+    model_id: String,
+    model_base_url: String,
+    prompt_id: String,
+    prompt_sha256: String,
+}
+
+fn assert_run_compatible(
+    existing: &ExtractionRunRow,
+    corpus_id: &str,
+    model_id: &str,
+    base_url: &str,
+    prompt_id: &str,
+    prompt_sha256: &str,
+    prompt_sha256_legacy: &str,
+) -> Result<()> {
+    if existing.corpus_id != corpus_id {
+        bail!(
+            "run_id already bound to corpus_id={} (requested {})",
+            existing.corpus_id,
+            corpus_id
+        );
+    }
+    if existing.model_id != model_id {
+        bail!(
+            "incompatible model_id for run: existing={} requested={}",
+            existing.model_id,
+            model_id
+        );
+    }
+    if existing.model_base_url != base_url {
+        bail!(
+            "incompatible model_base_url for run: existing={} requested={}",
+            existing.model_base_url,
+            base_url
+        );
+    }
+    if !existing.prompt_id.is_empty()
+        && !prompt_id.is_empty()
+        && existing.prompt_id != prompt_id
+    {
+        bail!(
+            "incompatible prompt_id for run: existing={} requested={}",
+            existing.prompt_id,
+            prompt_id
+        );
+    }
+    if !prompt_sha_compatible(
+        &existing.prompt_sha256,
+        prompt_sha256,
+        prompt_sha256_legacy,
+    ) {
+        bail!(
+            "incompatible prompt_sha256 for run: existing={} requested={} (legacy={})",
+            existing.prompt_sha256,
+            prompt_sha256,
+            prompt_sha256_legacy
+        );
+    }
+    Ok(())
+}
+
+fn merge_prompt_provenance(
+    existing: Option<(&str, &str)>,
+    prompt_id: &str,
+    prompt_sha256: &str,
+) -> (String, String) {
+    // Preserve historically stored digests (incl. legacy) — no retroactive re-label.
+    match existing {
+        Some((epid, epsha)) if !epsha.is_empty() => (epid.to_string(), epsha.to_string()),
+        Some((epid, _)) if !epid.is_empty() && prompt_id.is_empty() => {
+            (epid.to_string(), prompt_sha256.to_string())
+        }
+        Some((epid, _)) if prompt_id.is_empty() => (epid.to_string(), prompt_sha256.to_string()),
+        _ => (prompt_id.to_string(), prompt_sha256.to_string()),
+    }
+}
+
+fn partial_failure_error(failed: usize) -> Result<()> {
+    if failed > 0 {
+        bail!("extract had {failed} failures");
+    }
+    Ok(())
+}
+
+async fn fetch_extraction_run(db: &SurrealHttp, run_id: &str) -> Result<Option<ExtractionRunRow>> {
+    let q = format!(
+        "SELECT corpus_id, model_id, model_base_url, prompt_id, prompt_sha256 FROM extraction_run WHERE run_id = {} LIMIT 1;",
+        json_string(run_id)
+    );
+    let rows = db.sql(&q).await?;
+    let Some(obj) = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first())
+        .cloned()
+    else {
+        return Ok(None);
+    };
+    if obj.is_null() {
+        return Ok(None);
+    }
+    Ok(Some(ExtractionRunRow {
+        corpus_id: obj
+            .get("corpus_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        model_id: obj
+            .get("model_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        model_base_url: obj
+            .get("model_base_url")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        prompt_id: obj
+            .get("prompt_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        prompt_sha256: obj
+            .get("prompt_sha256")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+    }))
+}
+
+async fn upsert_extraction_run(
+    db: &SurrealHttp,
+    cfg: &Config,
+    run_id: &str,
+    model_id: &str,
+    base_url: &str,
+    status: &str,
+    message: Option<&str>,
+    prompt_id: &str,
+    prompt_sha256: &str,
+    prompt_sha256_legacy: &str,
+) -> Result<()> {
+    let rid = format!("extraction_run:`{}`", run_id.replace('`', ""));
+    let finished = if status == "running" {
+        "NONE".to_string()
+    } else {
+        "time::now()".to_string()
+    };
+    let existing = fetch_extraction_run(db, run_id).await?;
+    if let Some(ref ex) = existing {
+        assert_run_compatible(
+            ex,
+            &cfg.corpus_id,
+            model_id,
+            base_url,
+            prompt_id,
+            prompt_sha256,
+            prompt_sha256_legacy,
+        )?;
+    }
+    let (final_prompt_id, final_prompt_sha) = merge_prompt_provenance(
+        existing
+            .as_ref()
+            .map(|e| (e.prompt_id.as_str(), e.prompt_sha256.as_str())),
+        prompt_id,
+        prompt_sha256,
+    );
+
+    let stmt = if existing.is_some() {
+        // Resume / finish: never reset started_at; keep merged prompt provenance.
+        format!(
+            "UPDATE {rid} SET corpus_id = {}, model_id = {}, model_base_url = {}, prompt_id = {}, prompt_sha256 = {}, status = {}, message = {}, finished_at = {finished};",
+            json_string(&cfg.corpus_id),
+            json_string(model_id),
+            json_string(base_url),
+            json_string(&final_prompt_id),
+            json_string(&final_prompt_sha),
+            json_string(status),
+            opt_str(message),
+        )
+    } else {
+        format!(
+            "CREATE {rid} SET run_id = {}, corpus_id = {}, model_id = {}, model_base_url = {}, prompt_id = {}, prompt_sha256 = {}, status = {}, message = {}, started_at = time::now(), finished_at = {finished};",
+            json_string(run_id),
+            json_string(&cfg.corpus_id),
+            json_string(model_id),
+            json_string(base_url),
+            json_string(&final_prompt_id),
+            json_string(&final_prompt_sha),
+            json_string(status),
+            opt_str(message),
+        )
+    };
+    db.sql(&stmt).await?;
+    Ok(())
+}
+
+fn resolve_archives(archive: Option<&str>) -> Result<Vec<String>> {
+    match archive {
+        None => Ok(allowlist::ARCHIVE_IDS
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect()),
+        Some(id) => {
+            if !allowlist::is_allowed_archive_id(id) {
+                // Stage 7 extensibility: still allow explicit id that is numeric-like,
+                // but pilot default remains the eight. Reject unknown unless all-digit.
+                if id.chars().all(|c| c.is_ascii_digit()) && !id.is_empty() {
+                    return Ok(vec![id.to_string()]);
+                }
+                bail!("archive_id not on allowlist and not extensible numeric id: {id}");
+            }
+            Ok(vec![id.to_string()])
+        }
+    }
+}
+
+fn is_transaction_conflict(err: &anyhow::Error) -> bool {
+    let s = format!("{err:#}").to_ascii_lowercase();
+    s.contains("transaction conflict") || s.contains("conflict on index")
+}
+
+#[derive(Debug, Clone)]
+struct InstalledPrompt {
+    prompt_id: String,
+    prompt_sha256: String,
+    prompt_sha256_legacy: String,
+}
+
+/// Instruction-only digests already stored on real Stage-3 runs remain compatible with the
+/// current instruction+examples digest; do not rewrite historical candidate rows.
+fn prompt_sha_compatible(existing: &str, requested: &str, legacy: &str) -> bool {
+    if existing.is_empty() || requested.is_empty() {
+        return true;
+    }
+    if existing == requested {
+        return true;
+    }
+    !legacy.is_empty() && (existing == legacy || requested == legacy)
+}
+
+fn assert_worker_matches_installed(
+    installed: &InstalledPrompt,
+    worker: &WorkerResponse,
+) -> Result<()> {
+    let wid = worker
+        .prompt_id
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .unwrap_or("uke-statement-v1");
+    if wid != installed.prompt_id {
+        bail!(
+            "worker prompt_id mismatch: installed={} worker={}",
+            installed.prompt_id,
+            wid
+        );
+    }
+    let wsha = worker.prompt_sha256.as_deref().unwrap_or("");
+    if wsha.is_empty() {
+        bail!("worker omitted prompt_sha256");
+    }
+    if wsha != installed.prompt_sha256
+        && (installed.prompt_sha256_legacy.is_empty() || wsha != installed.prompt_sha256_legacy)
+    {
+        bail!(
+            "worker prompt_sha256 mismatch: installed={} legacy={} worker={}",
+            installed.prompt_sha256,
+            installed.prompt_sha256_legacy,
+            wsha
+        );
+    }
+    Ok(())
+}
+
+fn resolve_installed_prompt(python: &Path) -> Result<InstalledPrompt> {
+    let out = Command::new(python)
+        .args([
+            "-c",
+            "from uke_extract.prompt import provenance; import json; print(json.dumps(provenance(), ensure_ascii=False))",
+        ])
+        .current_dir(python_root())
+        .env("PYTHONUTF8", "1")
+        .env("PYTHONIOENCODING", "utf-8")
+        .output()
+        .with_context(|| {
+            format!(
+                "failed to probe prompt provenance via {}",
+                python.display()
+            )
+        })?;
+    if !out.status.success() {
+        bail!(
+            "prompt provenance probe failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let meta: Value = serde_json::from_str(stdout.trim()).with_context(|| {
+        format!(
+            "parse prompt provenance JSON failed: {}",
+            stdout.chars().take(400).collect::<String>()
+        )
+    })?;
+    let prompt_id = meta
+        .get("prompt_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("uke-statement-v1")
+        .to_string();
+    let prompt_sha256 = meta
+        .get("prompt_sha256")
+        .and_then(|v| v.as_str())
+        .context("provenance missing prompt_sha256")?
+        .to_string();
+    let prompt_sha256_legacy = meta
+        .get("prompt_sha256_legacy")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if prompt_sha256.is_empty() {
+        bail!("installed prompt_sha256 is empty");
+    }
+    Ok(InstalledPrompt {
+        prompt_id,
+        prompt_sha256,
+        prompt_sha256_legacy,
+    })
+}
+
+/// Unit-testable pure validation used by failure-mode tests.
+#[cfg(test)]
+pub fn validate_statement_bytes(
+    raw: &[u8],
+    byte_start: usize,
+    byte_end: usize,
+    statement_ar: &str,
+) -> Result<()> {
+    validate_utf8_quote_range(raw, byte_start, byte_end)?;
+    let slice = &raw[byte_start..byte_end];
+    let got = std::str::from_utf8(slice)?;
+    if got != statement_ar {
+        bail!("statement_ar does not match exact UTF-8 bytes at claimed span");
+    }
+    Ok(())
+}
+
+pub fn ensure_python_package(python: &Path) -> Result<()> {
+    let probe = Command::new(python)
+        .args(["-c", "import uke_extract, langextract; print('ok')"])
+        .current_dir(python_root())
+        .output()
+        .context("probe python")?;
+    if !probe.status.success() {
+        bail!(
+            "python env missing uke_extract/langextract: {}",
+            String::from_utf8_lossy(&probe.stderr)
+        );
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::Config;
+    use crate::schema;
+    use serde_json::Value;
+
+    #[test]
+    fn rejects_mismatched_statement_bytes() {
+        let text = "قالت نورا إن الخطة جاهزة";
+        let raw = text.as_bytes();
+        let bad = "نص مختلف";
+        let err = validate_statement_bytes(raw, 0, raw.len(), bad).unwrap_err();
+        assert!(format!("{err}").contains("does not match"));
+    }
+
+    #[test]
+    fn accepts_exact_arabic_span() {
+        let prefix = "AAA ";
+        let needle = "خطة لبناء 100 منزل";
+        let mut raw = prefix.as_bytes().to_vec();
+        let start = raw.len();
+        raw.extend_from_slice(needle.as_bytes());
+        let end = raw.len();
+        validate_statement_bytes(&raw, start, end, needle).unwrap();
+    }
+
+    #[test]
+    fn archive_default_is_eight() {
+        let all = resolve_archives(None).unwrap();
+        assert_eq!(all.len(), 8);
+    }
+
+    #[test]
+    fn candidate_id_stable_for_run_version_span() {
+        let cand = WorkerCandidate {
+            byte_start: 10,
+            byte_end: 20,
+            statement_ar: "نص".into(),
+            evidence_ar: None,
+            speaker: None,
+            polarity: "neutral".into(),
+            modality: "asserted".into(),
+            original_date: None,
+            status: "candidate".into(),
+        };
+        let a = candidate_id_for("run1", "c", "99593", &"a".repeat(64), &cand);
+        let b = candidate_id_for("run1", "c", "99593", &"a".repeat(64), &cand);
+        let c = candidate_id_for("run2", "c", "99593", &"a".repeat(64), &cand);
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+    }
+
+    #[test]
+    fn run_compat_rejects_scope_model_url_prompt_drift() {
+        let existing = ExtractionRunRow {
+            corpus_id: "corpus-a".into(),
+            model_id: "uke-extract".into(),
+            model_base_url: "http://127.0.0.1:28742/v1".into(),
+            prompt_id: "uke-statement-v1".into(),
+            prompt_sha256: "abc".into(),
+        };
+        assert!(assert_run_compatible(
+            &existing,
+            "corpus-b",
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "",
+            "",
+            ""
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("corpus"));
+        assert!(assert_run_compatible(
+            &existing,
+            "corpus-a",
+            "other-model",
+            "http://127.0.0.1:28742/v1",
+            "",
+            "",
+            ""
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("model_id"));
+        assert!(assert_run_compatible(
+            &existing,
+            "corpus-a",
+            "uke-extract",
+            "http://127.0.0.1:29999/v1",
+            "",
+            "",
+            ""
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("model_base_url"));
+        assert!(assert_run_compatible(
+            &existing,
+            "corpus-a",
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "uke-statement-v2",
+            "abc",
+            ""
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("prompt"));
+        assert!(assert_run_compatible(
+            &existing,
+            "corpus-a",
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "uke-statement-v1",
+            "abc",
+            ""
+        )
+        .is_ok());
+        assert!(assert_run_compatible(
+            &existing,
+            "corpus-a",
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "",
+            "",
+            ""
+        )
+        .is_ok());
+        let legacy_row = ExtractionRunRow {
+            prompt_sha256: "c78c69b52fa0091aee5deca5007e1a0d1dfa953906a04773a6b030516d3d1d68"
+                .into(),
+            ..existing.clone()
+        };
+        assert!(assert_run_compatible(
+            &legacy_row,
+            "corpus-a",
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "uke-statement-v1",
+            "newdigest",
+            "c78c69b52fa0091aee5deca5007e1a0d1dfa953906a04773a6b030516d3d1d68"
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn merge_prompt_preserves_on_empty_resume() {
+        let (pid, psha) =
+            merge_prompt_provenance(Some(("uke-statement-v1", "abc")), "", "");
+        assert_eq!(pid, "uke-statement-v1");
+        assert_eq!(psha, "abc");
+        let (pid2, psha2) =
+            merge_prompt_provenance(Some(("uke-statement-v1", "abc")), "uke-statement-v1", "abc");
+        assert_eq!(pid2, "uke-statement-v1");
+        assert_eq!(psha2, "abc");
+        let (pid3, psha3) = merge_prompt_provenance(None, "uke-statement-v1", "abc");
+        assert_eq!(pid3, "uke-statement-v1");
+        assert_eq!(psha3, "abc");
+    }
+
+    async fn regress_db() -> Option<(SurrealHttp, Config)> {
+        // Unique DB per test avoids parallel schema::apply_schema txn conflicts.
+        let db_name = format!("extract_regress_{}", Uuid::new_v4().simple());
+        let cfg = match Config::load() {
+            Ok(c) => c.with_db(&db_name),
+            Err(e) => {
+                eprintln!("skip: config ({e:#})");
+                return None;
+            }
+        };
+        let db = match SurrealHttp::new(cfg.clone()) {
+            Ok(db) => db,
+            Err(e) => {
+                eprintln!("skip: surreal client ({e:#})");
+                return None;
+            }
+        };
+        if let Err(e) = db.health().await {
+            eprintln!("skip: surreal health ({e:#})");
+            return None;
+        }
+        if let Err(e) = schema::apply_schema(&db).await {
+            panic!("extract_regress schema apply failed ({db_name}): {e:#}");
+        }
+        Some((db, cfg))
+    }
+
+    fn row_str(row: &Value, key: &str) -> String {
+        row.get(key)
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string()
+    }
+
+    async fn fetch_run(db: &SurrealHttp, run_id: &str) -> Value {
+        let q = format!(
+            "SELECT * FROM extraction_run WHERE run_id = {} LIMIT 1;",
+            json_string(run_id)
+        );
+        let rows = db.sql(&q).await.unwrap();
+        rows.first()
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.first())
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+
+    #[tokio::test]
+    async fn surreal3_full_skip_preserves_prompt_and_started_at() {
+        let Some((db, cfg)) = regress_db().await else {
+            eprintln!("skip: Surreal unavailable");
+            return;
+        };
+        let run_id = format!("regress-skip-{}", Uuid::new_v4());
+        upsert_extraction_run(
+            &db,
+            &cfg,
+            &run_id,
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "running",
+            None,
+            "uke-statement-v1",
+            "deadbeef",
+            "",
+        )
+        .await
+        .unwrap();
+        let first = fetch_run(&db, &run_id).await;
+        let started = first.get("started_at").cloned().unwrap();
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        // Full-skip finish: empty prompt fields must not wipe provenance / started_at.
+        upsert_extraction_run(
+            &db,
+            &cfg,
+            &run_id,
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "completed",
+            None,
+            "",
+            "",
+            "",
+        )
+        .await
+        .unwrap();
+        let second = fetch_run(&db, &run_id).await;
+        assert_eq!(row_str(&second, "prompt_id"), "uke-statement-v1");
+        assert_eq!(row_str(&second, "prompt_sha256"), "deadbeef");
+        assert_eq!(second.get("started_at"), Some(&started));
+        assert_eq!(row_str(&second, "status"), "completed");
+    }
+
+    #[tokio::test]
+    async fn surreal3_rejects_incompatible_resume() {
+        let Some((db, mut cfg)) = regress_db().await else {
+            eprintln!("skip: Surreal unavailable");
+            return;
+        };
+        let run_id = format!("regress-compat-{}", Uuid::new_v4());
+        upsert_extraction_run(
+            &db,
+            &cfg,
+            &run_id,
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "running",
+            None,
+            "uke-statement-v1",
+            "deadbeef",
+            "",
+        )
+        .await
+        .unwrap();
+        let err_model = upsert_extraction_run(
+            &db,
+            &cfg,
+            &run_id,
+            "other-model",
+            "http://127.0.0.1:28742/v1",
+            "running",
+            None,
+            "",
+            "",
+            "",
+        )
+        .await
+        .unwrap_err();
+        assert!(
+            format!("{err_model:#}").contains("model_id"),
+            "{err_model:#}"
+        );
+        let err_url = upsert_extraction_run(
+            &db,
+            &cfg,
+            &run_id,
+            "uke-extract",
+            "http://127.0.0.1:29999/v1",
+            "running",
+            None,
+            "",
+            "",
+            "",
+        )
+        .await
+        .unwrap_err();
+        assert!(
+            format!("{err_url:#}").contains("model_base_url"),
+            "{err_url:#}"
+        );
+        let err_prompt = upsert_extraction_run(
+            &db,
+            &cfg,
+            &run_id,
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "running",
+            None,
+            "uke-statement-v2",
+            "cafebabe",
+            "",
+        )
+        .await
+        .unwrap_err();
+        assert!(
+            format!("{err_prompt:#}").contains("prompt"),
+            "{err_prompt:#}"
+        );
+        cfg.corpus_id = "other-corpus".into();
+        let err_scope = upsert_extraction_run(
+            &db,
+            &cfg,
+            &run_id,
+            "uke-extract",
+            "http://127.0.0.1:28742/v1",
+            "running",
+            None,
+            "",
+            "",
+            "",
+        )
+        .await
+        .unwrap_err();
+        assert!(
+            format!("{err_scope:#}").contains("corpus"),
+            "{err_scope:#}"
+        );
+    }
+
+    #[tokio::test]
+    async fn surreal3_concurrent_persist_does_not_clobber_completed_or_status() {
+        let Some((db, cfg)) = regress_db().await else {
+            eprintln!("skip: Surreal unavailable");
+            return;
+        };
+        let run_id = format!("regress-race-{}", Uuid::new_v4());
+        let archive_id = "99593";
+        let version_sha = "a".repeat(64);
+        let cand = ValidatedCandidate {
+            byte_start: 0,
+            byte_end: 3,
+            quote_uri: format!(
+                "uke://quote/{}/{}/{}/0/3",
+                cfg.corpus_id, archive_id, version_sha
+            ),
+            statement_ar: "نص".into(),
+            evidence_ar: None,
+            speaker: None,
+            polarity: "unknown".into(),
+            modality: "unknown".into(),
+            original_date: None,
+        };
+        persist_doc_once(
+            &db,
+            &cfg,
+            &run_id,
+            archive_id,
+            &version_sha,
+            "uke-extract",
+            "uke-statement-v1",
+            "deadbeef",
+            &[cand.clone()],
+            0,
+        )
+        .await
+        .unwrap();
+
+        let cid = candidate_id_for(
+            &run_id,
+            &cfg.corpus_id,
+            archive_id,
+            &version_sha,
+            &WorkerCandidate {
+                byte_start: 0,
+                byte_end: 3,
+                statement_ar: "نص".into(),
+                evidence_ar: None,
+                speaker: None,
+                polarity: "unknown".into(),
+                modality: "unknown".into(),
+                original_date: None,
+                status: "candidate".into(),
+            },
+        );
+        let promote = format!(
+            "UPDATE statement_candidate:`{cid}` SET status = 'accepted';"
+        );
+        db.sql(&promote).await.unwrap();
+
+        // Second worker with same key must not overwrite completed doc counts or accepted status.
+        let other = ValidatedCandidate {
+            statement_ar: "نص".into(),
+            ..cand
+        };
+        persist_doc_once(
+            &db,
+            &cfg,
+            &run_id,
+            archive_id,
+            &version_sha,
+            "uke-extract",
+            "uke-statement-v1",
+            "deadbeef",
+            &[other],
+            9,
+        )
+        .await
+        .unwrap();
+
+        let doc_q = format!(
+            "SELECT status, candidate_count, rejected_count FROM extraction_doc WHERE run_id = {} AND archive_id = {} AND version_sha256 = {} LIMIT 1;",
+            json_string(&run_id),
+            json_string(archive_id),
+            json_string(&version_sha),
+        );
+        let doc = db
+            .sql(&doc_q)
+            .await
+            .unwrap()
+            .first()
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.first())
+            .cloned()
+            .unwrap();
+        assert_eq!(row_str(&doc, "status"), "completed");
+        assert_eq!(doc.get("candidate_count").and_then(|v| v.as_u64()), Some(1));
+        assert_eq!(doc.get("rejected_count").and_then(|v| v.as_u64()), Some(0));
+
+        let cand_q = format!(
+            "SELECT status FROM statement_candidate:`{cid}`;"
+        );
+        let st = db
+            .sql(&cand_q)
+            .await
+            .unwrap()
+            .first()
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.first())
+            .and_then(|o| o.get("status"))
+            .and_then(|s| s.as_str())
+            .unwrap_or("")
+            .to_string();
+        assert_eq!(st, "accepted");
+    }
+
+    #[test]
+    fn extract_report_partial_failures_are_errors() {
+        // Contract: callers (CLI) must treat failed>0 as hard error; helper encodes that.
+        assert!(partial_failure_error(2).is_err());
+        assert!(partial_failure_error(0).is_ok());
+    }
+
+    #[test]
+    fn installed_prompt_digest_includes_examples_not_instruction_only() {
+        let python = default_python();
+        if ensure_python_package(&python).is_err() {
+            eprintln!("skip: python package unavailable");
+            return;
+        }
+        let out = Command::new(&python)
+            .args([
+                "-c",
+                "from uke_extract.prompt import prompt_sha256, PROMPT_DESCRIPTION, provenance\n\
+import hashlib, json\n\
+cur = prompt_sha256()\n\
+legacy = hashlib.sha256(PROMPT_DESCRIPTION.encode('utf-8')).hexdigest()\n\
+meta = provenance()\n\
+print(cur)\n\
+print(legacy)\n\
+print(meta.get('prompt_sha256_legacy', ''))\n\
+print(meta['prompt_id'])\n",
+            ])
+            .current_dir(python_root())
+            .env("PYTHONUTF8", "1")
+            .output()
+            .expect("python provenance probe");
+        assert!(
+            out.status.success(),
+            "stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let mut lines = stdout.lines().filter(|l| !l.trim().is_empty());
+        let current = lines.next().expect("current sha");
+        let instruction_only = lines.next().expect("legacy sha");
+        let exported_legacy = lines.next().expect("exported legacy");
+        let prompt_id = lines.next().expect("prompt id");
+        assert_ne!(
+            current, instruction_only,
+            "prompt_sha256 must cover examples, not instruction text alone"
+        );
+        assert_eq!(exported_legacy, instruction_only);
+        assert_eq!(prompt_id, "uke-statement-v1");
+    }
+
+    #[test]
+    fn prompt_sha_compatible_allows_legacy_migration() {
+        let current = "newdigest";
+        let legacy = "c78c69b52fa0091aee5deca5007e1a0d1dfa953906a04773a6b030516d3d1d68";
+        assert!(prompt_sha_compatible(legacy, current, legacy));
+        assert!(prompt_sha_compatible(current, current, legacy));
+        assert!(prompt_sha_compatible("", current, legacy));
+        assert!(!prompt_sha_compatible("other", current, legacy));
+    }
+
+    #[test]
+    fn worker_prompt_mismatch_rejected_before_persist() {
+        let installed = InstalledPrompt {
+            prompt_id: "uke-statement-v1".into(),
+            prompt_sha256: "aaa".into(),
+            prompt_sha256_legacy: "bbb".into(),
+        };
+        let bad = WorkerResponse {
+            ok: true,
+            error: None,
+            model_id: Some("uke-extract".into()),
+            prompt_id: Some("uke-statement-v1".into()),
+            prompt_sha256: Some("ccc".into()),
+            candidates: vec![],
+            rejected: vec![],
+        };
+        let err = assert_worker_matches_installed(&installed, &bad).unwrap_err();
+        assert!(
+            format!("{err:#}").contains("prompt_sha256"),
+            "{err:#}"
+        );
+        let good = WorkerResponse {
+            prompt_sha256: Some("aaa".into()),
+            ..bad
+        };
+        assert!(assert_worker_matches_installed(&installed, &good).is_ok());
+        let legacy_ok = WorkerResponse {
+            prompt_sha256: Some("bbb".into()),
+            ..good
+        };
+        assert!(assert_worker_matches_installed(&installed, &legacy_ok).is_ok());
+    }
+}

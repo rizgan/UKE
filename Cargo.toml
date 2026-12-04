@@ -2,7 +2,7 @@
 name = "uke"
 version = "0.1.0"
 edition = "2021"
-description = "UKE — SurrealDB corpus import, versioned quotes, lexical search"
+description = "UKE — SurrealDB corpus import, versioned quotes, lexical search, LangExtract statements"
 default-run = "uke"
 
 [dependencies]

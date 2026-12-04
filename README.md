@@ -1,6 +1,6 @@
 # UKE — Sinjar pilot corpus
 
-Stage 1 (import, versioned quotes) and stage 2 (lexical paragraph search) for eight Arabic markdown articles in `tmp/` (numeric basenames only).
+Stage 1 (import, versioned quotes), stage 2 (lexical paragraph search), and stage 3 (LangExtract grounded statement candidates via local llama.cpp) for eight Arabic markdown articles in `tmp/` (numeric basenames only).
 
 Full documentation (Russian): **[README.ru.md](./README.ru.md)**
 
@@ -11,6 +11,10 @@ cargo build --release
 cargo test
 cargo run -- search "نادية مراد" --limit 5 --json
 cargo run -- search "Надия Мурад" --lang ar --json
+# Stage 3 (LLM on :28742 must be up; parent manages server):
+# py -3.12 -m venv .venv && .\.venv\Scripts\pip.exe install -r python\requirements.txt
+cargo run -- extract --archive 99593
+cargo run -- candidates-list --json
 ```
 
 Aliases: `aliases.toml` (`[[group]]` token synonyms, `[[phrase_group]]` multi-token personal names). `--lang ru` returns no hits (pilot sources are Arabic only).

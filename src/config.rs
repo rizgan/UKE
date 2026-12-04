@@ -11,6 +11,9 @@ pub struct Config {
     pub surreal_pass: String,
     pub corpus_id: String,
     pub data_dir: PathBuf,
+    pub llm_base_url: String,
+    pub llm_model_id: String,
+    pub llm_api_key: String,
 }
 
 impl Config {
@@ -31,6 +34,11 @@ impl Config {
         let data_dir = env::var("UKE_DATA_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("tmp"));
+        let llm_base_url = env_var("UKE_LLM_BASE_URL")
+            .unwrap_or_else(|| "http://127.0.0.1:28742/v1".to_string());
+        let llm_model_id =
+            env_var("UKE_LLM_MODEL").unwrap_or_else(|| "uke-extract".to_string());
+        let llm_api_key = env_var("UKE_LLM_API_KEY").unwrap_or_else(|| "local".to_string());
         Ok(Self {
             surreal_url,
             surreal_ns,
@@ -39,6 +47,9 @@ impl Config {
             surreal_pass,
             corpus_id,
             data_dir,
+            llm_base_url,
+            llm_model_id,
+            llm_api_key,
         })
     }
 

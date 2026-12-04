@@ -1,0 +1,5 @@
+# Pinned Stage 3 extraction deps (Python 3.12). Full freeze: requirements-lock.txt
+langextract[openai]==1.7.2
+openai==3.63.0
+pydantic==2.14.4
+requests==2.34.2

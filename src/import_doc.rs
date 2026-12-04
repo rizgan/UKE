@@ -573,6 +573,9 @@ mod tests {
             surreal_pass: String::new(),
             corpus_id: "sinjar-pilot-8".into(),
             data_dir: PathBuf::from("tmp"),
+            llm_base_url: String::new(),
+            llm_model_id: String::new(),
+            llm_api_key: String::new(),
         };
         let a = paragraph_record_id(&cfg, "99593", &"a".repeat(64), 3);
         let b = paragraph_record_id(&cfg, "99593", &"a".repeat(64), 3);

@@ -1,4 +1,4 @@
-# UKE — пилот Sinjar (8 статей): этап 1 + этап 2 (поиск)
+# UKE — пилот Sinjar (8 статей): этап 1 + этап 2 (поиск) + этап 3 (извлечение)
 
 Локальный корпус из восьми markdown-файлов с **числовыми** именами в `tmp/`, версионирование по **SHA256 сырых UTF-8 байт**, абзацы с **байтовыми границами** (включая CRLF и арабский текст), устойчивые URI цитат `uke://quote/...`, журнал импорта.
 
@@ -44,7 +44,7 @@ cargo run -- import
 
 | Таблица | Назначение |
 |---------|------------|
-| `meta` | версия схемы `uke-stage1-v1` |
+| `meta` | версии схемы `uke-stage1-v1` / `uke-stage3-v1` |
 | `corpus` | `corpus_id` |
 | `archive` | `archive_id` + basename |
 | `doc_version` | неизменяемая версия: `version_sha256`, `byte_len`, `raw_utf8` + `raw_b64` (точные байты; чтение предпочитает `raw_b64`) |
@@ -86,6 +86,42 @@ cargo run -- quote-open "uke://quote/..." --context "<фрагмент из по
 | `--lang` | `all` | `ar` / `all` — арабские источники (запрос может быть на русском, алиасы расширяют токены); `ru` — пустая выдача (в пилоте нет русских документов) |
 | `--json` | off | JSON на stdout |
 
+## Этап 3 — grounded-кандидаты (LangExtract + local LLM)
+
+Источник: **текущие** версии в SurrealDB (`doc_current` → `doc_version`), не диск и не эталон. Оркестрация в Rust CLI; извлечение — Python 3.12 + `langextract` против OpenAI-compatible **llama.cpp** на `http://127.0.0.1:28742/v1`, модель `uke-extract` (сервер поднимает родительский процесс).
+
+Кандидаты сохраняют **точный** арабский текст и UTF-8 **байтовые** границы, URI `uke://quote/...`, speaker/polarity/modality/date при наличии, provenance (`run_id`, model, `prompt_id`/`prompt_sha256`), `status=candidate`. Транзакция на документ; повтор с тем же `--run-id` пропускает уже `completed` пары (run, version). Смещения не изобретаются: нет `char_interval` или несовпадение текста — отбраковка.
+
+```powershell
+# один раз: venv (в .gitignore)
+py -3.12 -m venv .venv
+.\.venv\Scripts\pip.exe install -r python\requirements.txt
+
+cargo run -- init-schema
+# сервер LLM уже должен слушать :28742 (управляет parent)
+cargo run -- extract                     # все 8 архивов
+cargo run -- extract --archive 99593     # один архив
+cargo run -- extract --run-id <uuid>     # продолжение после обрыва
+cargo run -- candidates-list --json
+cargo run -- candidates-read <candidate_id> --json
+```
+
+Отдельная БД для проверки (pilot не трогаем):
+
+```powershell
+cargo run -- init-schema --database extract_smoke
+cargo run -- import --database extract_smoke
+cargo run -- extract --database extract_smoke --archive 99593
+```
+
+Переменные: `UKE_LLM_BASE_URL`, `UKE_LLM_MODEL`, `UKE_LLM_API_KEY`, опционально `UKE_PYTHON`. Пакет: `python/uke_extract`, пины: `python/requirements.txt` (+ полный freeze в `requirements-lock.txt`). Корпус наружу не отправляется.
+
+| Таблица | Назначение |
+|---------|------------|
+| `extraction_run` | run + model/prompt provenance |
+| `extraction_doc` | статус по (run, archive, version) — resume |
+| `statement_candidate` | grounded кандидат + quote_uri |
+
 ## Команды CLI
 
 ```powershell
@@ -94,6 +130,9 @@ cargo run -- health
 cargo run -- init-schema           # pilot, идемпотентно (без REMOVE TABLE)
 cargo run -- import
 cargo run -- search "..."          # этап 2
+cargo run -- extract               # этап 3
+cargo run -- candidates-list
+cargo run -- candidates-read <id>
 cargo run -- run-log --limit 30
 cargo run -- quote-create --corpus sinjar-pilot-8 --archive 99593 --byte-start 1448 --byte-end 1494 --context "خطة لبناء 100 منزل في سنجار"
 cargo run -- quote-open "uke://quote/..."

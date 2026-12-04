@@ -1,7 +1,9 @@
 mod aliases;
 mod allowlist;
 mod bm25;
+mod candidates;
 mod config;
+mod extract;
 mod hash;
 mod import_doc;
 mod lexical_match;
@@ -102,6 +104,46 @@ enum Commands {
         #[arg(long, default_value = "all")]
         lang: String,
         /// Машиночитаемый JSON на stdout.
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 3: извлечение кандидатов-утверждений через LangExtract + local LLM.
+    Extract {
+        /// Фильтр archive_id (по умолчанию все 8; числовой id — для расширения stage 7).
+        #[arg(long, alias = "source")]
+        archive: Option<String>,
+        /// Возобновить/продолжить конкретный run_id (идемпотентно по version+run).
+        #[arg(long)]
+        run_id: Option<String>,
+        #[arg(long, default_value = "")]
+        database: String,
+        /// Переопределение модели (по умолчанию UKE_LLM_MODEL / uke-extract).
+        #[arg(long)]
+        model: Option<String>,
+        /// Переопределение OpenAI-compatible base URL.
+        #[arg(long)]
+        llm_url: Option<String>,
+    },
+    /// Список statement_candidate (этап 3).
+    CandidatesList {
+        #[arg(long, alias = "source")]
+        archive: Option<String>,
+        #[arg(long)]
+        run_id: Option<String>,
+        #[arg(long, default_value = "candidate")]
+        status: String,
+        #[arg(long, default_value = "50")]
+        limit: usize,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Прочитать один candidate по id.
+    CandidatesRead {
+        candidate_id: String,
         #[arg(long)]
         json: bool,
         #[arg(long, default_value = "")]
@@ -279,6 +321,67 @@ async fn main() -> Result<()> {
             search::search_paragraphs(&db, &cfg, &query, limit, &filters, &aliases, json).await?;
             Ok(())
         }
+        Commands::Extract {
+            archive,
+            run_id,
+            database,
+            model,
+            llm_url,
+        } => {
+            let cfg = db_config(&database)?;
+            let python = extract::default_python();
+            extract::ensure_python_package(&python)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let opts = extract::ExtractOptions {
+                archive_id: archive,
+                run_id,
+                model_id: model.unwrap_or_else(|| cfg.llm_model_id.clone()),
+                base_url: llm_url.unwrap_or_else(|| cfg.llm_base_url.clone()),
+                api_key: cfg.llm_api_key.clone(),
+                python,
+                max_char_buffer: 2000,
+            };
+            let report = extract::extract_corpus(&db, &cfg, &opts).await?;
+            println!(
+                "run_id={} processed={} skipped={} failed={} candidates={}",
+                report.run_id, report.processed, report.skipped, report.failed, report.candidates
+            );
+            if report.failed > 0 {
+                bail!("extract had failures");
+            }
+            Ok(())
+        }
+        Commands::CandidatesList {
+            archive,
+            run_id,
+            status,
+            limit,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            candidates::list_candidates(
+                &db,
+                &cfg,
+                archive.as_deref(),
+                run_id.as_deref(),
+                &status,
+                limit,
+                json,
+            )
+            .await
+        }
+        Commands::CandidatesRead {
+            candidate_id,
+            json,
+            database,
+        } => {
+            candidates::require_candidate_id(&candidate_id).await?;
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            candidates::read_candidate(&db, &cfg, &candidate_id, json).await
+        }
     }
 }
 
@@ -309,6 +412,10 @@ UKE_SURREAL_DB=pilot
 UKE_SURREAL_USER=root
 UKE_SURREAL_PASS={pass}
 UKE_CORPUS_ID=sinjar-pilot-8
+
+UKE_LLM_BASE_URL=http://127.0.0.1:28742/v1
+UKE_LLM_MODEL=uke-extract
+UKE_LLM_API_KEY=local
 "#
     );
     std::fs::write(path, content)?;
