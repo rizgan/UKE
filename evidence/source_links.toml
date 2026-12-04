@@ -1,0 +1,16 @@
+# Typed source dependence (manual curation only).
+# relation: cites | reprints | derives_from | independent_unknown
+# Derivative links mean from_archive is NOT counted as an independent witness of to_archive.
+#
+# Default curation is empty on purpose: do not invent placeholder archive links.
+# Add a row only when a grounded cite/reprint/derives_from (or an explicit
+# independent_unknown decision) has been curated.
+#
+# Synthetic illustrative schema (comment only — not loaded):
+# [[links]]
+# link_id = "sl-EXAMPLE-from-to"
+# from_archive_id = "FROM_ARCHIVE"
+# to_archive_id = "TO_ARCHIVE"
+# relation = "reprints"
+# quote_uri = "uke://quote/CORPUS/ARCHIVE/SHA256/START-END"
+# note = "Grounded reason for the relation; omit quote_uri until span is curated."

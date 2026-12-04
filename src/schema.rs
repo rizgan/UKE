@@ -1,7 +1,7 @@
 use crate::surreal::SurrealHttp;
 use anyhow::Result;
 
-pub const SCHEMA_VERSION: &str = "uke-stage4-v2";
+pub const SCHEMA_VERSION: &str = "uke-stage5-v1";
 
 pub async fn apply_schema(db: &SurrealHttp) -> Result<()> {
     db.ensure_namespace_database().await?;
@@ -172,9 +172,70 @@ DEFINE FIELD IF NOT EXISTS created_at ON entity_decision TYPE datetime;
 DEFINE INDEX IF NOT EXISTS entity_decision_id_unique ON TABLE entity_decision FIELDS decision_id UNIQUE;
 DEFINE INDEX IF NOT EXISTS entity_decision_corpus ON TABLE entity_decision FIELDS corpus_id, created_at;
 
+DEFINE TABLE IF NOT EXISTS embedding_span SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS corpus_id ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS archive_id ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS version_sha256 ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS para_index ON embedding_span TYPE int;
+DEFINE FIELD IF NOT EXISTS byte_start ON embedding_span TYPE int;
+DEFINE FIELD IF NOT EXISTS byte_end ON embedding_span TYPE int;
+DEFINE FIELD IF NOT EXISTS language ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS model_id ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS model_sha256 ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS dims ON embedding_span TYPE int;
+DEFINE FIELD IF NOT EXISTS text_sha256 ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS snippet ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS quote_uri ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS vector_b64 ON embedding_span TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON embedding_span TYPE datetime;
+DEFINE INDEX IF NOT EXISTS embedding_span_key ON TABLE embedding_span FIELDS corpus_id, archive_id, version_sha256, byte_start, byte_end, model_id, model_sha256 UNIQUE;
+DEFINE INDEX IF NOT EXISTS embedding_span_model ON TABLE embedding_span FIELDS corpus_id, model_id, model_sha256;
+
+DEFINE TABLE IF NOT EXISTS embedding_run SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON embedding_run TYPE string;
+DEFINE FIELD IF NOT EXISTS corpus_id ON embedding_run TYPE string;
+DEFINE FIELD IF NOT EXISTS model_id ON embedding_run TYPE string;
+DEFINE FIELD IF NOT EXISTS model_sha256 ON embedding_run TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON embedding_run TYPE string;
+DEFINE FIELD IF NOT EXISTS message ON embedding_run TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS started_at ON embedding_run TYPE option<datetime>;
+DEFINE FIELD IF NOT EXISTS finished_at ON embedding_run TYPE option<datetime>;
+DEFINE FIELD IF NOT EXISTS updated_at ON embedding_run TYPE datetime;
+DEFINE INDEX IF NOT EXISTS embedding_run_unique ON TABLE embedding_run FIELDS run_id UNIQUE;
+
+DEFINE TABLE IF NOT EXISTS source_link SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS link_id ON source_link TYPE string;
+DEFINE FIELD IF NOT EXISTS corpus_id ON source_link TYPE string;
+DEFINE FIELD IF NOT EXISTS from_archive_id ON source_link TYPE string;
+DEFINE FIELD IF NOT EXISTS to_archive_id ON source_link TYPE string;
+DEFINE FIELD IF NOT EXISTS relation ON source_link TYPE string;
+DEFINE FIELD IF NOT EXISTS quote_uri ON source_link TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS note ON source_link TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS updated_at ON source_link TYPE datetime;
+DEFINE INDEX IF NOT EXISTS source_link_corpus_id_unique ON TABLE source_link FIELDS corpus_id, link_id UNIQUE;
+DEFINE INDEX IF NOT EXISTS source_link_corpus ON TABLE source_link FIELDS corpus_id, from_archive_id, to_archive_id;
+
+DEFINE TABLE IF NOT EXISTS event_fact SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS event_id ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS corpus_id ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS label ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS event_time_as_written ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS article_date_as_written ON event_fact TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS action_status ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS archive_id ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS version_sha256 ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS byte_start ON event_fact TYPE int;
+DEFINE FIELD IF NOT EXISTS byte_end ON event_fact TYPE int;
+DEFINE FIELD IF NOT EXISTS quote_uri ON event_fact TYPE string;
+DEFINE FIELD IF NOT EXISTS note ON event_fact TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS updated_at ON event_fact TYPE datetime;
+DEFINE INDEX IF NOT EXISTS event_fact_corpus_id_unique ON TABLE event_fact FIELDS corpus_id, event_id UNIQUE;
+DEFINE INDEX IF NOT EXISTS event_fact_corpus ON TABLE event_fact FIELDS corpus_id, archive_id;
+
 UPSERT meta:stage1 SET schema_version = 'uke-stage1-v1', updated_at = time::now();
 UPSERT meta:stage3 SET schema_version = 'uke-stage3-v1', updated_at = time::now();
 UPSERT meta:stage4 SET schema_version = 'uke-stage4-v2', updated_at = time::now();
+UPSERT meta:stage5 SET schema_version = 'uke-stage5-v1', updated_at = time::now();
 "#;
     db.sql(sql).await?;
     Ok(())

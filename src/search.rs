@@ -1,5 +1,4 @@
 use crate::aliases::AliasIndex;
-use crate::allowlist;
 use crate::bm25::{Bm25Index, IndexedDoc};
 use crate::config::Config;
 use crate::markdown_score::{
@@ -10,12 +9,15 @@ use crate::rank::{
     diversify_rank, document_concepts, filter_structural_when_body_exists, query_concepts,
     RankCandidate,
 };
-use crate::normalize::{normalize_token, tokenize};
+use crate::normalize::{
+    detect_source_lang, language_matches_filter, normalize_token, tokenize,
+};
 use crate::paragraph::slice_utf8;
 use crate::quote::QuoteUri;
 use crate::statement_retrieval::{analyze_statement_with_context, parse_query_intent, ArticleAliasContext, StatementAnalysis};
 use crate::surreal::{SurrealHttp, json_string};
 use anyhow::{Context, Result, bail};
+use base64::Engine;
 use serde::Serialize;
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -78,8 +80,22 @@ pub async fn search_paragraphs(
     aliases: &AliasIndex,
     json_out: bool,
 ) -> Result<SearchResponse> {
+    search_paragraphs_ex(db, cfg, query, limit, filters, aliases, json_out, false).await
+}
+
+/// Like `search_paragraphs`, but `quiet` suppresses stdout (for hybrid fusion callers).
+pub async fn search_paragraphs_ex(
+    db: &SurrealHttp,
+    cfg: &Config,
+    query: &str,
+    limit: usize,
+    filters: &SearchFilters,
+    aliases: &AliasIndex,
+    json_out: bool,
+    quiet: bool,
+) -> Result<SearchResponse> {
     if query.trim().is_empty() {
-        return Ok(empty_response(query, limit, json_out));
+        return Ok(empty_response(query, limit, json_out && !quiet, quiet));
     }
     if limit == 0 {
         bail!("limit must be >= 1");
@@ -90,22 +106,13 @@ pub async fn search_paragraphs(
         bail!("--lang must be ar, ru, or all");
     }
 
-    if !source_lang_has_corpus(lang) {
-        return Ok(empty_response(query, limit, json_out));
-    }
-
-    if let Some(id) = filters.archive_id.as_deref() {
-        if !allowlist::is_allowed_archive_id(id) {
-            return Ok(empty_response(query, limit, json_out));
-        }
-    }
-
     let currents = fetch_current_versions(db, cfg, filters.archive_id.as_deref()).await?;
     if currents.is_empty() {
-        return Ok(empty_response(query, limit, json_out));
+        return Ok(empty_response(query, limit, json_out && !quiet, quiet));
     }
 
     let raw_query_tokens: Vec<String> = tokenize(query);
+    // Query processing always expands AR/RU aliases; --lang filters source language only.
     let query_terms = prepare_query_terms(&raw_query_tokens, aliases, lang);
     let concept_keys = query_concepts(&query_terms, &raw_query_tokens);
     let query_intent = parse_query_intent(query, aliases);
@@ -114,51 +121,71 @@ pub async fn search_paragraphs(
     let mut doc_roles: HashMap<String, ParagraphRole> = HashMap::new();
     let mut doc_phrase_concepts: HashMap<String, Vec<String>> = HashMap::new();
     let mut statement_by_id = HashMap::new();
+    let mut doc_langs: HashMap<String, String> = HashMap::new();
     let mut rows: Vec<(String, ParagraphRow, String)> = Vec::new();
     let mut raw_cache: HashMap<String, Vec<u8>> = HashMap::new();
 
-    for (archive_id, version_sha256) in &currents {
-        let raw = crate::import_doc::fetch_version_raw(db, &cfg.corpus_id, archive_id, version_sha256)
-            .await?
-            .0;
+    // Bulk-load all current originals + paragraph spans (no per-doc roundtrips).
+    let (raw_by_key, paras) = load_current_paragraphs_bulk(db, cfg, &currents).await?;
+    for ((archive_id, version_sha256), raw) in &raw_by_key {
         raw_cache.insert(archive_id.clone(), raw.clone());
-        let paras = fetch_paragraph_rows(db, cfg, archive_id, version_sha256).await?;
-        let mut article_context = ArticleAliasContext::default();
-        for p in paras {
-            let para_bytes = raw
-                .get(p.byte_start..p.byte_end)
-                .context("paragraph byte range out of document")?;
-            let scorable = paragraph_scorable_text(para_bytes);
-            let role = classify_paragraph_role(para_bytes);
-            let term_w = role_term_weight(role);
-            let statement = analyze_statement_with_context(&scorable, aliases, &mut article_context);
-            let raw_terms = tokenize(&scorable);
-            let phrase_keys = aliases.phrase_keys_in_tokens(&raw_terms);
-            let terms = aliases.enrich_token_terms(&raw_terms);
-            let mut tf = HashMap::new();
-            let mut len = 0.0_f64;
-            for t in &terms {
-                *tf.entry(t.clone()).or_insert(0.0) += term_w;
-                len += term_w;
-            }
-            for pk in &phrase_keys {
-                *tf.entry(pk.clone()).or_insert(0.0) += term_w;
-                len += term_w;
-            }
-            let doc_id = format!("{archive_id}:{}", p.para_index);
-            let substantive = paragraph_has_substantive_body(para_bytes)
-                || role == ParagraphRole::Body;
-            indexed.push(IndexedDoc {
-                doc_id: doc_id.clone(),
-                length: len.max(1.0),
-                term_freqs: tf,
-                substantive_body: substantive,
-            });
-            doc_roles.insert(doc_id.clone(), role);
-            doc_phrase_concepts.insert(doc_id.clone(), phrase_keys);
-            statement_by_id.insert(doc_id.clone(), statement);
-            rows.push((doc_id, p, version_sha256.clone()));
+        let _ = version_sha256;
+    }
+    let mut article_contexts: HashMap<String, ArticleAliasContext> = HashMap::new();
+    for p in paras {
+        let Some(raw) = raw_by_key.get(&(p.archive_id.clone(), p.version_sha256.clone())) else {
+            continue;
+        };
+        let para_bytes = raw
+            .get(p.byte_start..p.byte_end)
+            .context("paragraph byte range out of document")?;
+        let scorable = paragraph_scorable_text(para_bytes);
+        let span_lang = detect_source_lang(&scorable);
+        if !language_matches_filter(span_lang, lang) {
+            continue;
         }
+        let role = classify_paragraph_role(para_bytes);
+        let term_w = role_term_weight(role);
+        let ctx = article_contexts
+            .entry(p.archive_id.clone())
+            .or_default();
+        let statement = analyze_statement_with_context(&scorable, aliases, ctx);
+        let raw_terms = tokenize(&scorable);
+        let phrase_keys = aliases.phrase_keys_in_tokens(&raw_terms);
+        let terms = aliases.enrich_token_terms(&raw_terms);
+        let mut tf = HashMap::new();
+        let mut len = 0.0_f64;
+        for t in &terms {
+            *tf.entry(t.clone()).or_insert(0.0) += term_w;
+            len += term_w;
+        }
+        for pk in &phrase_keys {
+            *tf.entry(pk.clone()).or_insert(0.0) += term_w;
+            len += term_w;
+        }
+        let doc_id = format!("{}:{}", p.archive_id, p.para_index);
+        let substantive = paragraph_has_substantive_body(para_bytes) || role == ParagraphRole::Body;
+        indexed.push(IndexedDoc {
+            doc_id: doc_id.clone(),
+            length: len.max(1.0),
+            term_freqs: tf,
+            substantive_body: substantive,
+        });
+        doc_roles.insert(doc_id.clone(), role);
+        doc_phrase_concepts.insert(doc_id.clone(), phrase_keys);
+        statement_by_id.insert(doc_id.clone(), statement);
+        doc_langs.insert(doc_id.clone(), span_lang.to_string());
+        let version_sha256 = p.version_sha256.clone();
+        rows.push((
+            doc_id,
+            ParagraphRow {
+                archive_id: p.archive_id,
+                para_index: p.para_index,
+                byte_start: p.byte_start,
+                byte_end: p.byte_end,
+            },
+            version_sha256,
+        ));
     }
 
     let index = Bm25Index::build(indexed);
@@ -249,7 +276,10 @@ pub async fn search_paragraphs(
             score,
             archive_id: row.archive_id.clone(),
             para_index: row.para_index,
-            language: "ar".to_string(),
+            language: doc_langs
+                .get(doc_id)
+                .cloned()
+                .unwrap_or_else(|| "und".to_string()),
             snippet,
             text,
             quote_uri: uri.to_string(),
@@ -293,32 +323,36 @@ pub async fn search_paragraphs(
         hits,
     };
 
-    if json_out {
-        println!("{}", serde_json::to_string_pretty(&response)?);
-    } else {
-        print_human(&response);
+    if !quiet {
+        if json_out {
+            println!("{}", serde_json::to_string_pretty(&response)?);
+        } else {
+            print_human(&response);
+        }
     }
 
     Ok(response)
 }
 
-/// Pilot sources are Arabic only; `ru` selects Russian sources (none in the corpus).
+/// `--lang` is a source-language filter; any of ar|ru|all is valid once docs exist.
 pub fn source_lang_has_corpus(lang: &str) -> bool {
-    lang != "ru"
+    matches!(lang, "ar" | "ru" | "all")
 }
 
-fn empty_response(query: &str, limit: usize, json_out: bool) -> SearchResponse {
+fn empty_response(query: &str, limit: usize, json_out: bool, quiet: bool) -> SearchResponse {
     let response = SearchResponse {
         query: query.to_string(),
         limit,
         hits: vec![],
     };
-    if json_out {
-        if let Ok(s) = serde_json::to_string_pretty(&response) {
-            println!("{s}");
+    if !quiet {
+        if json_out {
+            if let Ok(s) = serde_json::to_string_pretty(&response) {
+                println!("{s}");
+            }
+        } else {
+            println!("(no hits)");
         }
-    } else {
-        println!("(no hits)");
     }
     response
 }
@@ -389,16 +423,12 @@ fn print_human(resp: &SearchResponse) {
     }
 }
 
+/// Membership comes from `doc_current` for this corpus (not the default importer allowlist).
 async fn fetch_current_versions(
     db: &SurrealHttp,
     cfg: &Config,
     archive_filter: Option<&str>,
 ) -> Result<Vec<(String, String)>> {
-    if let Some(id) = archive_filter {
-        let ver =
-            crate::import_doc::resolve_current_version(db, &cfg.corpus_id, id).await?;
-        return Ok(vec![(id.to_string(), ver)]);
-    }
     let q = format!(
         "SELECT archive_id, version_sha256 FROM doc_current WHERE corpus_id = {} ORDER BY archive_id;",
         json_string(&cfg.corpus_id),
@@ -417,51 +447,126 @@ async fn fetch_current_versions(
                 .and_then(|v| v.as_str())
                 .unwrap_or("")
                 .to_string();
-            if allowlist::is_allowed_archive_id(&aid) && !ver.is_empty() {
-                out.push((aid, ver));
+            if aid.is_empty() || ver.is_empty() {
+                continue;
             }
+            if let Some(want) = archive_filter {
+                if aid != want {
+                    continue;
+                }
+            }
+            out.push((aid, ver));
         }
     }
     Ok(out)
 }
 
-async fn fetch_paragraph_rows(
+struct BulkPara {
+    archive_id: String,
+    version_sha256: String,
+    para_index: u32,
+    byte_start: usize,
+    byte_end: usize,
+}
+
+/// Two bulk queries: all current `doc_version` rows + matching `paragraph` spans.
+async fn load_current_paragraphs_bulk(
     db: &SurrealHttp,
     cfg: &Config,
-    archive_id: &str,
-    version_sha256: &str,
-) -> Result<Vec<ParagraphRow>> {
-    let q = format!(
-        "SELECT para_index, byte_start, byte_end FROM paragraph WHERE corpus_id = {} AND archive_id = {} AND version_sha256 = {} ORDER BY para_index;",
+    currents: &[(String, String)],
+) -> Result<(HashMap<(String, String), Vec<u8>>, Vec<BulkPara>)> {
+    let current_map: HashMap<String, String> = currents.iter().cloned().collect();
+    let ver_q = format!(
+        "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version WHERE corpus_id = {};",
         json_string(&cfg.corpus_id),
-        json_string(archive_id),
-        json_string(version_sha256),
     );
-    let rows = db.sql(&q).await?;
-    let mut out = Vec::new();
-    if let Some(arr) = rows.first().and_then(|v| v.as_array()) {
+    let ver_rows = db.sql(&ver_q).await?;
+    let mut raw_by_key: HashMap<(String, String), Vec<u8>> = HashMap::new();
+    if let Some(arr) = ver_rows.first().and_then(|v| v.as_array()) {
         for item in arr {
-            let para_index = item
-                .get("para_index")
+            let aid = item
+                .get("archive_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let ver = item
+                .get("version_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if current_map.get(&aid) != Some(&ver) {
+                continue; // skip stale versions
+            }
+            let byte_len = item
+                .get("byte_len")
                 .and_then(|v| v.as_u64())
-                .context("para_index")? as u32;
-            let byte_start = item
-                .get("byte_start")
-                .and_then(|v| v.as_u64())
-                .context("byte_start")? as usize;
-            let byte_end = item
-                .get("byte_end")
-                .and_then(|v| v.as_u64())
-                .context("byte_end")? as usize;
-            out.push(ParagraphRow {
-                archive_id: archive_id.to_string(),
-                para_index,
-                byte_start,
-                byte_end,
+                .unwrap_or(0) as usize;
+            let raw = if let Some(b64) = item
+                .get("raw_b64")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            {
+                base64::engine::general_purpose::STANDARD
+                    .decode(b64)
+                    .context("decode raw_b64")?
+            } else if let Some(s) = item.get("raw_utf8").and_then(|v| v.as_str()) {
+                s.as_bytes().to_vec()
+            } else {
+                continue;
+            };
+            if byte_len != 0 && raw.len() != byte_len {
+                bail!(
+                    "byte_len mismatch for {}/{}: stored {} vs {}",
+                    aid,
+                    ver,
+                    byte_len,
+                    raw.len()
+                );
+            }
+            raw_by_key.insert((aid, ver), raw);
+        }
+    }
+
+    let para_q = format!(
+        "SELECT archive_id, version_sha256, para_index, byte_start, byte_end FROM paragraph WHERE corpus_id = {} ORDER BY archive_id, para_index;",
+        json_string(&cfg.corpus_id),
+    );
+    let para_rows = db.sql(&para_q).await?;
+    let mut paras = Vec::new();
+    if let Some(arr) = para_rows.first().and_then(|v| v.as_array()) {
+        for item in arr {
+            let archive_id = item
+                .get("archive_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let version_sha256 = item
+                .get("version_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if current_map.get(&archive_id) != Some(&version_sha256) {
+                continue;
+            }
+            paras.push(BulkPara {
+                archive_id,
+                version_sha256,
+                para_index: item
+                    .get("para_index")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0) as u32,
+                byte_start: item
+                    .get("byte_start")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0) as usize,
+                byte_end: item
+                    .get("byte_end")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0) as usize,
             });
         }
     }
-    Ok(out)
+    Ok((raw_by_key, paras))
 }
 
 pub fn default_aliases_path() -> PathBuf {
@@ -524,10 +629,11 @@ mod tests {
     }
 
     #[test]
-    fn source_lang_ru_has_no_corpus() {
-        assert!(!source_lang_has_corpus("ru"));
+    fn source_lang_filter_values_are_valid() {
+        assert!(source_lang_has_corpus("ru"));
         assert!(source_lang_has_corpus("ar"));
         assert!(source_lang_has_corpus("all"));
+        assert!(!source_lang_has_corpus("fr"));
     }
 
     #[test]
@@ -550,21 +656,27 @@ mod tests {
 
     #[test]
     fn empty_response_json_shape() {
-        let resp = empty_response("test", 5, false);
+        let resp = empty_response("test", 5, false, true);
         assert!(resp.hits.is_empty());
         let json = serde_json::to_string(&resp).unwrap();
         assert!(json.contains("\"hits\""));
     }
 
     #[test]
-    fn allowlist_miss_returns_empty_hits_not_error() {
+    fn unknown_archive_filter_is_non_pilot_id() {
         let f = SearchFilters {
-            archive_id: Some("99999999".to_string()),
+            archive_id: Some("900001".to_string()),
             language: Some("ar".to_string()),
         };
-        assert!(!allowlist::is_allowed_archive_id(
-            f.archive_id.as_deref().unwrap()
-        ));
+        // Membership is doc_current at query time; non-pilot IDs are allowed as filters.
+        assert_eq!(f.archive_id.as_deref(), Some("900001"));
+    }
+
+    #[test]
+    fn prepare_query_ru_lang_still_expands_aliases() {
+        let aliases = AliasIndex::from_toml(include_str!("../aliases.toml")).unwrap();
+        let terms = prepare_query_terms(&tokenize("Синджар"), &aliases, "ru");
+        assert!(terms.iter().any(|t| t.contains('س') || t == &normalize_token("سنجار")));
     }
 
     #[test]

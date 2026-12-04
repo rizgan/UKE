@@ -129,8 +129,11 @@ async fn import_one(
     {
         bail!("gold standard must not be ingested");
     }
-    if !allowlist::is_allowed_archive_id(archive_id) {
-        bail!("archive_id not on allowlist");
+    // Default importer still only preflights the eight; explicit numeric IDs may be imported for tests/extensions.
+    if !allowlist::is_allowed_archive_id(archive_id)
+        && !(archive_id.chars().all(|c| c.is_ascii_digit()) && !archive_id.is_empty())
+    {
+        bail!("archive_id not on allowlist and not extensible numeric id: {archive_id}");
     }
 
     let raw = &file.raw;
@@ -576,6 +579,11 @@ mod tests {
             llm_base_url: String::new(),
             llm_model_id: String::new(),
             llm_api_key: String::new(),
+            embed_base_url: String::new(),
+            embed_model_id: String::new(),
+            embed_model_sha256: String::new(),
+            embed_api_key: String::new(),
+            embed_dims: 1024,
         };
         let a = paragraph_record_id(&cfg, "99593", &"a".repeat(64), 3);
         let b = paragraph_record_id(&cfg, "99593", &"a".repeat(64), 3);
@@ -601,12 +609,30 @@ pub async fn smoke_import_single(
 ) -> Result<()> {
     let path = tmp.join(allowlist::allowed_md_filename(archive_id));
     let raw = std::fs::read(&path)?;
+    import_raw_document(db, cfg, archive_id, path, raw).await
+}
+
+/// Import an explicit document (allowlist or numeric id) into `doc_current`.
+pub async fn import_raw_document(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_id: &str,
+    path: PathBuf,
+    raw: Vec<u8>,
+) -> Result<()> {
     let preflight = PreflightFile {
         archive_id: archive_id.to_string(),
         path,
         raw,
     };
     let run_id = Uuid::new_v4().to_string();
+    let corpus_rid = record_id("corpus", &cfg.corpus_id);
+    db.sql(&format!(
+        "UPSERT {corpus_rid} SET corpus_id = {}, title = {}, created_at = time::now();",
+        json_string(&cfg.corpus_id),
+        json_string(&format!("corpus {}", cfg.corpus_id)),
+    ))
+    .await?;
     import_one(db, cfg, &run_id, &preflight).await?;
     Ok(())
 }

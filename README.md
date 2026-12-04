@@ -1,6 +1,6 @@
 # UKE — Sinjar pilot corpus
 
-Stage 1 (import, versioned quotes), stage 2 (lexical paragraph search), stage 3 (LangExtract grounded statement candidates via local llama.cpp), and stage 4 (evidence-grounded entity mentions + curator resolve/merge/split) for eight Arabic markdown articles in `tmp/` (numeric basenames only).
+Stage 1 (import, versioned quotes), stage 2 (lexical paragraph search), stage 3 (LangExtract grounded statement candidates via local llama.cpp), stage 4 (evidence-grounded entity mentions + curator resolve/merge/split), and stage 5 (BGE-M3 hybrid retrieval + evidence-backed events/source links) for eight Arabic markdown articles in `tmp/` (numeric basenames only).
 
 Full documentation (Russian): **[README.ru.md](./README.ru.md)**
 
@@ -11,18 +11,24 @@ cargo build --release
 cargo test
 cargo run -- search "نادية مراد" --limit 5 --json
 cargo run -- search "Надия Мурад" --lang ar --json
+# Stage 5 (embeddings on :28743 must be up; parent manages server):
+cargo run -- init-schema
+cargo run -- index
+cargo run -- search "return of displaced" --mode hybrid --language ar --json
+cargo run -- source-links-load
+cargo run -- events-load
+cargo run -- perspectives "housing" --json
 # Stage 3 (LLM on :28742 must be up; parent manages server):
 # py -3.12 -m venv .venv && .\.venv\Scripts\pip.exe install -r python\requirements.txt
 cargo run -- extract --archive 99593
 cargo run -- candidates-list --json
 # Stage 4 (current versions in SurrealDB; no gold/heldout):
-cargo run -- init-schema
 cargo run -- mentions-build
 cargo run -- mentions-list --json
 cargo run -- entities-resolve "سنجار" --json
 ```
 
-Aliases: `aliases.toml` (`[[group]]` token synonyms, `[[phrase_group]]` multi-token personal names). `--lang ru` returns no hits (pilot sources are Arabic only).
+Aliases: `aliases.toml` (`[[group]]` token synonyms, `[[phrase_group]]` multi-token personal names). `--lang` / `--language` filters **source** language detected per paragraph (Arabic vs Cyrillic); Russian queries still expand via aliases against Arabic sources when `--lang ar|all`.
 
 Lexical retrieval internals (matching, content weighting, diversification): **[docs/LEXICAL_RETRIEVAL.md](./docs/LEXICAL_RETRIEVAL.md)**.
 

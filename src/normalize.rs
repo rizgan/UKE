@@ -138,6 +138,39 @@ fn is_token_char(c: char) -> bool {
     c.is_alphanumeric()
 }
 
+fn is_cyrillic_letter(c: char) -> bool {
+    matches!(c, '\u{0400}'..='\u{04FF}' | '\u{0500}'..='\u{052F}')
+}
+
+/// Detect source language from scorable paragraph text (Arabic vs Cyrillic).
+/// Falls back to `"und"` when neither script dominates.
+pub fn detect_source_lang(text: &str) -> &'static str {
+    let mut ar = 0usize;
+    let mut ru = 0usize;
+    for c in text.chars() {
+        if is_arabic_letter_char(c) {
+            ar += 1;
+        } else if is_cyrillic_letter(c) {
+            ru += 1;
+        }
+    }
+    match (ar, ru) {
+        (0, 0) => "und",
+        (a, r) if a > r => "ar",
+        (a, r) if r > a => "ru",
+        _ => "und",
+    }
+}
+
+/// True when a hit/span language should be kept under `--lang` (ar|ru|all).
+pub fn language_matches_filter(span_lang: &str, filter: &str) -> bool {
+    match filter {
+        "all" => true,
+        "ar" | "ru" => span_lang == filter,
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,5 +213,21 @@ mod tests {
             tokenize("كِتــاب"),
             vec![normalize_token("كِتــاب")]
         );
+    }
+
+    #[test]
+    fn detect_source_lang_ar_ru_und() {
+        assert_eq!(detect_source_lang("سنجار وإعادة الإعمار"), "ar");
+        assert_eq!(detect_source_lang("Синджар и восстановление"), "ru");
+        assert_eq!(detect_source_lang("Sinjar 100 homes"), "und");
+        assert_eq!(
+            detect_source_lang("إعادة الإعمار في سنجار بالكامل"),
+            "ar"
+        );
+        assert_eq!(detect_source_lang("Восстановление Синджара"), "ru");
+        assert!(language_matches_filter("ru", "ru"));
+        assert!(!language_matches_filter("ar", "ru"));
+        assert!(language_matches_filter("und", "all"));
+        assert!(!language_matches_filter("und", "ar"));
     }
 }

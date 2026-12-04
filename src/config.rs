@@ -14,6 +14,11 @@ pub struct Config {
     pub llm_base_url: String,
     pub llm_model_id: String,
     pub llm_api_key: String,
+    pub embed_base_url: String,
+    pub embed_model_id: String,
+    pub embed_model_sha256: String,
+    pub embed_api_key: String,
+    pub embed_dims: usize,
 }
 
 impl Config {
@@ -39,6 +44,17 @@ impl Config {
         let llm_model_id =
             env_var("UKE_LLM_MODEL").unwrap_or_else(|| "uke-extract".to_string());
         let llm_api_key = env_var("UKE_LLM_API_KEY").unwrap_or_else(|| "local".to_string());
+        let embed_base_url = env_var("UKE_EMBED_BASE_URL")
+            .unwrap_or_else(|| crate::embed_client::DEFAULT_EMBED_BASE_URL.to_string());
+        let embed_model_id = env_var("UKE_EMBED_MODEL")
+            .unwrap_or_else(|| crate::embed_client::DEFAULT_EMBED_MODEL.to_string());
+        let embed_model_sha256 = env_var("UKE_EMBED_MODEL_SHA256").unwrap_or_else(|| {
+            crate::embed_client::DEFAULT_EMBED_MODEL_SHA256.to_string()
+        });
+        let embed_api_key = env_var("UKE_EMBED_API_KEY").unwrap_or_else(|| "local".to_string());
+        let embed_dims = env_var("UKE_EMBED_DIMS")
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(crate::embed_client::DEFAULT_EMBED_DIMS);
         Ok(Self {
             surreal_url,
             surreal_ns,
@@ -50,6 +66,11 @@ impl Config {
             llm_base_url,
             llm_model_id,
             llm_api_key,
+            embed_base_url,
+            embed_model_id,
+            embed_model_sha256,
+            embed_api_key,
+            embed_dims,
         })
     }
 

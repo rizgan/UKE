@@ -174,6 +174,137 @@ pub fn kinds_compatible(a: &str, b: &str) -> bool {
     !a.is_empty() && a == b
 }
 
+/// Classify a stage-3 speaker surface for auto mention drafts.
+/// Returns `None` to skip (pronouns/demonstratives); otherwise person or organization.
+/// Uses general Arabic institutional / pronoun cues only — not gold-specific names.
+pub fn classify_speaker_kind(surface: &str) -> Option<&'static str> {
+    let surface = surface.trim();
+    if surface.is_empty() {
+        return None;
+    }
+    if is_arabic_pronoun_or_demonstrative(surface) {
+        return None;
+    }
+    if speaker_looks_like_organization(surface) {
+        return Some("organization");
+    }
+    Some("person")
+}
+
+fn is_arabic_pronoun_or_demonstrative(surface: &str) -> bool {
+    // Exact-surface only: pronoun-/demonstrative-only speakers, not embedded in names.
+    const FORMS: &[&str] = &[
+        "أنا",
+        "نحن",
+        "أنت",
+        "أنتِ",
+        "أنتي",
+        "أنتم",
+        "أنتن",
+        "هو",
+        "هي",
+        "هم",
+        "هن",
+        "هذا",
+        "هذه",
+        "هذان",
+        "هاتان",
+        "هذين",
+        "هاتين",
+        "هؤلاء",
+        "ذلك",
+        "ذاك",
+        "تلك",
+        "ذانك",
+        "تانك",
+        "أولئك",
+        "اولئك",
+        "الذي",
+        "التي",
+        "اللذان",
+        "اللتان",
+        "اللذين",
+        "اللتين",
+        "الذين",
+        "اللاتي",
+        "اللواتي",
+        "اللائي",
+        "اللآئي",
+    ];
+    FORMS.iter().any(|f| *f == surface)
+}
+
+fn speaker_looks_like_organization(surface: &str) -> bool {
+    // Positive institutional head nouns (common MSA); require a token match, not substring-of-name.
+    const HEADS: &[&str] = &[
+        "وزارة",
+        "وزاره",
+        "مفوضية",
+        "مفوضيه",
+        "منظمة",
+        "منظمه",
+        "هيئة",
+        "هيئه",
+        "لجنة",
+        "لجنه",
+        "مجلس",
+        "مؤسسة",
+        "مؤسسه",
+        "دائرة",
+        "دائره",
+        "جامعة",
+        "شركة",
+        "حزب",
+        "محكمة",
+        "محكمه",
+        "سفارة",
+        "سفاره",
+        "بلدية",
+        "بلديه",
+        "نقابة",
+        "نقابه",
+        "اتحاد",
+        "وكالة",
+        "وكاله",
+        "مديرية",
+        "مديريه",
+        "قوات",
+        "جيش",
+        "شرطة",
+        "مركز",
+        "معهد",
+        "صندوق",
+        "سلطة",
+        "السلطة",
+    ];
+    let tokens = tokenize(surface);
+    tokens.iter().any(|tok| {
+        let n = normalize_token(tok);
+        HEADS.iter().any(|h| n == *h || n == normalize_token(h))
+    })
+}
+
+/// Whether an existing auto mention should be retired on rebuild because it is
+/// no longer produced and is not a preserved curator decision.
+pub fn should_retire_auto_mention(
+    source: &str,
+    assignment_status: &str,
+    mention_id: &str,
+    active_mention_ids: &HashSet<String>,
+) -> bool {
+    let is_auto = matches!(
+        source,
+        "auto_speaker" | "auto_alias" | "auto_gazetteer"
+    );
+    if !is_auto {
+        return false;
+    }
+    if assignment_status == "accepted" || source == "curator" {
+        return false;
+    }
+    !active_mention_ids.contains(mention_id)
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
 pub struct MentionMembership {
     pub mention_id: String,
@@ -363,11 +494,12 @@ pub fn collect_auto_mentions_for_doc(
 ) -> Vec<MentionDraft> {
     let mut accum = BuildAccum::default();
     // 1) Stage-3 speakers: original spelling only, evidence-grounded spans.
+    // Skip pronoun-/demonstrative-only surfaces; mark institutional cues as organization.
     for (speaker, prefer_start, prefer_end) in speakers {
         let surface = speaker.trim();
-        if surface.is_empty() {
+        let Some(kind) = classify_speaker_kind(surface) else {
             continue;
-        }
+        };
         let spans = find_exact_spans(raw, surface);
         let Some((byte_start, byte_end)) =
             pick_nearest_span(&spans, *prefer_start, *prefer_end)
@@ -378,10 +510,17 @@ pub fn collect_auto_mentions_for_doc(
             .phrase_keys_in_tokens(&tokenize(surface))
             .into_iter()
             .next();
-        let suggested = alias_key
-            .as_ref()
-            .map(|k| entity_id_for_alias_key(corpus_id, k));
-        let alias_key_store = alias_key.as_ref().map(|k| k.replace(':', "_"));
+        // Alias suggestions are person phrase-groups; only attach when kind is person.
+        let (suggested, alias_key_store) = if kind == "person" {
+            (
+                alias_key
+                    .as_ref()
+                    .map(|k| entity_id_for_alias_key(corpus_id, k)),
+                alias_key.as_ref().map(|k| k.replace(':', "_")),
+            )
+        } else {
+            (None, None)
+        };
         accum.push(draft_from_span(
             corpus_id,
             archive_id,
@@ -389,7 +528,7 @@ pub fn collect_auto_mentions_for_doc(
             byte_start,
             byte_end,
             surface,
-            "person",
+            kind,
             "auto_speaker",
             suggested,
             Some(surface.to_string()),
@@ -493,6 +632,7 @@ pub struct BuildReport {
     pub mentions_upserted: usize,
     pub entities_upserted: usize,
     pub preserved_assignments: usize,
+    pub retired_auto: usize,
 }
 
 pub async fn build_mentions(
@@ -523,6 +663,10 @@ pub async fn build_mentions(
             gazetteer,
             &speakers,
         );
+        let mut active_ids: HashSet<String> = HashSet::new();
+        for draft in &drafts {
+            active_ids.insert(draft.mention_id.clone());
+        }
         for draft in drafts {
             let preserved = upsert_mention_preserving(db, cfg, &draft).await?;
             if preserved {
@@ -543,8 +687,63 @@ pub async fn build_mentions(
                 report.entities_upserted += 1;
             }
         }
+        report.retired_auto += retire_superseded_auto_mentions(
+            db,
+            cfg,
+            archive_id,
+            version_sha256,
+            &active_ids,
+        )
+        .await?;
     }
     Ok(report)
+}
+
+/// Retire automatic mentions that are no longer produced for this version,
+/// without touching curator/accepted decisions or their quote links.
+async fn retire_superseded_auto_mentions(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_id: &str,
+    version_sha256: &str,
+    active_mention_ids: &HashSet<String>,
+) -> Result<usize> {
+    let q = format!(
+        "SELECT mention_id, source, assignment_status FROM entity_mention \
+         WHERE corpus_id = {} AND archive_id = {} AND version_sha256 = {};",
+        json_string(&cfg.corpus_id),
+        json_string(archive_id),
+        json_string(version_sha256),
+    );
+    let rows = db.sql(&q).await?;
+    let arr = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let mut retired = 0usize;
+    for row in arr {
+        let mid = row
+            .get("mention_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let source = row.get("source").and_then(|v| v.as_str()).unwrap_or("");
+        let status = row
+            .get("assignment_status")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if mid.is_empty()
+            || !should_retire_auto_mention(source, status, mid, active_mention_ids)
+        {
+            continue;
+        }
+        // Remove superseded auto rows so a corrected kind/id does not coexist with
+        // the old false person. Curator/accepted rows are never selected above.
+        let rid = format!("entity_mention:`{}`", mid.replace(':', "_"));
+        db.sql(&format!("DELETE {rid};")).await?;
+        retired += 1;
+    }
+    Ok(retired)
 }
 
 async fn fetch_current_docs(
@@ -1978,6 +2177,153 @@ variants = ["سنجار"]
             .find(|d| d.source == "auto_speaker")
             .expect("speaker draft");
         assert_eq!(speaker.byte_start, second.0);
+        assert_eq!(speaker.kind, "person");
+    }
+
+    #[test]
+    fn speaker_pronouns_and_demonstratives_are_skipped() {
+        assert_eq!(classify_speaker_kind("هو"), None);
+        assert_eq!(classify_speaker_kind("هي"), None);
+        assert_eq!(classify_speaker_kind("هم"), None);
+        assert_eq!(classify_speaker_kind("هذا"), None);
+        assert_eq!(classify_speaker_kind("هذه"), None);
+        assert_eq!(classify_speaker_kind("هؤلاء"), None);
+        assert_eq!(classify_speaker_kind("الذي"), None);
+        assert_eq!(classify_speaker_kind("التي"), None);
+        let aliases = AliasIndex::from_toml("").unwrap();
+        let gazetteer = Gazetteer::default();
+        let doc = "قال هذا ثم قالت هي وأكد الذي";
+        let drafts = collect_auto_mentions_for_doc(
+            "c",
+            "a",
+            "v",
+            doc.as_bytes(),
+            &aliases,
+            &gazetteer,
+            &[
+                ("هذا".into(), 0, doc.len()),
+                ("هي".into(), 0, doc.len()),
+                ("الذي".into(), 0, doc.len()),
+            ],
+        );
+        assert!(
+            drafts.iter().all(|d| d.source != "auto_speaker"),
+            "pronoun/demonstrative speakers must not become identities: {drafts:?}"
+        );
+    }
+
+    #[test]
+    fn speaker_institutional_cues_classify_as_organization() {
+        assert_eq!(
+            classify_speaker_kind("وزارة التربية"),
+            Some("organization")
+        );
+        assert_eq!(
+            classify_speaker_kind("منظمة الصحة"),
+            Some("organization")
+        );
+        assert_eq!(classify_speaker_kind("هيئة الأمم"), Some("organization"));
+        assert_eq!(classify_speaker_kind("لجنة التحقيق"), Some("organization"));
+        assert_eq!(classify_speaker_kind("مجلس الوزراء"), Some("organization"));
+        let aliases = AliasIndex::from_toml("").unwrap();
+        let gazetteer = Gazetteer::default();
+        let doc = "قالت وزارة التربية إن المشروع توقف";
+        let drafts = collect_auto_mentions_for_doc(
+            "c",
+            "a",
+            "v",
+            doc.as_bytes(),
+            &aliases,
+            &gazetteer,
+            &[("وزارة التربية".into(), 0, doc.len())],
+        );
+        let speaker = drafts
+            .iter()
+            .find(|d| d.source == "auto_speaker")
+            .expect("org speaker draft");
+        assert_eq!(speaker.kind, "organization");
+        assert_eq!(speaker.surface, "وزارة التربية");
+        // Kind is part of mention_id — org must not share the old person id.
+        let person_id = mention_id("c", "a", "v", speaker.byte_start, speaker.byte_end, "person");
+        assert_ne!(speaker.mention_id, person_id);
+    }
+
+    #[test]
+    fn ungrounded_speaker_without_original_span_is_skipped() {
+        let aliases = AliasIndex::from_toml("").unwrap();
+        let gazetteer = Gazetteer::default();
+        let doc = "نص بلا اسم المتحدث";
+        let drafts = collect_auto_mentions_for_doc(
+            "c",
+            "a",
+            "v",
+            doc.as_bytes(),
+            &aliases,
+            &gazetteer,
+            &[("وزارة الداخلية".into(), 0, 10)],
+        );
+        assert!(
+            drafts.iter().all(|d| d.source != "auto_speaker"),
+            "ungrounded speaker must be skipped: {drafts:?}"
+        );
+    }
+
+    #[test]
+    fn superseded_auto_person_is_retired_when_org_replaces_it() {
+        let aliases = AliasIndex::from_toml("").unwrap();
+        let gazetteer = Gazetteer::default();
+        let doc = "أكدت وزارة التربية ذلك";
+        let surface = "وزارة التربية";
+        let (byte_start, byte_end) = find_exact_spans(doc.as_bytes(), surface)[0];
+        let old_person = draft_from_span(
+            "c",
+            "a",
+            "v",
+            byte_start,
+            byte_end,
+            surface,
+            "person",
+            "auto_speaker",
+            None,
+            Some(surface.into()),
+            None,
+        );
+        let drafts = collect_auto_mentions_for_doc(
+            "c",
+            "a",
+            "v",
+            doc.as_bytes(),
+            &aliases,
+            &gazetteer,
+            &[(surface.into(), byte_start, byte_end)],
+        );
+        let active: HashSet<String> = drafts.iter().map(|d| d.mention_id.clone()).collect();
+        assert!(
+            should_retire_auto_mention("auto_speaker", "suggested", &old_person.mention_id, &active),
+            "old false person must retire when org classification replaces it"
+        );
+        assert!(!should_retire_auto_mention(
+            "auto_speaker",
+            "accepted",
+            &old_person.mention_id,
+            &active
+        ));
+        assert!(!should_retire_auto_mention(
+            "curator",
+            "suggested",
+            &old_person.mention_id,
+            &active
+        ));
+        let org = drafts
+            .iter()
+            .find(|d| d.kind == "organization")
+            .expect("org draft");
+        assert!(!should_retire_auto_mention(
+            "auto_speaker",
+            "suggested",
+            &org.mention_id,
+            &active
+        ));
     }
 
     #[test]
@@ -2031,8 +2377,11 @@ variants = ["سنجار"]
     fn kind_links_must_match_person_or_place() {
         assert!(kinds_compatible("person", "person"));
         assert!(kinds_compatible("place", "place"));
+        assert!(kinds_compatible("organization", "organization"));
         assert!(!kinds_compatible("person", "place"));
         assert!(!kinds_compatible("place", "person"));
+        assert!(!kinds_compatible("person", "organization"));
+        assert!(!kinds_compatible("organization", "person"));
     }
 
     #[test]

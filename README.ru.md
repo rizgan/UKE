@@ -1,4 +1,4 @@
-# UKE — пилот Sinjar (8 статей): этап 1 + этап 2 (поиск) + этап 3 (извлечение) + этап 4 (сущности)
+# UKE — пилот Sinjar (8 статей): этапы 1–5 (импорт, поиск, извлечение, сущности, hybrid+evidence)
 
 Локальный корпус из восьми markdown-файлов с **числовыми** именами в `tmp/`, версионирование по **SHA256 сырых UTF-8 байт**, абзацы с **байтовыми границами** (включая CRLF и арабский текст), устойчивые URI цитат `uke://quote/...`, журнал импорта.
 
@@ -34,6 +34,11 @@ cargo run -- import
 | `UKE_CORPUS_ID` | идентификатор корпуса, по умолчанию `sinjar-pilot-8` |
 | `UKE_ALIASES_PATH` | путь к TOML алиасов (по умолчанию `./aliases.toml`) |
 | `UKE_GAZETTEER_PATH` | путь к TOML gazetteer этапа 4 (по умолчанию `./gazetteer.toml`) |
+| `UKE_EMBED_BASE_URL` | OpenAI-compatible embeddings, по умолчанию `http://127.0.0.1:28743/v1` |
+| `UKE_EMBED_MODEL` | `bge-m3` |
+| `UKE_EMBED_MODEL_SHA256` | fingerprint модели (обязателен для durable ключей) |
+| `UKE_EMBED_DIMS` | `1024` |
+| `UKE_SOURCE_LINKS_PATH` / `UKE_EVENTS_PATH` | curated TOML этапа 5 |
 
 ## Allowlist (archive_id)
 
@@ -76,7 +81,7 @@ uke://quote/{corpus_id}/{archive_id}/{version_sha256}/{byte_start}/{byte_end}
 cargo run -- search "Синджар реконструкция" --limit 5
 cargo run -- search "100 منزل" --archive 99593 --lang ar
 cargo run -- search "Надия Мурад" --lang ar --json
-cargo run -- search "переселенцы" --lang ru --json   # пустой hits: русских источников нет
+cargo run -- search "переселенцы" --lang ru --json   # только абзацы с доминирующей кириллицей
 cargo run -- quote-open "uke://quote/..." --context "<фрагмент из поля context>"
 ```
 
@@ -84,7 +89,7 @@ cargo run -- quote-open "uke://quote/..." --context "<фрагмент из по
 |----------|--------------|------------|
 | `--limit` | `5` | Число абзацев в выдаче |
 | `--archive` | все 8 | Фильтр `archive_id` |
-| `--lang` | `all` | `ar` / `all` — арабские источники (запрос может быть на русском, алиасы расширяют токены); `ru` — пустая выдача (в пилоте нет русских документов) |
+| `--lang` | `all` | фильтр языка **источника** по тексту абзаца (`ar`/`ru`/`all`); запрос на русском по-прежнему расширяется алиасами |
 | `--json` | off | JSON на stdout |
 
 ## Этап 3 — grounded-кандидаты (LangExtract + local LLM)
@@ -157,6 +162,39 @@ cargo run -- entities-split --mention men_<id> --new
 | `entity_mention` | grounded span + surface + `entity_id` + source |
 | `entity_decision` | история assign / merge / split |
 
+## Этап 5 — BGE-M3 hybrid search + evidence (события / источники)
+
+Эмбеддинги: локальный OpenAI-compatible endpoint `:28743`, модель `bge-m3`, **1024** dim, fingerprint `UKE_EMBED_MODEL_SHA256`. Ключ записи: `corpus + version + span + model_id + model_sha256` (+ `text_sha256` для resume). Индексация пакетная, только **текущие** версии allowlist (8 архивов; stage 7 — отдельный манифест). Ошибки модели **не маскируются** нулевыми векторами.
+
+Поиск: `--mode lexical|semantic|hybrid` (по умолчанию `lexical` = этап 2). Hybrid — прозрачный RRF (`fusion=rrf`, lex/sem ranks+scores). Фильтр языка: `--lang` / `--language`. Semantic/hybrid читают `embedding_span` **одним** bulk SELECT (без per-doc roundtrip). Цитаты: `quote-open` по `quote_uri` из выдачи.
+
+Evidence: typed `source_link` (`cites` / `reprints` / `derives_from` / `independent_unknown`) и `event_fact` с датой **события** и датой **статьи** как в тексте, статусом `proposed|completed|reported`. `perspectives` не считает reprint/cite независимым свидетелем. Курация: `evidence/*.toml`.
+
+```powershell
+# embeddings server уже на :28743
+cargo run -- init-schema
+cargo run -- index                          # все 8; resume
+cargo run -- index --archive 99593 --batch-size 16
+cargo run -- search "إعادة النازحين" --mode lexical --limit 5
+cargo run -- search "return of displaced to Sinjar" --mode semantic --language ar --json
+cargo run -- search "100 منزل" --mode hybrid --json
+cargo run -- quote-open "uke://quote/..." --context "<context из hit>"
+cargo run -- source-links-load
+cargo run -- events-load
+cargo run -- events-list --json
+cargo run -- events-open ev-99593-housing-100
+cargo run -- perspectives "housing" --json
+```
+
+Публичные Rust API для MCP (этап 6): `embed_index::index_corpus`, `hybrid_search::search`, `evidence::{fetch_events,fetch_source_links,compare_perspectives,cluster_perspectives}`.
+
+| Таблица | Назначение |
+|---------|------------|
+| `embedding_span` | durable vector + span metadata + model fingerprint |
+| `embedding_run` | журнал индексации / resume |
+| `source_link` | зависимость источников |
+| `event_fact` | событие + точные ссылки/даты |
+
 ## Команды CLI
 
 ```powershell
@@ -164,13 +202,17 @@ cargo run -- env-init              # создать .env
 cargo run -- health
 cargo run -- init-schema           # pilot, идемпотентно (без REMOVE TABLE)
 cargo run -- import
-cargo run -- search "..."          # этап 2
+cargo run -- search "..."          # этап 2 / 5 (--mode)
+cargo run -- index                 # этап 5 embeddings
 cargo run -- extract               # этап 3
 cargo run -- candidates-list
 cargo run -- candidates-read <id>
 cargo run -- mentions-build          # этап 4
 cargo run -- mentions-list --json
 cargo run -- entities-resolve "..."
+cargo run -- source-links-load       # этап 5 evidence
+cargo run -- events-load
+cargo run -- perspectives "..."
 cargo run -- run-log --limit 30
 cargo run -- quote-create --corpus sinjar-pilot-8 --archive 99593 --byte-start 1448 --byte-end 1494 --context "خطة لبناء 100 منزل في سنجار"
 cargo run -- quote-open "uke://quote/..."
@@ -227,7 +269,7 @@ cargo test
 cargo run -- smoke-test
 ```
 
-Поиск при пустом запросе, несуществующем `--archive` или `--lang ru` с `--json` отдаёт валидный JSON с `"hits": []`.
+Поиск при пустом запросе или archive вне `doc_current` с `--json` отдаёт валидный JSON с `"hits": []`. `--lang ru` фильтрует по кириллическим абзацам (не принудительно пустая выдача).
 
 БД `smoke`: схема без сброса данных, импорт, арабская цитата `99593` с margin по умолчанию.
 

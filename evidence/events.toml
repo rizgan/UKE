@@ -1,0 +1,21 @@
+# Evidence-backed events (manual curation only).
+# action_status: proposed | completed | reported
+# Keep event_time_as_written exactly as in the source span (not normalized to ISO).
+# article_date_as_written is the article/publication framing when distinct from the event.
+# Spans are UTF-8 byte offsets on the named version_sha256.
+#
+# Default curation is empty on purpose: do not invent placeholder events or
+# speculative "plan to build" times. Add a row only when a grounded span is curated.
+#
+# Synthetic illustrative schema (comment only — not loaded):
+# [[events]]
+# event_id = "ev-EXAMPLE-archive-label"
+# label = "short curator label"
+# event_time_as_written = "<exact wording from source span>"
+# article_date_as_written = "<optional article date as written>"
+# action_status = "proposed"
+# archive_id = "ARCHIVE_ID"
+# version_sha256 = "<sha256 of the MD version>"
+# byte_start = 0
+# byte_end = 0
+# note = "Why this span; proposed vs completed vs reported."

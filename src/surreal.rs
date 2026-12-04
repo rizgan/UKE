@@ -35,6 +35,7 @@ impl SurrealHttp {
         })
     }
 
+    #[allow(dead_code)]
     pub fn config(&self) -> &Config {
         &self.cfg
     }

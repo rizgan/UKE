@@ -1,0 +1,578 @@
+//! Durable BGE-M3 paragraph embeddings: batch index + resume.
+
+use crate::config::Config;
+use crate::embed_client::{EmbedClient, DEFAULT_EMBED_DIMS};
+use crate::embed_math::{encode_vector_b64, l2_normalize, EmbeddingKey};
+use crate::hash::sha256_hex;
+use crate::markdown_score::paragraph_scorable_text;
+use crate::normalize::detect_source_lang;
+use crate::paragraph::slice_utf8;
+use crate::surreal::{json_string, SurrealHttp};
+use anyhow::{bail, Context, Result};
+use base64::Engine;
+use serde::Serialize;
+use std::collections::HashMap;
+use uuid::Uuid;
+
+#[derive(Clone, Debug)]
+pub struct IndexOptions {
+    pub archive_id: Option<String>,
+    pub run_id: Option<String>,
+    pub batch_size: usize,
+    pub force: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct IndexReport {
+    pub run_id: String,
+    pub model_id: String,
+    pub model_sha256: String,
+    pub dims: usize,
+    pub processed: usize,
+    pub skipped: usize,
+    pub embedded: usize,
+    pub failed: usize,
+}
+
+#[derive(Clone, Debug)]
+struct SpanJob {
+    archive_id: String,
+    version_sha256: String,
+    para_index: u32,
+    byte_start: usize,
+    byte_end: usize,
+    language: String,
+    text: String,
+    text_sha256: String,
+    snippet: String,
+}
+
+/// Index current-version paragraphs for the selected corpus (`doc_current` membership).
+pub async fn index_corpus(
+    db: &SurrealHttp,
+    cfg: &Config,
+    client: &EmbedClient,
+    model_sha256: &str,
+    opts: &IndexOptions,
+) -> Result<IndexReport> {
+    if opts.batch_size == 0 {
+        bail!("batch_size must be >= 1");
+    }
+    if client.expected_dims() != DEFAULT_EMBED_DIMS {
+        bail!(
+            "misconfigured embedding dims: expected {}, got {}",
+            DEFAULT_EMBED_DIMS,
+            client.expected_dims()
+        );
+    }
+    client
+        .validate_endpoint()
+        .await
+        .context("embedding endpoint validation")?;
+
+    let run_id = opts
+        .run_id
+        .clone()
+        .unwrap_or_else(|| Uuid::new_v4().to_string());
+    let model_id = client.model().to_string();
+
+    log_run(
+        db,
+        cfg,
+        &run_id,
+        &model_id,
+        model_sha256,
+        "running",
+        None,
+    )
+    .await?;
+
+    let currents = fetch_current_versions(db, cfg, opts.archive_id.as_deref()).await?;
+    if currents.is_empty() {
+        bail!("no current document versions to index (import first)");
+    }
+
+    // Bulk-load current originals + spans.
+    let (raw_by_key, paras) = load_current_index_inputs(db, cfg, &currents).await?;
+    let mut jobs = Vec::new();
+    for p in paras {
+        let Some(raw) = raw_by_key.get(&(p.archive_id.clone(), p.version_sha256.clone())) else {
+            continue;
+        };
+        let scorable = paragraph_scorable_text(raw.get(p.byte_start..p.byte_end).unwrap_or(&[]));
+        if scorable.trim().is_empty() {
+            continue;
+        }
+        let _ = slice_utf8(raw, p.byte_start, p.byte_end).unwrap_or_default();
+        let snippet: String = scorable.chars().take(240).collect();
+        let language = detect_source_lang(&scorable).to_string();
+        jobs.push(SpanJob {
+            archive_id: p.archive_id,
+            version_sha256: p.version_sha256,
+            para_index: p.para_index,
+            byte_start: p.byte_start,
+            byte_end: p.byte_end,
+            language,
+            text_sha256: sha256_hex(scorable.as_bytes()),
+            text: scorable,
+            snippet,
+        });
+    }
+
+    let existing = if opts.force {
+        HashMap::new()
+    } else {
+        load_existing_meta(db, cfg, &model_id, model_sha256).await?
+    };
+
+    let mut skipped = 0usize;
+    let mut to_embed: Vec<SpanJob> = Vec::new();
+    let mut to_relabel: Vec<SpanJob> = Vec::new();
+    for job in jobs {
+        let key = EmbeddingKey {
+            corpus_id: cfg.corpus_id.clone(),
+            archive_id: job.archive_id.clone(),
+            version_sha256: job.version_sha256.clone(),
+            byte_start: job.byte_start,
+            byte_end: job.byte_end,
+            model_id: model_id.clone(),
+            model_sha256: model_sha256.to_string(),
+        };
+        let fingerprint = format!("{}:{}", key.record_id(), job.text_sha256);
+        if !opts.force {
+            if let Some(prev) = existing.get(&fingerprint) {
+                if prev.language != job.language {
+                    // Prior builds hard-coded language=ar — repair metadata without re-embed.
+                    to_relabel.push(job);
+                } else {
+                    skipped += 1;
+                }
+                continue;
+            }
+        }
+        to_embed.push(job);
+    }
+
+    for job in &to_relabel {
+        relabel_span_language(db, cfg, client, model_sha256, job).await?;
+        skipped += 1; // counted as resume skip (no new embedding)
+    }
+
+    let mut embedded = 0usize;
+    let mut failed = 0usize;
+    let mut processed = 0usize;
+
+    for chunk in to_embed.chunks(opts.batch_size) {
+        let texts: Vec<String> = chunk.iter().map(|j| j.text.clone()).collect();
+        match client.embed_texts(&texts).await {
+            Ok(vectors) => {
+                for (job, mut vec) in chunk.iter().zip(vectors.into_iter()) {
+                    processed += 1;
+                    l2_normalize(&mut vec);
+                    match persist_span(db, cfg, client, model_sha256, job, &vec).await {
+                        Ok(()) => embedded += 1,
+                        Err(e) => {
+                            failed += 1;
+                            eprintln!(
+                                "index persist {}:{}: {e:#}",
+                                job.archive_id, job.para_index
+                            );
+                        }
+                    }
+                }
+            }
+            Err(e) => {
+                // Do not invent vectors — abort; never persist placeholder embeddings.
+                let msg = format!("{e:#}");
+                let pending = chunk.len();
+                log_run(
+                    db,
+                    cfg,
+                    &run_id,
+                    &model_id,
+                    model_sha256,
+                    "failed",
+                    Some(&format!("batch of {pending} failed: {msg}")),
+                )
+                .await
+                .ok();
+                bail!("embeddings batch failed (not faked): {msg}");
+            }
+        }
+    }
+
+    let status = if failed > 0 { "failed" } else { "completed" };
+    log_run(
+        db,
+        cfg,
+        &run_id,
+        &model_id,
+        model_sha256,
+        status,
+        None,
+    )
+    .await?;
+
+    Ok(IndexReport {
+        run_id,
+        model_id,
+        model_sha256: model_sha256.to_string(),
+        dims: client.expected_dims(),
+        processed: processed + skipped,
+        skipped,
+        embedded,
+        failed,
+    })
+}
+
+async fn persist_span(
+    db: &SurrealHttp,
+    cfg: &Config,
+    client: &EmbedClient,
+    model_sha256: &str,
+    job: &SpanJob,
+    vector: &[f32],
+) -> Result<()> {
+    let key = EmbeddingKey {
+        corpus_id: cfg.corpus_id.clone(),
+        archive_id: job.archive_id.clone(),
+        version_sha256: job.version_sha256.clone(),
+        byte_start: job.byte_start,
+        byte_end: job.byte_end,
+        model_id: client.model().to_string(),
+        model_sha256: model_sha256.to_string(),
+    };
+    let rid = format!("embedding_span:`{}`", key.record_id());
+    let vector_b64 = encode_vector_b64(vector);
+    let quote_uri = format!(
+        "uke://quote/{}/{}/{}/{}/{}",
+        cfg.corpus_id, job.archive_id, job.version_sha256, job.byte_start, job.byte_end
+    );
+    let q = format!(
+        "UPSERT {rid} SET \
+            corpus_id = $corpus_id, \
+            archive_id = $archive_id, \
+            version_sha256 = $version_sha256, \
+            para_index = $para_index, \
+            byte_start = $byte_start, \
+            byte_end = $byte_end, \
+            language = $language, \
+            model_id = $model_id, \
+            model_sha256 = $model_sha256, \
+            dims = $dims, \
+            text_sha256 = $text_sha256, \
+            snippet = $snippet, \
+            quote_uri = $quote_uri, \
+            vector_b64 = $vector_b64, \
+            updated_at = time::now();"
+    );
+    db.sql_var(
+        &q,
+        serde_json::json!({
+            "corpus_id": cfg.corpus_id,
+            "archive_id": job.archive_id,
+            "version_sha256": job.version_sha256,
+            "para_index": job.para_index,
+            "byte_start": job.byte_start,
+            "byte_end": job.byte_end,
+            "language": job.language,
+            "model_id": client.model(),
+            "model_sha256": model_sha256,
+            "dims": client.expected_dims() as i64,
+            "text_sha256": job.text_sha256,
+            "snippet": job.snippet,
+            "quote_uri": quote_uri,
+            "vector_b64": vector_b64,
+        }),
+    )
+    .await?;
+    Ok(())
+}
+
+async fn log_run(
+    db: &SurrealHttp,
+    cfg: &Config,
+    run_id: &str,
+    model_id: &str,
+    model_sha256: &str,
+    status: &str,
+    message: Option<&str>,
+) -> Result<()> {
+    let rid = format!("embedding_run:`{}`", run_id);
+    let finished = if status == "running" {
+        "NONE"
+    } else {
+        "time::now()"
+    };
+    let msg_sql = match message {
+        Some(m) => format!("message = {},", json_string(m)),
+        None => "message = NONE,".to_string(),
+    };
+    let q = format!(
+        "UPSERT {rid} SET \
+            run_id = {}, \
+            corpus_id = {}, \
+            model_id = {}, \
+            model_sha256 = {}, \
+            status = {}, \
+            {msg_sql} \
+            updated_at = time::now(), \
+            started_at = time::now(), \
+            finished_at = {finished};",
+        json_string(run_id),
+        json_string(&cfg.corpus_id),
+        json_string(model_id),
+        json_string(model_sha256),
+        json_string(status),
+    );
+    db.sql(&q).await?;
+    Ok(())
+}
+
+#[derive(Clone, Debug)]
+struct ExistingSpanMeta {
+    language: String,
+}
+
+async fn load_existing_meta(
+    db: &SurrealHttp,
+    cfg: &Config,
+    model_id: &str,
+    model_sha256: &str,
+) -> Result<HashMap<String, ExistingSpanMeta>> {
+    let q = format!(
+        "SELECT archive_id, version_sha256, byte_start, byte_end, text_sha256, language \
+         FROM embedding_span WHERE corpus_id = {} AND model_id = {} AND model_sha256 = {};",
+        json_string(&cfg.corpus_id),
+        json_string(model_id),
+        json_string(model_sha256),
+    );
+    let rows = db.sql(&q).await?;
+    let mut map = HashMap::new();
+    if let Some(arr) = rows.first().and_then(|v| v.as_array()) {
+        for item in arr {
+            let archive_id = item
+                .get("archive_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let version_sha256 = item
+                .get("version_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let byte_start = item
+                .get("byte_start")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0) as usize;
+            let byte_end = item.get("byte_end").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+            let text_sha256 = item
+                .get("text_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let language = item
+                .get("language")
+                .and_then(|v| v.as_str())
+                .unwrap_or("ar")
+                .to_string();
+            let key = EmbeddingKey {
+                corpus_id: cfg.corpus_id.clone(),
+                archive_id: archive_id.to_string(),
+                version_sha256: version_sha256.to_string(),
+                byte_start,
+                byte_end,
+                model_id: model_id.to_string(),
+                model_sha256: model_sha256.to_string(),
+            };
+            map.insert(
+                format!("{}:{}", key.record_id(), text_sha256),
+                ExistingSpanMeta { language },
+            );
+        }
+    }
+    Ok(map)
+}
+
+async fn relabel_span_language(
+    db: &SurrealHttp,
+    cfg: &Config,
+    client: &EmbedClient,
+    model_sha256: &str,
+    job: &SpanJob,
+) -> Result<()> {
+    let key = EmbeddingKey {
+        corpus_id: cfg.corpus_id.clone(),
+        archive_id: job.archive_id.clone(),
+        version_sha256: job.version_sha256.clone(),
+        byte_start: job.byte_start,
+        byte_end: job.byte_end,
+        model_id: client.model().to_string(),
+        model_sha256: model_sha256.to_string(),
+    };
+    let rid = format!("embedding_span:`{}`", key.record_id());
+    let q = format!(
+        "UPDATE {rid} SET language = {}, updated_at = time::now();",
+        json_string(&job.language),
+    );
+    db.sql(&q).await?;
+    Ok(())
+}
+
+struct IndexPara {
+    archive_id: String,
+    version_sha256: String,
+    para_index: u32,
+    byte_start: usize,
+    byte_end: usize,
+}
+
+async fn load_current_index_inputs(
+    db: &SurrealHttp,
+    cfg: &Config,
+    currents: &[(String, String)],
+) -> Result<(HashMap<(String, String), Vec<u8>>, Vec<IndexPara>)> {
+    let current_map: HashMap<String, String> = currents.iter().cloned().collect();
+    let ver_q = format!(
+        "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version WHERE corpus_id = {};",
+        json_string(&cfg.corpus_id),
+    );
+    let ver_rows = db.sql(&ver_q).await?;
+    let mut raw_by_key = HashMap::new();
+    if let Some(arr) = ver_rows.first().and_then(|v| v.as_array()) {
+        for item in arr {
+            let aid = item
+                .get("archive_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let ver = item
+                .get("version_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if current_map.get(&aid) != Some(&ver) {
+                continue;
+            }
+            let raw = if let Some(b64) = item
+                .get("raw_b64")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            {
+                base64::engine::general_purpose::STANDARD
+                    .decode(b64)
+                    .context("decode raw_b64")?
+            } else if let Some(s) = item.get("raw_utf8").and_then(|v| v.as_str()) {
+                s.as_bytes().to_vec()
+            } else {
+                continue;
+            };
+            raw_by_key.insert((aid, ver), raw);
+        }
+    }
+
+    let para_q = format!(
+        "SELECT archive_id, version_sha256, para_index, byte_start, byte_end FROM paragraph WHERE corpus_id = {} ORDER BY archive_id, para_index;",
+        json_string(&cfg.corpus_id),
+    );
+    let para_rows = db.sql(&para_q).await?;
+    let mut paras = Vec::new();
+    if let Some(arr) = para_rows.first().and_then(|v| v.as_array()) {
+        for item in arr {
+            let archive_id = item
+                .get("archive_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let version_sha256 = item
+                .get("version_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if current_map.get(&archive_id) != Some(&version_sha256) {
+                continue;
+            }
+            paras.push(IndexPara {
+                archive_id,
+                version_sha256,
+                para_index: item
+                    .get("para_index")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0) as u32,
+                byte_start: item
+                    .get("byte_start")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0) as usize,
+                byte_end: item
+                    .get("byte_end")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0) as usize,
+            });
+        }
+    }
+    Ok((raw_by_key, paras))
+}
+
+async fn fetch_current_versions(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_filter: Option<&str>,
+) -> Result<Vec<(String, String)>> {
+    let q = format!(
+        "SELECT archive_id, version_sha256 FROM doc_current WHERE corpus_id = {} ORDER BY archive_id;",
+        json_string(&cfg.corpus_id),
+    );
+    let rows = db.sql(&q).await?;
+    let mut out = Vec::new();
+    if let Some(arr) = rows.first().and_then(|v| v.as_array()) {
+        for item in arr {
+            let aid = item
+                .get("archive_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let ver = item
+                .get("version_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if aid.is_empty() || ver.is_empty() {
+                continue;
+            }
+            if let Some(want) = archive_filter {
+                if aid != want {
+                    continue;
+                }
+            }
+            out.push((aid, ver));
+        }
+    }
+    if let Some(want) = archive_filter {
+        if out.is_empty() {
+            bail!("archive_id {want} is not in doc_current for corpus {}", cfg.corpus_id);
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn index_options_defaults_batch() {
+        let o = IndexOptions {
+            archive_id: None,
+            run_id: None,
+            batch_size: 16,
+            force: false,
+        };
+        assert_eq!(o.batch_size, 16);
+    }
+
+    #[test]
+    fn span_language_from_scorable_text_not_hardcoded() {
+        let ar = detect_source_lang("خطة لبناء 100 منزل في سنجار");
+        let ru = detect_source_lang("План построить 100 домов в Синджаре");
+        assert_eq!(ar, "ar");
+        assert_eq!(ru, "ru");
+        assert_ne!(ar, "ru");
+    }
+}

@@ -3,9 +3,14 @@ mod allowlist;
 mod bm25;
 mod candidates;
 mod config;
+mod embed_client;
+mod embed_index;
+mod embed_math;
 mod entities;
+mod evidence;
 mod extract;
 mod hash;
+mod hybrid_search;
 mod import_doc;
 mod lexical_match;
 mod markdown_score;
@@ -92,19 +97,82 @@ enum Commands {
     },
     /// Дымовой тест на отдельной БД `smoke` (схема + импорт 99593 + quote).
     SmokeTest,
-    /// Лексический поиск по абзацам текущих версий (BM25-подобный, этап 2).
+    /// Поиск по абзацам текущих версий: lexical (этап 2) / semantic / hybrid (этап 5).
     Search {
         /// Поисковый запрос (русский/арабский; алиасы из aliases.toml).
         query: String,
         #[arg(long, default_value = "5")]
         limit: usize,
-        /// Фильтр archive_id (allowlist).
+        /// Фильтр archive_id (doc_current membership).
         #[arg(long, alias = "source")]
         archive: Option<String>,
-        /// ar | ru | all — фильтр языка источника (пилот: только ar; ru — пустая выдача).
-        #[arg(long, default_value = "all")]
+        /// ar | ru | all — фильтр языка источника (по фактическому тексту абзаца).
+        #[arg(long, visible_alias = "language", default_value = "all")]
         lang: String,
+        /// lexical | semantic | hybrid (по умолчанию lexical — поведение этапа 2).
+        #[arg(long, default_value = "lexical")]
+        mode: String,
         /// Машиночитаемый JSON на stdout.
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 5: пакетная индексация BGE-M3 эмбеддингов (resume по fingerprint).
+    Index {
+        #[arg(long, alias = "source")]
+        archive: Option<String>,
+        #[arg(long, default_value = "16")]
+        batch_size: usize,
+        #[arg(long)]
+        run_id: Option<String>,
+        /// Переиндексировать даже при совпадении text_sha256.
+        #[arg(long)]
+        force: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Загрузить curated source_link из TOML.
+    SourceLinksLoad {
+        #[arg(long, default_value = "")]
+        path: String,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Список typed source links (cites/reprints/derives_from/independent_unknown).
+    SourceLinksList {
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Загрузить curated event_fact из TOML (даты как в источнике).
+    EventsLoad {
+        #[arg(long, default_value = "")]
+        path: String,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Список evidence-backed событий.
+    EventsList {
+        #[arg(long, alias = "source")]
+        archive: Option<String>,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Открыть событие по id (quote + различение дат).
+    EventsOpen {
+        event_id: String,
+        #[arg(long, default_value = "64")]
+        margin: usize,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Сравнить перспективы по теме: независимые vs производные источники.
+    Perspectives {
+        topic: String,
         #[arg(long)]
         json: bool,
         #[arg(long, default_value = "")]
@@ -427,6 +495,7 @@ async fn main() -> Result<()> {
             limit,
             archive,
             lang,
+            mode,
             json,
             database,
         } => {
@@ -438,7 +507,133 @@ async fn main() -> Result<()> {
                 archive_id: archive,
                 language: Some(lang),
             };
-            search::search_paragraphs(&db, &cfg, &query, limit, &filters, &aliases, json).await?;
+            let mode = hybrid_search::SearchMode::parse(&mode)?;
+            let embed_client = if matches!(
+                mode,
+                hybrid_search::SearchMode::Semantic | hybrid_search::SearchMode::Hybrid
+            ) {
+                Some(embed_client::EmbedClient::new(
+                    &cfg.embed_base_url,
+                    &cfg.embed_model_id,
+                    &cfg.embed_api_key,
+                    cfg.embed_dims,
+                )?)
+            } else {
+                None
+            };
+            hybrid_search::search(
+                &db,
+                &cfg,
+                &query,
+                limit,
+                &filters,
+                &aliases,
+                mode,
+                embed_client.as_ref(),
+                &cfg.embed_model_sha256,
+                json,
+            )
+            .await?;
+            Ok(())
+        }
+        Commands::Index {
+            archive,
+            batch_size,
+            run_id,
+            force,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let client = embed_client::EmbedClient::new(
+                &cfg.embed_base_url,
+                &cfg.embed_model_id,
+                &cfg.embed_api_key,
+                cfg.embed_dims,
+            )?;
+            let opts = embed_index::IndexOptions {
+                archive_id: archive,
+                run_id,
+                batch_size,
+                force,
+            };
+            let report =
+                embed_index::index_corpus(&db, &cfg, &client, &cfg.embed_model_sha256, &opts)
+                    .await?;
+            println!(
+                "run_id={} model={} sha={} embedded={} skipped={} failed={}",
+                report.run_id,
+                report.model_id,
+                &report.model_sha256[..16.min(report.model_sha256.len())],
+                report.embedded,
+                report.skipped,
+                report.failed
+            );
+            if report.failed > 0 {
+                bail!("index had failures");
+            }
+            Ok(())
+        }
+        Commands::SourceLinksLoad { path, database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let p = if path.is_empty() {
+                evidence::default_source_links_path()
+            } else {
+                std::path::PathBuf::from(path)
+            };
+            let n = evidence::load_source_links_file(&db, &cfg, &p).await?;
+            println!("source_links_loaded={n} path={}", p.display());
+            Ok(())
+        }
+        Commands::SourceLinksList { json, database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            evidence::list_source_links(&db, &cfg, json).await?;
+            Ok(())
+        }
+        Commands::EventsLoad { path, database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let p = if path.is_empty() {
+                evidence::default_events_path()
+            } else {
+                std::path::PathBuf::from(path)
+            };
+            let n = evidence::load_events_file(&db, &cfg, &p).await?;
+            println!("events_loaded={n} path={}", p.display());
+            Ok(())
+        }
+        Commands::EventsList {
+            archive,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            evidence::list_events(&db, &cfg, archive.as_deref(), json).await?;
+            Ok(())
+        }
+        Commands::EventsOpen {
+            event_id,
+            margin,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            evidence::open_event(&db, &cfg, &event_id, margin).await
+        }
+        Commands::Perspectives {
+            topic,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            evidence::compare_perspectives(&db, &cfg, &topic, json).await?;
             Ok(())
         }
         Commands::Extract {
@@ -699,6 +894,12 @@ UKE_CORPUS_ID=sinjar-pilot-8
 UKE_LLM_BASE_URL=http://127.0.0.1:28742/v1
 UKE_LLM_MODEL=uke-extract
 UKE_LLM_API_KEY=local
+
+UKE_EMBED_BASE_URL=http://127.0.0.1:28743/v1
+UKE_EMBED_MODEL=bge-m3
+UKE_EMBED_MODEL_SHA256=daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c
+UKE_EMBED_API_KEY=local
+UKE_EMBED_DIMS=1024
 "#
     );
     std::fs::write(path, content)?;
