@@ -1,0 +1,381 @@
+mod aliases;
+mod allowlist;
+mod bm25;
+mod config;
+mod hash;
+mod import_doc;
+mod lexical_match;
+mod markdown_score;
+mod rank;
+mod normalize;
+mod paragraph;
+mod quote;
+mod schema;
+mod search;
+mod statement_retrieval;
+mod surreal;
+
+use anyhow::{Context, Result, bail};
+use clap::{Parser, Subcommand};
+use config::Config;
+use import_doc::ImportReport;
+use quote::QuoteUri;
+use serde_json::Value;
+use surreal::SurrealHttp;
+
+#[derive(Parser)]
+#[command(name = "uke", about = "UKE — corpus import, versioned quotes, lexical search")]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Проверить доступность SurrealDB (/health).
+    Health,
+    /// Применить схему stage 1 (идемпотентно, без удаления данных).
+    InitSchema {
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Импорт 8 allowlist-файлов из tmp (идемпотентно).
+    Import {
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Создать durable quote URI с проверкой контекста по границам.
+    QuoteCreate {
+        #[arg(long)]
+        corpus: String,
+        #[arg(long)]
+        archive: String,
+        /// SHA256 версии; если не задан — берётся текущая версия архива.
+        #[arg(long)]
+        version: Option<String>,
+        #[arg(long)]
+        byte_start: usize,
+        #[arg(long)]
+        byte_end: usize,
+        /// Подстрока, которая должна встречаться в окне цитаты (валидация границ).
+        #[arg(long)]
+        context: String,
+        #[arg(long, default_value = "64")]
+        margin: usize,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Открыть цитату по URI, вернуть текст и проверить границы.
+    QuoteOpen {
+        uri: String,
+        #[arg(long)]
+        context: Option<String>,
+        #[arg(long, default_value = "64")]
+        margin: usize,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Показать последние записи import_run.
+    RunLog {
+        #[arg(long, default_value = "20")]
+        limit: usize,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Сгенерировать .env с случайным паролем (если файла ещё нет).
+    EnvInit {
+        #[arg(long)]
+        force: bool,
+    },
+    /// Дымовой тест на отдельной БД `smoke` (схема + импорт 99593 + quote).
+    SmokeTest,
+    /// Лексический поиск по абзацам текущих версий (BM25-подобный, этап 2).
+    Search {
+        /// Поисковый запрос (русский/арабский; алиасы из aliases.toml).
+        query: String,
+        #[arg(long, default_value = "5")]
+        limit: usize,
+        /// Фильтр archive_id (allowlist).
+        #[arg(long, alias = "source")]
+        archive: Option<String>,
+        /// ar | ru | all — фильтр языка источника (пилот: только ar; ru — пустая выдача).
+        #[arg(long, default_value = "all")]
+        lang: String,
+        /// Машиночитаемый JSON на stdout.
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let cli = Cli::parse();
+    match cli.command {
+        Commands::EnvInit { force } => cmd_env_init(force),
+        Commands::Health => {
+            let cfg = Config::load()?;
+            cfg.ensure_credentials_present()?;
+            let db = SurrealHttp::new(cfg)?;
+            db.health().await?;
+            println!("ok");
+            Ok(())
+        }
+        Commands::InitSchema { database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg)?;
+            schema::apply_schema(&db).await?;
+            println!("schema {} applied to ns/db", schema::SCHEMA_VERSION);
+            Ok(())
+        }
+        Commands::Import { database } => {
+            let cfg = db_config(&database)?;
+            import_doc::assert_data_dir_safe(&cfg)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let ImportReport {
+                run_id,
+                imported,
+                skipped,
+                failed,
+            } = import_doc::import_corpus(&db, &cfg).await?;
+            println!(
+                "run_id={run_id} imported={imported} skipped={skipped} failed={failed}"
+            );
+            if failed > 0 {
+                bail!("import had failures");
+            }
+            Ok(())
+        }
+        Commands::QuoteCreate {
+            corpus,
+            archive,
+            version,
+            byte_start,
+            byte_end,
+            context,
+            margin,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let version_sha = match version {
+                Some(v) => v,
+                None => import_doc::resolve_current_version(&db, &corpus, &archive).await?,
+            };
+            let (raw, byte_len) =
+                import_doc::fetch_version_raw(&db, &corpus, &archive, &version_sha).await?;
+            let uri = QuoteUri {
+                corpus_id: corpus.clone(),
+                archive_id: archive.clone(),
+                version_sha256: version_sha.clone(),
+                byte_start,
+                byte_end,
+            };
+            uri.validate_against_version(byte_len, &version_sha)?;
+            paragraph::validate_utf8_quote_range(&raw, byte_start, byte_end)?;
+            uri.validate_context(&raw, &context, margin)?;
+            let text = paragraph::slice_utf8(&raw, byte_start, byte_end)?;
+            let spans = paragraph::paragraph_spans(&raw);
+            let para_text = paragraph::containing_paragraph(&spans, byte_start, byte_end)
+                .map(|p| paragraph::slice_utf8(&raw, p.byte_start, p.byte_end))
+                .transpose()?
+                .unwrap_or_default();
+            let uri_s = uri.to_string();
+            let quote_rid = format!("quote:`{}`", uri.record_key());
+            db.sql_var(
+                &format!(
+                    "UPSERT {quote_rid} SET quote_uri = $quote_uri, corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_start = $byte_start, byte_end = $byte_end, context_hint = $context_hint, created_at = time::now();"
+                ),
+                serde_json::json!({
+                    "quote_uri": uri_s,
+                    "corpus_id": corpus,
+                    "archive_id": archive,
+                    "version_sha256": version_sha,
+                    "byte_start": byte_start,
+                    "byte_end": byte_end,
+                    "context_hint": context,
+                }),
+            )
+            .await?;
+            println!("{uri_s}");
+            println!("---");
+            println!("{text}");
+            if !para_text.is_empty() {
+                println!("---");
+                println!("paragraph:\n{para_text}");
+            }
+            Ok(())
+        }
+        Commands::QuoteOpen {
+            uri,
+            context,
+            margin,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg)?;
+            let parsed = QuoteUri::parse(&uri)?;
+            let (raw, byte_len) = import_doc::fetch_version_raw(
+                &db,
+                &parsed.corpus_id,
+                &parsed.archive_id,
+                &parsed.version_sha256,
+            )
+            .await?;
+            parsed.validate_against_version(byte_len, &parsed.version_sha256)?;
+            paragraph::validate_utf8_quote_range(&raw, parsed.byte_start, parsed.byte_end)?;
+            if let Some(ctx) = &context {
+                parsed.validate_context(&raw, ctx, margin)?;
+            }
+            let text = paragraph::slice_utf8(&raw, parsed.byte_start, parsed.byte_end)?;
+            let spans = paragraph::paragraph_spans(&raw);
+            let para_text = paragraph::containing_paragraph(
+                &spans,
+                parsed.byte_start,
+                parsed.byte_end,
+            )
+            .map(|p| paragraph::slice_utf8(&raw, p.byte_start, p.byte_end))
+            .transpose()?
+            .unwrap_or_default();
+            println!("{uri}");
+            println!("---");
+            println!("{text}");
+            if !para_text.is_empty() {
+                println!("---");
+                println!("paragraph:\n{para_text}");
+            }
+            Ok(())
+        }
+        Commands::RunLog { limit, database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let q = format!(
+                "SELECT run_id, archive_id, status, version_sha256, message, started_at, finished_at FROM import_run WHERE corpus_id = $corpus_id ORDER BY started_at DESC LIMIT {limit};",
+            );
+            let rows = db
+                .sql_var(&q, serde_json::json!({ "corpus_id": cfg.corpus_id }))
+                .await?;
+            print_json(&rows);
+            Ok(())
+        }
+        Commands::SmokeTest => cmd_smoke_test().await,
+        Commands::Search {
+            query,
+            limit,
+            archive,
+            lang,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let aliases =
+                aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
+            let filters = search::SearchFilters {
+                archive_id: archive,
+                language: Some(lang),
+            };
+            search::search_paragraphs(&db, &cfg, &query, limit, &filters, &aliases, json).await?;
+            Ok(())
+        }
+    }
+}
+
+fn db_config(database: &str) -> Result<Config> {
+    let cfg = Config::load()?;
+    cfg.ensure_credentials_present()?;
+    if database.is_empty() {
+        Ok(cfg)
+    } else {
+        Ok(cfg.with_db(database))
+    }
+}
+
+fn cmd_env_init(force: bool) -> Result<()> {
+    let path = std::path::Path::new(".env");
+    if path.exists() && !force {
+        println!(".env already exists; use --force to overwrite");
+        return Ok(());
+    }
+    let pass = generate_password(32);
+    let content = format!(
+        r#"SURREAL_USER=root
+SURREAL_PASS={pass}
+
+UKE_SURREAL_URL=http://127.0.0.1:28741
+UKE_SURREAL_NS=uke
+UKE_SURREAL_DB=pilot
+UKE_SURREAL_USER=root
+UKE_SURREAL_PASS={pass}
+UKE_CORPUS_ID=sinjar-pilot-8
+"#
+    );
+    std::fs::write(path, content)?;
+    println!("wrote .env with generated password");
+    Ok(())
+}
+
+fn generate_password(len: usize) -> String {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    let seed = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let mut x = seed as u64;
+    let alphabet = b"abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    (0..len)
+        .map(|_| {
+            x = x.wrapping_mul(6364136223846793005).wrapping_add(1);
+            let idx = (x >> 33) as usize % alphabet.len();
+            alphabet[idx] as char
+        })
+        .collect()
+}
+
+async fn cmd_smoke_test() -> Result<()> {
+    let cfg = Config::load()?.with_db("smoke");
+    cfg.ensure_credentials_present()?;
+    let db = SurrealHttp::new(cfg.clone())?;
+    db.health().await.context("start surrealdb: docker compose up -d")?;
+    schema::apply_schema(&db).await?;
+    import_doc::assert_data_dir_safe(&cfg)?;
+    let run = import_doc::import_corpus(&db, &cfg).await?;
+    if run.failed > 0 {
+        bail!("smoke import failed");
+    }
+    let corpus = &cfg.corpus_id;
+    let archive = "99593";
+    let ver = import_doc::resolve_current_version(&db, corpus, archive).await?;
+    let (raw, _) = import_doc::fetch_version_raw(&db, corpus, archive, &ver).await?;
+    let context = "خطة لبناء 100 منزل في سنجار";
+    let needle = context.as_bytes();
+    let idx = raw
+        .windows(needle.len())
+        .position(|w| w == needle)
+        .context("Arabic anchor in 99593")?;
+    let byte_start = idx;
+    let byte_end = idx + needle.len();
+    paragraph::validate_utf8_quote_range(&raw, byte_start, byte_end)?;
+    let uri = QuoteUri {
+        corpus_id: corpus.clone(),
+        archive_id: archive.to_string(),
+        version_sha256: ver,
+        byte_start,
+        byte_end,
+    };
+    uri.validate_context(&raw, context, 64)?;
+    let selection = paragraph::slice_utf8(&raw, byte_start, byte_end)?;
+    assert_eq!(selection, context);
+    println!(
+        "smoke ok: imported={} skipped={} quote_bytes={}",
+        run.imported,
+        run.skipped,
+        uri.byte_end - uri.byte_start
+    );
+    Ok(())
+}
+
+fn print_json(rows: &[Value]) {
+    println!("{}", serde_json::to_string_pretty(rows).unwrap_or_default());
+}

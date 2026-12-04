@@ -1,0 +1,28 @@
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:v3.2.4
+    container_name: uke-surrealdb
+    user: "0:0"
+    restart: unless-stopped
+    command:
+      - start
+      - --log
+      - info
+      - --bind
+      - 0.0.0.0:8000
+      - --username
+      - ${SURREAL_USER}
+      - --password
+      - ${SURREAL_PASS}
+      - rocksdb:/data/main.db
+    ports:
+      - "127.0.0.1:28741:8000"
+    volumes:
+      - uke_surreal_data:/data
+    environment:
+      SURREAL_USER: ${SURREAL_USER}
+      SURREAL_PASS: ${SURREAL_PASS}
+
+volumes:
+  uke_surreal_data:
+    name: uke_surreal_data

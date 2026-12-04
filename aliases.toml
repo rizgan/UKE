@@ -1,0 +1,187 @@
+# Curated equivalence groups for the Sinjar pilot (derived from allowlisted articles).
+# Token [[group]]: single-token synonyms (places, themes, distinctive surnames).
+# Phrase [[phrase_group]]: multi-token personal names (boundary-aware; min 2 tokens).
+# Edit or set UKE_ALIASES_PATH to override.
+
+[[group]]
+id = "sinjar"
+variants = ["سنجار", "sinjar", "синджар"]
+
+[[group]]
+id = "nineveh"
+variants = ["نينوى", "niniveh", "nineveh", "ниневия", "ниневе"]
+
+[[group]]
+id = "yazidi"
+variants = [
+  "ايزيدي", "ايزيدية", "ايزيديين", "ايزيديون", "الايزيدي", "الايزيدية", "الايزيديين",
+  "إيزيدي", "إيزيدية", "إيزيديين", "الإيزيدي", "الإيزيدية", "الإيزيديين",
+  "иезиды", "иезид", "езиды", "езидский", "йазиды",
+]
+
+[[group]]
+id = "iraq"
+variants = ["العراق", "العراقية", "العراقي", "iraq", "ирак", "ирака", "иракский"]
+
+[[group]]
+id = "baghdad"
+variants = ["بغداد", "baghdad", "багдад", "багдада"]
+
+[[group]]
+id = "daesh"
+variants = ["داعش", "daesh", "isis", "даиш", "игил"]
+
+[[group]]
+id = "displaced"
+variants = ["نازح", "نازحين", "نازحة", "النازحين", "النازح", "переселенцы", "переселенец", "беженцы", "беженец", "эвакуированные"]
+
+[[group]]
+id = "reconstruction"
+variants = ["إعمار", "اعمار", "الإعمار", "الاعمار", "إعادة", "اعادة", "реконструкция", "восстановление", "восстановления", "восстановить"]
+
+[[group]]
+id = "dinar"
+variants = ["دينار", "دينارات", "dinar", "динар", "динара"]
+
+[[group]]
+id = "billion"
+variants = ["مليار", "مليارات", "billion", "миллиард", "млрд"]
+
+[[group]]
+id = "house"
+variants = ["منزل", "منازل", "дом", "дома", "домов", "жилье", "жилья"]
+
+[[group]]
+id = "dohuk"
+variants = ["دهوك", "dohuk", "дохук"]
+
+# Distinctive surnames / short forms appearing alone in articles (not generic given names).
+[[group]]
+id = "sudani_surname"
+variants = ["السوداني", "судани", "ас-судани", "ассудани"]
+
+[[group]]
+id = "nooh_surname"
+variants = ["نوح", "нух", "нуах"]
+
+[[group]]
+id = "murad_surname"
+variants = ["مراد", "мурад"]
+
+# --- Personal names (multi-token; curated across 8 numeric pilot articles) ---
+
+[[phrase_group]]
+id = "sudani_pm"
+variants = [
+  "محمد شياع السوداني",
+  "мохаммед шиа ас-судани",
+  "мухаммед шиа ас-судани",
+  "шиа ас-судани",
+]
+
+[[phrase_group]]
+id = "nadia_murad"
+variants = [
+  "نادية مراد",
+  "ناديه مراد",
+  "الناشطة نادية مراد",
+  "nadia murad",
+  "надия мурад",
+  "надии мурад",
+]
+
+[[phrase_group]]
+id = "shakhwan_abdullah"
+variants = [
+  "شاخوان عبد الله",
+  "شاخوان عبدالله",
+  "شاخوان عبد الله",
+  "шахван абдулла",
+  "шахван абдуллах",
+]
+
+[[phrase_group]]
+id = "saman_nooh"
+variants = [
+  "سامان نوح",
+  "саман нух",
+  "соман нух",
+]
+
+[[phrase_group]]
+id = "majid_tamimi"
+variants = [
+  "ماجد عبد السلام التميمي",
+  "ماجد عبدالسلام التميمي",
+  "маджид абдул-салам ат-тимими",
+  "маджид ат-тимими",
+]
+
+[[phrase_group]]
+id = "hazem_bek"
+variants = [
+  "حازم تحسين بيك",
+  "حازم تحسين بيك",
+  "хазем тахсин бек",
+  "амир хазем тахсин бек",
+]
+
+[[phrase_group]]
+id = "najm_jubouri"
+variants = [
+  "نجم الجبوري",
+  "نجم الجبوري",
+  "наджм аль-джубури",
+  "наджм эль-джубури",
+]
+
+[[phrase_group]]
+id = "jalal_sanjari"
+variants = [
+  "جلال سنجاري",
+  "جلال سنجاري",
+  "джалал санчары",
+  "джалал санджари",
+]
+
+[[phrase_group]]
+id = "mahma_khalil"
+variants = [
+  "محما خليل",
+  "محمّا خليل",
+  "махма халил",
+]
+
+[[phrase_group]]
+id = "mustafa_kadhimi"
+variants = [
+  "مصطفى الكاظمي",
+  "مصطفى الكاظمي",
+  "мустафа аль-кадими",
+  "мустафа кадими",
+]
+
+[[phrase_group]]
+id = "atheel_nujaifi"
+variants = [
+  "أثيل النجيفي",
+  "اثيل النجيفي",
+  "атил ан-нуджефи",
+]
+
+[[phrase_group]]
+id = "shaho_qaradaghi"
+variants = [
+  "شاهو القره داغي",
+  "شاهو القره داغي",
+  "шахо каррадаги",
+  "шахо карадаги",
+]
+
+[[phrase_group]]
+id = "ali_jahankiz"
+variants = [
+  "علي عباس جهانكيز",
+  "علي عباس جهانكيز",
+  "али аббас джаханкиз",
+]
