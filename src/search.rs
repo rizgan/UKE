@@ -71,6 +71,7 @@ struct ParagraphRow {
     byte_end: usize,
 }
 
+#[allow(dead_code)] // public convenience; hybrid/MCP use search_paragraphs_ex
 pub async fn search_paragraphs(
     db: &SurrealHttp,
     cfg: &Config,

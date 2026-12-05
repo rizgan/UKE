@@ -676,11 +676,11 @@ pub async fn open_event(
 }
 
 /// Compare perspectives for a label/topic: independent sources only; derivatives listed separately.
-pub async fn compare_perspectives(
+/// Pure value API for MCP / programmatic callers (no stdout).
+pub async fn compare_perspectives_value(
     db: &SurrealHttp,
     cfg: &Config,
     topic: &str,
-    json_out: bool,
 ) -> Result<PerspectiveCluster> {
     let events = fetch_events(db, cfg, None).await?;
     let topic_l = topic.to_lowercase();
@@ -696,7 +696,17 @@ pub async fn compare_perspectives(
         })
         .collect();
     let links = fetch_source_links(db, cfg).await?;
-    let cluster = cluster_perspectives(&matched, &links);
+    Ok(cluster_perspectives(&matched, &links))
+}
+
+/// CLI wrapper: compute perspectives then print human/JSON to stdout.
+pub async fn compare_perspectives(
+    db: &SurrealHttp,
+    cfg: &Config,
+    topic: &str,
+    json_out: bool,
+) -> Result<PerspectiveCluster> {
+    let cluster = compare_perspectives_value(db, cfg, topic).await?;
     if json_out {
         println!("{}", serde_json::to_string_pretty(&cluster)?);
     } else {

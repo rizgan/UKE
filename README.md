@@ -1,8 +1,8 @@
 # UKE — Sinjar pilot corpus
 
-Stage 1 (import, versioned quotes), stage 2 (lexical paragraph search), stage 3 (LangExtract grounded statement candidates via local llama.cpp), stage 4 (evidence-grounded entity mentions + curator resolve/merge/split), and stage 5 (BGE-M3 hybrid retrieval + evidence-backed events/source links) for eight Arabic markdown articles in `tmp/` (numeric basenames only).
+Stage 1–5 (import, lexical/hybrid search, LangExtract claims, entities, evidence) plus stage 6 (MCP 2025-03-26 stdio + Russian chapter draft/coverage) for eight Arabic markdown articles in `tmp/` (numeric basenames only). Evidence TOML templates ship empty on purpose.
 
-Full documentation (Russian): **[README.ru.md](./README.ru.md)**
+Full documentation (Russian): **[README.ru.md](./README.ru.md)**. MCP usage: **[docs/MCP.md](./docs/MCP.md)**.
 
 ## Quick commands
 
@@ -18,6 +18,9 @@ cargo run -- search "return of displaced" --mode hybrid --language ar --json
 cargo run -- source-links-load
 cargo run -- events-load
 cargo run -- perspectives "housing" --json
+# Stage 6 MCP (cwd = repo root; Surreal up):
+.\target\release\uke.exe mcp
+# or: $env:PYTHONPATH="python"; py -3.12 -m uke_mcp
 # Stage 3 (LLM on :28742 must be up; parent manages server):
 # py -3.12 -m venv .venv && .\.venv\Scripts\pip.exe install -r python\requirements.txt
 cargo run -- extract --archive 99593

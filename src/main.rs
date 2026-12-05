@@ -2,6 +2,7 @@ mod aliases;
 mod allowlist;
 mod bm25;
 mod candidates;
+mod chapter;
 mod config;
 mod embed_client;
 mod embed_index;
@@ -14,6 +15,7 @@ mod hybrid_search;
 mod import_doc;
 mod lexical_match;
 mod markdown_score;
+mod mcp;
 mod rank;
 mod normalize;
 mod paragraph;
@@ -23,12 +25,16 @@ mod search;
 mod statement_retrieval;
 mod surreal;
 
+#[cfg(test)]
+mod mcp_e2e;
+
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use config::Config;
 use import_doc::ImportReport;
 use quote::QuoteUri;
 use serde_json::Value;
+use std::sync::Arc;
 use surreal::SurrealHttp;
 
 #[derive(Parser)]
@@ -334,6 +340,100 @@ enum Commands {
         /// Создать новую entity (по умолчанию, если --entity не задан).
         #[arg(long)]
         new: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 6: MCP 2025-03-26 JSON-RPC server on stdio (for Pi/Codex).
+    Mcp {
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 6: записать русское предложение главы с verified refs.
+    ChapterWrite {
+        #[arg(long)]
+        chapter: String,
+        #[arg(long, default_value = "")]
+        title: String,
+        #[arg(long)]
+        ordinal: i64,
+        #[arg(long)]
+        text: String,
+        #[arg(long, default_value = "source_backed")]
+        kind: String,
+        /// JSON array of {kind,id,role} refs.
+        #[arg(long)]
+        refs: String,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 6: прочитать/отрендерить главу со ссылками.
+    ChapterRead {
+        chapter: String,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 6: coverage supported|disputed|unanswered.
+    CoverageSet {
+        #[arg(long)]
+        question: String,
+        #[arg(long)]
+        status: String,
+        #[arg(long)]
+        justification: String,
+        #[arg(long, default_value = "none")]
+        distinction: String,
+        #[arg(long, default_value = "")]
+        question_id: String,
+        #[arg(long, default_value = "")]
+        chapter: String,
+        #[arg(long, default_value = "[]")]
+        refs: String,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    CoverageList {
+        #[arg(long, default_value = "")]
+        chapter: String,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 6: auditable claim status edit.
+    ClaimStatus {
+        candidate_id: String,
+        #[arg(long)]
+        status: String,
+        #[arg(long, default_value = "")]
+        note: String,
+        #[arg(long, default_value = "cli")]
+        actor: String,
+        /// Do not mark dependent draft sentences needs_review.
+        #[arg(long)]
+        no_mark_dependents: bool,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    /// Этап 6: mark draft sentences dependent on an archive after source change.
+    MarkSourceChanged {
+        #[arg(long, alias = "source")]
+        archive: String,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
+    ReviewQueue {
+        #[arg(long)]
+        json: bool,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -858,6 +958,224 @@ async fn main() -> Result<()> {
             let eid =
                 entities::split_mention(&db, &cfg, &mention, use_new, entity.as_deref()).await?;
             println!("split {mention} -> {eid}");
+            Ok(())
+        }
+        Commands::Mcp { database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let aliases =
+                aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
+            let state = mcp::McpState {
+                db: Arc::new(db),
+                cfg,
+                aliases,
+            };
+            mcp::run_stdio(state).await
+        }
+        Commands::ChapterWrite {
+            chapter,
+            title,
+            ordinal,
+            text,
+            kind,
+            refs,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let refs_v: Value = serde_json::from_str(&refs).context("--refs must be JSON array")?;
+            let parsed = chapter::parse_refs_arg(&refs_v)?;
+            let title = if title.is_empty() {
+                chapter.as_str()
+            } else {
+                title.as_str()
+            };
+            let out = chapter::upsert_sentence(
+                &db, &cfg, &chapter, title, ordinal, &text, &kind, parsed,
+            )
+            .await?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            } else {
+                println!(
+                    "sentence_id={}",
+                    out.get("sentence_id").and_then(|v| v.as_str()).unwrap_or("")
+                );
+            }
+            Ok(())
+        }
+        Commands::ChapterRead {
+            chapter,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let rendered = chapter::render_chapter(&db, &cfg, &chapter).await?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&rendered)?);
+            } else {
+                println!("# {}", rendered.title);
+                for s in rendered.sentences {
+                    let flag = if s.review_status == "needs_review" {
+                        " [needs_review]"
+                    } else {
+                        ""
+                    };
+                    println!("{}. {}{}", s.ordinal, s.text_ru, flag);
+                    for link in s.links {
+                        println!("   - [{}] {} ({})", link.role, link.href, link.kind);
+                    }
+                }
+            }
+            Ok(())
+        }
+        Commands::CoverageSet {
+            question,
+            status,
+            justification,
+            distinction,
+            question_id,
+            chapter,
+            refs,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let refs_v: Value = serde_json::from_str(&refs).context("--refs must be JSON array")?;
+            let parsed = chapter::parse_refs_arg(&refs_v)?;
+            let out = chapter::upsert_coverage(
+                &db,
+                &cfg,
+                if question_id.is_empty() {
+                    None
+                } else {
+                    Some(question_id.as_str())
+                },
+                if chapter.is_empty() {
+                    None
+                } else {
+                    Some(chapter.as_str())
+                },
+                &question,
+                &status,
+                &justification,
+                &distinction,
+                parsed,
+            )
+            .await?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            } else {
+                println!(
+                    "question_id={} status={}",
+                    out.get("question_id").and_then(|v| v.as_str()).unwrap_or(""),
+                    out.get("status").and_then(|v| v.as_str()).unwrap_or("")
+                );
+            }
+            Ok(())
+        }
+        Commands::CoverageList {
+            chapter,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let items = chapter::list_coverage(
+                &db,
+                &cfg,
+                if chapter.is_empty() {
+                    None
+                } else {
+                    Some(chapter.as_str())
+                },
+            )
+            .await?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&items)?);
+            } else if items.is_empty() {
+                println!("(no coverage)");
+            } else {
+                for row in items {
+                    println!(
+                        "{}\t{}\t{}",
+                        row.get("question_id").and_then(|v| v.as_str()).unwrap_or("?"),
+                        row.get("status").and_then(|v| v.as_str()).unwrap_or("?"),
+                        row.get("question_text").and_then(|v| v.as_str()).unwrap_or("")
+                    );
+                }
+            }
+            Ok(())
+        }
+        Commands::ClaimStatus {
+            candidate_id,
+            status,
+            note,
+            actor,
+            no_mark_dependents,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let out = chapter::set_claim_status(
+                &db,
+                &cfg,
+                &candidate_id,
+                &status,
+                if note.is_empty() { None } else { Some(note.as_str()) },
+                &actor,
+                !no_mark_dependents,
+            )
+            .await?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            } else {
+                println!("{}", serde_json::to_string(&out)?);
+            }
+            Ok(())
+        }
+        Commands::MarkSourceChanged {
+            archive,
+            json,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            schema::apply_schema(&db).await?;
+            let out = chapter::mark_source_changed(&db, &cfg, &archive).await?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            } else {
+                println!("{}", serde_json::to_string(&out)?);
+            }
+            Ok(())
+        }
+        Commands::ReviewQueue { json, database } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let items = chapter::list_review_queue(&db, &cfg).await?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&items)?);
+            } else if items.is_empty() {
+                println!("(empty)");
+            } else {
+                for row in items {
+                    println!(
+                        "{}\t{}\t{}",
+                        row.get("sentence_id").and_then(|v| v.as_str()).unwrap_or("?"),
+                        row.get("chapter_id").and_then(|v| v.as_str()).unwrap_or("?"),
+                        row.get("text_ru").and_then(|v| v.as_str()).unwrap_or("")
+                    );
+                }
+            }
             Ok(())
         }
     }

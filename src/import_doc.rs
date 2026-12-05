@@ -1,4 +1,5 @@
 use crate::allowlist::{self, GOLD_STANDARD_BASENAME};
+use crate::chapter;
 use crate::config::Config;
 use crate::hash::sha256_hex;
 use crate::paragraph::{paragraph_spans, slice_utf8};
@@ -183,6 +184,8 @@ async fn import_one(
                 Err(e) => return Err(e),
             }
         }
+        // Outside stage1 txn: precise draft invalidation for stale quote/claim/event refs.
+        let _ = chapter::mark_source_changed(db, cfg, archive_id).await?;
         log_import_run(
             db,
             cfg,
@@ -223,6 +226,8 @@ async fn import_one(
         .await
         {
             Ok(()) => {
+                // Outside stage1 txn: mark only actives relying on the prior (now stale) version.
+                let _ = chapter::mark_source_changed(db, cfg, archive_id).await?;
                 log_import_run(
                     db,
                     cfg,

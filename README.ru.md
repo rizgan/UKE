@@ -1,4 +1,4 @@
-# UKE — пилот Sinjar (8 статей): этапы 1–5 (импорт, поиск, извлечение, сущности, hybrid+evidence)
+# UKE — пилот Sinjar (8 статей): этапы 1–6 (импорт, поиск, извлечение, сущности, hybrid+evidence, MCP/черновик)
 
 Локальный корпус из восьми markdown-файлов с **числовыми** именами в `tmp/`, версионирование по **SHA256 сырых UTF-8 байт**, абзацы с **байтовыми границами** (включая CRLF и арабский текст), устойчивые URI цитат `uke://quote/...`, журнал импорта.
 
@@ -168,7 +168,7 @@ cargo run -- entities-split --mention men_<id> --new
 
 Поиск: `--mode lexical|semantic|hybrid` (по умолчанию `lexical` = этап 2). Hybrid — прозрачный RRF (`fusion=rrf`, lex/sem ranks+scores). Фильтр языка: `--lang` / `--language`. Semantic/hybrid читают `embedding_span` **одним** bulk SELECT (без per-doc roundtrip). Цитаты: `quote-open` по `quote_uri` из выдачи.
 
-Evidence: typed `source_link` (`cites` / `reprints` / `derives_from` / `independent_unknown`) и `event_fact` с датой **события** и датой **статьи** как в тексте, статусом `proposed|completed|reported`. `perspectives` не считает reprint/cite независимым свидетелем. Курация: `evidence/*.toml`.
+Evidence: typed `source_link` (`cites` / `reprints` / `derives_from` / `independent_unknown`) и `event_fact` с датой **события** и датой **статьи** как в тексте, статусом `proposed|completed|reported`. `perspectives` не считает reprint/cite независимым свидетелем. Курация: `evidence/*.toml`. **Поставляемые шаблоны пусты намеренно** — не подразумевают предзаполненных событий; строки добавляются только после grounded-курации.
 
 ```powershell
 # embeddings server уже на :28743
@@ -182,11 +182,9 @@ cargo run -- quote-open "uke://quote/..." --context "<context из hit>"
 cargo run -- source-links-load
 cargo run -- events-load
 cargo run -- events-list --json
-cargo run -- events-open ev-99593-housing-100
+# после курации: cargo run -- events-open <event_id>
 cargo run -- perspectives "housing" --json
 ```
-
-Публичные Rust API для MCP (этап 6): `embed_index::index_corpus`, `hybrid_search::search`, `evidence::{fetch_events,fetch_source_links,compare_perspectives,cluster_perspectives}`.
 
 | Таблица | Назначение |
 |---------|------------|
@@ -194,6 +192,47 @@ cargo run -- perspectives "housing" --json
 | `embedding_run` | журнал индексации / resume |
 | `source_link` | зависимость источников |
 | `event_fact` | событие + точные ссылки/даты |
+
+## Этап 6 — MCP stdio + черновик главы / coverage
+
+Реальный MCP **2025-03-26** JSON-RPC сервер на stdio для внешних агентов (Pi/Codex). Запуск **из корня репозитория** (чтобы читались `.env` и `tmp/`):
+
+```powershell
+cargo build --release
+.\target\release\uke.exe mcp
+# или:
+$env:PYTHONPATH="python"; py -3.12 -m uke_mcp
+```
+
+Пример MCP-конфига агента (cwd = корень UKE):
+
+```json
+{
+  "mcpServers": {
+    "uke": {
+      "command": "uke",
+      "args": ["mcp"],
+      "cwd": "C:/Users/Dell/Documents/UKE"
+    }
+  }
+}
+```
+
+Инструменты: `search_corpus`, `open_quote`, `list_claims`, `get_claim_bundle`, `set_claim_status`, `compare_perspectives`, `chapter_upsert_sentence`, `chapter_render`, `coverage_upsert`, `coverage_list`, `mark_source_changed`, `list_review_queue`. Ответы машиночитаемые (`structuredContent` + JSON text). Произвольный SQL/shell от агента **не выполняется**. Внешний «модельный review» **не обещается**.
+
+Черновик: русские предложения с несколькими exact quote/claim refs на вывод; ссылки проверяются по корпусу; render со ссылками; coverage `supported|disputed|unanswered` с justification и distinction (`analyst_interpretation` / `source_conflict` / `evidence_gap`); правка claim status аудируется; при смене источника/статуса помечаются **только** зависимые предложения (`needs_review`), история citation/draft сохраняется. В пилоте — **43** claim с исходным evidence.
+
+```powershell
+cargo run -- init-schema
+cargo run -- chapter-write --chapter ch1 --title "Силовые линии" --ordinal 0 --text "..." --refs "[{\"kind\":\"claim\",\"id\":\"<candidate_id>\",\"role\":\"supports\"}]" --json
+cargo run -- chapter-read ch1 --json
+cargo run -- coverage-set --question "..." --status unanswered --justification "..." --distinction evidence_gap --json
+cargo run -- claim-status <candidate_id> --status disputed --note "..." --json
+cargo run -- mark-source-changed --archive 99593 --json
+cargo run -- review-queue --json
+```
+
+Подробности: **[docs/MCP.md](./docs/MCP.md)**.
 
 ## Команды CLI
 
@@ -213,6 +252,14 @@ cargo run -- entities-resolve "..."
 cargo run -- source-links-load       # этап 5 evidence
 cargo run -- events-load
 cargo run -- perspectives "..."
+cargo run -- mcp                     # этап 6 MCP stdio
+cargo run -- chapter-write ...       # этап 6 черновик
+cargo run -- chapter-read <id>
+cargo run -- coverage-set ...
+cargo run -- coverage-list
+cargo run -- claim-status <id> --status accepted
+cargo run -- mark-source-changed --archive 99593
+cargo run -- review-queue
 cargo run -- run-log --limit 30
 cargo run -- quote-create --corpus sinjar-pilot-8 --archive 99593 --byte-start 1448 --byte-end 1494 --context "خطة لبناء 100 منزل في سنجار"
 cargo run -- quote-open "uke://quote/..."

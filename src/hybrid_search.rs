@@ -10,7 +10,7 @@ use crate::markdown_score::{display_snippet, paragraph_scorable_text};
 use crate::normalize::{language_matches_filter, tokenize};
 use crate::paragraph::{slice_utf8, validate_utf8_quote_range};
 use crate::search::{
-    search_paragraphs, search_paragraphs_ex, SearchFilters, SearchResponse, source_lang_has_corpus,
+    search_paragraphs_ex, SearchFilters, SearchResponse, source_lang_has_corpus,
 };
 use crate::surreal::{json_string, SurrealHttp};
 use anyhow::{bail, Context, Result};
@@ -112,17 +112,85 @@ pub async fn search(
     model_sha256: &str,
     json_out: bool,
 ) -> Result<HybridSearchResponse> {
+    search_ex(
+        db,
+        cfg,
+        query,
+        limit,
+        filters,
+        aliases,
+        mode,
+        embed_client,
+        model_sha256,
+        json_out,
+        false,
+    )
+    .await
+}
+
+/// MCP / programmatic search: returns the value without writing CLI chatter to stdout.
+pub async fn search_quiet(
+    db: &SurrealHttp,
+    cfg: &Config,
+    query: &str,
+    limit: usize,
+    filters: &SearchFilters,
+    aliases: &AliasIndex,
+    mode: SearchMode,
+    embed_client: Option<&EmbedClient>,
+    model_sha256: &str,
+) -> Result<HybridSearchResponse> {
+    search_ex(
+        db,
+        cfg,
+        query,
+        limit,
+        filters,
+        aliases,
+        mode,
+        embed_client,
+        model_sha256,
+        false,
+        true,
+    )
+    .await
+}
+
+async fn search_ex(
+    db: &SurrealHttp,
+    cfg: &Config,
+    query: &str,
+    limit: usize,
+    filters: &SearchFilters,
+    aliases: &AliasIndex,
+    mode: SearchMode,
+    embed_client: Option<&EmbedClient>,
+    model_sha256: &str,
+    json_out: bool,
+    quiet: bool,
+) -> Result<HybridSearchResponse> {
     match mode {
         SearchMode::Lexical => {
-            let resp =
-                search_paragraphs(db, cfg, query, limit, filters, aliases, json_out).await?;
+            let resp = search_paragraphs_ex(
+                db,
+                cfg,
+                query,
+                limit,
+                filters,
+                aliases,
+                json_out && !quiet,
+                quiet,
+            )
+            .await?;
             Ok(from_lexical(resp, "lexical"))
         }
         SearchMode::Semantic => {
             let client = embed_client.context("semantic mode requires embeddings client")?;
             let resp =
                 semantic_search(db, cfg, query, limit, filters, client, model_sha256).await?;
-            emit(&resp, json_out);
+            if !quiet {
+                emit(&resp, json_out);
+            }
             Ok(resp)
         }
         SearchMode::Hybrid => {
@@ -133,7 +201,9 @@ pub async fn search(
             let sem =
                 semantic_search(db, cfg, query, pool, filters, client, model_sha256).await?;
             let fused = fuse_hybrid(&lex, &sem, limit);
-            emit(&fused, json_out);
+            if !quiet {
+                emit(&fused, json_out);
+            }
             Ok(fused)
         }
     }

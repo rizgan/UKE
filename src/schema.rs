@@ -1,7 +1,7 @@
 use crate::surreal::SurrealHttp;
 use anyhow::Result;
 
-pub const SCHEMA_VERSION: &str = "uke-stage5-v1";
+pub const SCHEMA_VERSION: &str = "uke-stage6-v2";
 
 pub async fn apply_schema(db: &SurrealHttp) -> Result<()> {
     db.ensure_namespace_database().await?;
@@ -232,10 +232,60 @@ DEFINE FIELD IF NOT EXISTS updated_at ON event_fact TYPE datetime;
 DEFINE INDEX IF NOT EXISTS event_fact_corpus_id_unique ON TABLE event_fact FIELDS corpus_id, event_id UNIQUE;
 DEFINE INDEX IF NOT EXISTS event_fact_corpus ON TABLE event_fact FIELDS corpus_id, archive_id;
 
+DEFINE TABLE IF NOT EXISTS chapter SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS chapter_id ON chapter TYPE string;
+DEFINE FIELD IF NOT EXISTS corpus_id ON chapter TYPE string;
+DEFINE FIELD IF NOT EXISTS title ON chapter TYPE string;
+DEFINE FIELD IF NOT EXISTS lang ON chapter TYPE string;
+DEFINE FIELD IF NOT EXISTS created_at ON chapter TYPE datetime;
+DEFINE FIELD IF NOT EXISTS updated_at ON chapter TYPE datetime;
+DEFINE INDEX IF NOT EXISTS chapter_id_unique ON TABLE chapter FIELDS corpus_id, chapter_id UNIQUE;
+
+DEFINE TABLE IF NOT EXISTS chapter_sentence SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS sentence_id ON chapter_sentence TYPE string;
+DEFINE FIELD IF NOT EXISTS chapter_id ON chapter_sentence TYPE string;
+DEFINE FIELD IF NOT EXISTS corpus_id ON chapter_sentence TYPE string;
+DEFINE FIELD IF NOT EXISTS ordinal ON chapter_sentence TYPE int;
+DEFINE FIELD IF NOT EXISTS text_ru ON chapter_sentence TYPE string;
+DEFINE FIELD IF NOT EXISTS kind ON chapter_sentence TYPE string;
+DEFINE FIELD IF NOT EXISTS review_status ON chapter_sentence TYPE string;
+DEFINE FIELD IF NOT EXISTS refs_json ON chapter_sentence TYPE string;
+DEFINE FIELD IF NOT EXISTS superseded_by ON chapter_sentence TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON chapter_sentence TYPE datetime;
+DEFINE FIELD IF NOT EXISTS updated_at ON chapter_sentence TYPE datetime;
+DEFINE INDEX IF NOT EXISTS chapter_sentence_id_unique ON TABLE chapter_sentence FIELDS corpus_id, sentence_id UNIQUE;
+DEFINE INDEX IF NOT EXISTS chapter_sentence_chapter ON TABLE chapter_sentence FIELDS corpus_id, chapter_id, ordinal, review_status;
+DEFINE INDEX IF NOT EXISTS chapter_sentence_review ON TABLE chapter_sentence FIELDS corpus_id, review_status;
+
+DEFINE TABLE IF NOT EXISTS coverage_question SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS question_id ON coverage_question TYPE string;
+DEFINE FIELD IF NOT EXISTS corpus_id ON coverage_question TYPE string;
+DEFINE FIELD IF NOT EXISTS chapter_id ON coverage_question TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS question_text ON coverage_question TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON coverage_question TYPE string;
+DEFINE FIELD IF NOT EXISTS justification ON coverage_question TYPE string;
+DEFINE FIELD IF NOT EXISTS distinction ON coverage_question TYPE string;
+DEFINE FIELD IF NOT EXISTS evidence_refs_json ON coverage_question TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON coverage_question TYPE datetime;
+DEFINE INDEX IF NOT EXISTS coverage_question_id_unique ON TABLE coverage_question FIELDS corpus_id, question_id UNIQUE;
+
+DEFINE TABLE IF NOT EXISTS claim_status_decision SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS decision_id ON claim_status_decision TYPE string;
+DEFINE FIELD IF NOT EXISTS corpus_id ON claim_status_decision TYPE string;
+DEFINE FIELD IF NOT EXISTS candidate_id ON claim_status_decision TYPE string;
+DEFINE FIELD IF NOT EXISTS from_status ON claim_status_decision TYPE string;
+DEFINE FIELD IF NOT EXISTS to_status ON claim_status_decision TYPE string;
+DEFINE FIELD IF NOT EXISTS note ON claim_status_decision TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS actor ON claim_status_decision TYPE string;
+DEFINE FIELD IF NOT EXISTS created_at ON claim_status_decision TYPE datetime;
+DEFINE INDEX IF NOT EXISTS claim_status_decision_id_unique ON TABLE claim_status_decision FIELDS decision_id UNIQUE;
+DEFINE INDEX IF NOT EXISTS claim_status_decision_candidate ON TABLE claim_status_decision FIELDS corpus_id, candidate_id, created_at;
+
 UPSERT meta:stage1 SET schema_version = 'uke-stage1-v1', updated_at = time::now();
 UPSERT meta:stage3 SET schema_version = 'uke-stage3-v1', updated_at = time::now();
 UPSERT meta:stage4 SET schema_version = 'uke-stage4-v2', updated_at = time::now();
 UPSERT meta:stage5 SET schema_version = 'uke-stage5-v1', updated_at = time::now();
+UPSERT meta:stage6 SET schema_version = 'uke-stage6-v2', updated_at = time::now();
 "#;
     db.sql(sql).await?;
     Ok(())
