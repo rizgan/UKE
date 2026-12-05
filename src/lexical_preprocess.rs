@@ -3,6 +3,14 @@
 //! Speeds repeated CLI / long-lived MCP searches on an unchanged corpus by
 //! reusing BM25 doc stats, statement analysis, and paragraph metadata without
 //! changing ranking semantics or quote evidence.
+//!
+//! Durable cache roots (best-effort, shared immutable snapshots):
+//! - `UKE_LEXICAL_CACHE_DIR` when set (explicit override)
+//! - else `target/uke-lexical-cache` when that project path is usable
+//! - else memory-only (never writes under `Config.data_dir` / external archives)
+//!
+//! Disable with `UKE_LEXICAL_CACHE=0`. Concurrent writers use exclusive `.lock`
+//! ownership and UUID temp files; non-owners do not delete a peer's lock.
 
 use crate::aliases::AliasIndex;
 use crate::bm25::{Bm25Index, IndexedDoc};
@@ -131,18 +139,37 @@ pub fn cache_enabled() -> bool {
     }
 }
 
-pub fn resolve_cache_dir(cfg: &Config) -> PathBuf {
-    if let Ok(p) = std::env::var("UKE_LEXICAL_CACHE_DIR") {
-        let pb = PathBuf::from(p);
-        if !pb.as_os_str().is_empty() {
-            return pb;
+/// Choose durable cache root. Explicit override wins; otherwise project `target/`.
+/// `project_target_ok` is false when the default target path cannot be used.
+/// `data_dir` is accepted only so call sites stay explicit; it is never used as a write root.
+pub fn durable_cache_dir_choice(
+    override_dir: Option<PathBuf>,
+    project_target_ok: bool,
+    _data_dir: &Path,
+) -> Option<PathBuf> {
+    if let Some(p) = override_dir {
+        if !p.as_os_str().is_empty() {
+            return Some(p);
         }
     }
-    let target = PathBuf::from("target").join("uke-lexical-cache");
-    if PathBuf::from("target").is_dir() || fs::create_dir_all(&target).is_ok() {
-        return target;
+    if project_target_ok {
+        return Some(PathBuf::from("target").join("uke-lexical-cache"));
     }
-    cfg.data_dir.join("uke-lexical-cache")
+    None
+}
+
+/// Durable cache directory: `UKE_LEXICAL_CACHE_DIR`, else `target/uke-lexical-cache`.
+/// Returns `None` for memory-only when the default target is unavailable.
+/// Never implicitly writes under `cfg.data_dir` (may be an external archive tree).
+pub fn resolve_cache_dir(cfg: &Config) -> Option<PathBuf> {
+    let override_dir = std::env::var("UKE_LEXICAL_CACHE_DIR")
+        .ok()
+        .map(PathBuf::from)
+        .filter(|p| !p.as_os_str().is_empty());
+    let target = PathBuf::from("target").join("uke-lexical-cache");
+    let project_target_ok =
+        PathBuf::from("target").is_dir() || fs::create_dir_all(&target).is_ok();
+    durable_cache_dir_choice(override_dir, project_target_ok, &cfg.data_dir)
 }
 
 fn process_cache() -> &'static Mutex<Option<(String, Arc<LexicalPreprocess>)>> {
@@ -358,7 +385,8 @@ pub fn cache_path_for_key(dir: &Path, key_hex: &str) -> PathBuf {
 pub fn store_snapshot(dir: &Path, cache_key: &str, prep: &LexicalPreprocess) -> Result<PathBuf> {
     fs::create_dir_all(dir).with_context(|| format!("create lexical cache dir {}", dir.display()))?;
     let path = cache_path_for_key(dir, cache_key);
-    let tmp = dir.join(format!("{cache_key}.{}.tmp", std::process::id()));
+    // UUID temp names so concurrent same-key writers never clobber each other's temps.
+    let tmp = dir.join(format!("{cache_key}.{}.tmp", uuid::Uuid::new_v4()));
     let file = prep.to_snapshot_file(cache_key);
     let bytes = serde_json::to_vec(&file).context("serialize lexical preprocess snapshot")?;
     {
@@ -366,27 +394,39 @@ pub fn store_snapshot(dir: &Path, cache_key: &str, prep: &LexicalPreprocess) -> 
         f.write_all(&bytes)?;
         f.sync_all()?;
     }
-    // Atomic-ish replace: remove destination then rename (Windows-safe).
+    // Windows-safe replace: close writer, remove destination, then rename.
+    // Shared immutable cache: identical payloads; last successful rename wins.
     if path.exists() {
         let _ = fs::remove_file(&path);
     }
-    fs::rename(&tmp, &path).with_context(|| format!("rename cache into {}", path.display()))?;
-    Ok(path)
+    match fs::rename(&tmp, &path) {
+        Ok(()) => Ok(path),
+        Err(e) => {
+            let _ = fs::remove_file(&tmp);
+            Err(e).with_context(|| format!("rename cache into {}", path.display()))
+        }
+    }
 }
 
 pub fn load_snapshot(dir: &Path, cache_key: &str) -> Result<Option<LexicalPreprocess>> {
     let path = cache_path_for_key(dir, cache_key);
-    if !path.exists() {
-        return Ok(None);
-    }
-    let bytes = fs::read(&path).with_context(|| format!("read {}", path.display()))?;
-    let file: SnapshotFile =
-        serde_json::from_slice(&bytes).context("parse lexical preprocess snapshot")?;
+    // Treat missing / mid-replace / unreadable files as miss (Windows rename races).
+    let bytes = match fs::read(&path) {
+        Ok(b) => b,
+        Err(_) => return Ok(None),
+    };
+    let file: SnapshotFile = match serde_json::from_slice(&bytes) {
+        Ok(f) => f,
+        Err(_) => return Ok(None),
+    };
     if file.cache_key != cache_key || file.algo_version != LEXICAL_PREPROCESS_ALGO_VERSION {
         let _ = fs::remove_file(&path);
         return Ok(None);
     }
-    Ok(Some(LexicalPreprocess::from_snapshot_file(file, cache_key)?))
+    match LexicalPreprocess::from_snapshot_file(file, cache_key) {
+        Ok(prep) => Ok(Some(prep)),
+        Err(_) => Ok(None),
+    }
 }
 
 /// Try process-memory then durable file cache. `None` means caller must rebuild.
@@ -403,7 +443,9 @@ pub fn try_get_cached(cfg: &Config, key: &LexicalCacheKeyParts) -> Result<Option
         }
     }
 
-    let dir = resolve_cache_dir(cfg);
+    let Some(dir) = resolve_cache_dir(cfg) else {
+        return Ok(None);
+    };
     // Wait briefly if another process is writing this key.
     let lock_path = dir.join(format!("{key_hex}.lock"));
     for _ in 0..40 {
@@ -433,18 +475,31 @@ fn remember_cached(key_hex: &str, prep: LexicalPreprocess) -> Arc<LexicalPreproc
 }
 
 /// Persist snapshot (atomic replace) and update process cache. Safe under concurrent readers.
+///
+/// Best-effort shared immutable durable cache: only the `create_new` lock owner writes and
+/// removes the lock. Contending callers keep process-memory cache and skip durable write.
 pub fn put_cached(cfg: &Config, key: &LexicalCacheKeyParts, prep: LexicalPreprocess) -> Result<Arc<LexicalPreprocess>> {
     let key_hex = key.fingerprint();
     if cache_enabled() {
-        let dir = resolve_cache_dir(cfg);
-        fs::create_dir_all(&dir).ok();
-        let lock_path = dir.join(format!("{key_hex}.lock"));
-        let _lock = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&lock_path);
-        let _ = store_snapshot(&dir, &key_hex, &prep);
-        let _ = fs::remove_file(&lock_path);
+        if let Some(dir) = resolve_cache_dir(cfg) {
+            let _ = fs::create_dir_all(&dir);
+            let lock_path = dir.join(format!("{key_hex}.lock"));
+            match fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&lock_path)
+            {
+                Ok(lock) => {
+                    let _ = store_snapshot(&dir, &key_hex, &prep);
+                    // Close handle before remove — required for reliable delete on Windows.
+                    drop(lock);
+                    let _ = fs::remove_file(&lock_path);
+                }
+                Err(_) => {
+                    // Another owner holds the lock; do not remove it or race the write.
+                }
+            }
+        }
     }
     Ok(remember_cached(&key_hex, prep))
 }
@@ -800,6 +855,156 @@ variants = ["سنجار", "Синджар", "Sinjar"]
 
         let _ = fs::remove_dir_all(&dir);
         std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        clear_process_cache();
+    }
+
+    #[test]
+    fn put_cached_non_owner_does_not_remove_peer_lock() {
+        let _guard = cache_test_lock();
+        clear_process_cache();
+        let dir = std::env::temp_dir().join(format!("uke-lex-lock-race-{}", uuid::Uuid::new_v4()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        std::env::set_var("UKE_LEXICAL_CACHE_DIR", &dir);
+        std::env::set_var("UKE_LEXICAL_CACHE", "1");
+
+        let cfg = sample_cfg();
+        let aliases = invented_aliases();
+        let (raw, paras) = synthetic_corpus(1, 1);
+        let key = make_key(
+            &cfg,
+            "all",
+            None,
+            &[("90000".into(), "sha0".into())],
+            "lock-race",
+        );
+        let key_hex = key.fingerprint();
+        let lock_path = dir.join(format!("{key_hex}.lock"));
+        let peer_lock = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&lock_path)
+            .expect("peer lock");
+
+        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let arc = put_cached(&cfg, &key, prep).unwrap();
+        assert!(!arc.indexed.is_empty());
+        assert!(
+            lock_path.exists(),
+            "non-owner put_cached must not remove another writer's lock"
+        );
+        // Best-effort: skip durable write while peer holds the lock.
+        assert!(
+            !cache_path_for_key(&dir, &key_hex).exists(),
+            "non-owner should not race a durable write under a held lock"
+        );
+
+        drop(peer_lock);
+        let _ = fs::remove_dir_all(&dir);
+        std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        clear_process_cache();
+    }
+
+    #[test]
+    fn concurrent_same_key_puts_share_immutable_cache() {
+        let _guard = cache_test_lock();
+        clear_process_cache();
+        let dir = std::env::temp_dir().join(format!("uke-lex-same-key-{}", uuid::Uuid::new_v4()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        std::env::set_var("UKE_LEXICAL_CACHE_DIR", &dir);
+        std::env::set_var("UKE_LEXICAL_CACHE", "1");
+
+        let cfg = sample_cfg();
+        let aliases = invented_aliases();
+        let (raw, paras) = synthetic_corpus(1, 2);
+        let key = make_key(
+            &cfg,
+            "all",
+            None,
+            &[("90000".into(), "sha0".into())],
+            "same-key",
+        );
+        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let key_hex = key.fingerprint();
+
+        let mut handles = Vec::new();
+        for _ in 0..8 {
+            let cfg = cfg.clone();
+            let key = key.clone();
+            let prep = prep.clone();
+            handles.push(std::thread::spawn(move || put_cached(&cfg, &key, prep).unwrap()));
+        }
+        for h in handles {
+            let arc = h.join().expect("thread");
+            assert!(!arc.indexed.is_empty());
+        }
+
+        let lock_path = dir.join(format!("{key_hex}.lock"));
+        assert!(!lock_path.exists(), "no leftover lock after competing puts");
+        let loaded = load_snapshot(&dir, &key_hex).unwrap();
+        assert!(loaded.is_some(), "shared immutable snapshot must remain readable");
+        assert_eq!(loaded.unwrap().indexed.len(), prep.indexed.len());
+
+        let _ = fs::remove_dir_all(&dir);
+        std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        clear_process_cache();
+    }
+
+    #[test]
+    fn default_cache_path_never_writes_under_data_dir() {
+        let _guard = cache_test_lock();
+        clear_process_cache();
+        std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        std::env::set_var("UKE_LEXICAL_CACHE", "1");
+
+        let mut cfg = sample_cfg();
+        let data = std::env::temp_dir().join(format!("uke-ext-archive-{}", uuid::Uuid::new_v4()));
+        let _ = fs::remove_dir_all(&data);
+        fs::create_dir_all(&data).unwrap();
+        cfg.data_dir = data.clone();
+
+        assert_eq!(
+            durable_cache_dir_choice(None, false, &data),
+            None,
+            "unavailable project target must be memory-only, not data_dir"
+        );
+        assert_eq!(
+            durable_cache_dir_choice(None, true, &data),
+            Some(PathBuf::from("target").join("uke-lexical-cache"))
+        );
+        assert_eq!(
+            durable_cache_dir_choice(Some(PathBuf::from("explicit-cache")), false, &data),
+            Some(PathBuf::from("explicit-cache"))
+        );
+
+        let resolved = resolve_cache_dir(&cfg);
+        if let Some(dir) = resolved.as_ref() {
+            assert!(
+                !dir.starts_with(&data),
+                "default resolve must not point into source data_dir: {}",
+                dir.display()
+            );
+        }
+
+        let aliases = invented_aliases();
+        let (raw, paras) = synthetic_corpus(1, 1);
+        let key = make_key(
+            &cfg,
+            "all",
+            None,
+            &[("90000".into(), "sha0".into())],
+            "default-path",
+        );
+        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let arc = put_cached(&cfg, &key, prep).unwrap();
+        assert!(!arc.indexed.is_empty());
+        assert!(
+            !data.join("uke-lexical-cache").exists(),
+            "must never create cache dirs inside the source data_dir / external archive"
+        );
+
+        let _ = fs::remove_dir_all(&data);
         clear_process_cache();
     }
 }
