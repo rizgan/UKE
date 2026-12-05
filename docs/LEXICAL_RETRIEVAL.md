@@ -32,6 +32,15 @@ Each paragraph gets a **role** (body, heading, caption, attribution lead, metada
 
 *Tradeoff*: multi-facet queries spread across sources instead of stacking on one article; a single best paragraph can still fill the limit when no relevant alternatives exist.
 
+## Preprocess cache
+
+Query-independent BM25/statement preprocess may be reused from a durable snapshot:
+
+- Default root: `target/uke-lexical-cache` (project-local only).
+- Override: `UKE_LEXICAL_CACHE_DIR`. Disable: `UKE_LEXICAL_CACHE=0`.
+- If the default project target is unavailable, caching stays **memory-only** — never writes under `data_dir` / an external archive tree.
+- Snapshots are treated as shared immutable; only the lock owner writes/removes the key lock.
+
 ## Invariants
 
 - Returned quotes use **exact stored paragraph byte spans** (no window expansion).
