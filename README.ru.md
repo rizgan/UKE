@@ -73,6 +73,16 @@ cargo run -- index --database scale
 
 Долгий extract без присмотра: задайте стабильный `--run-id` и перезапускайте ту же команду — завершённые документы пропускаются. Mentions/index/search опираются на `doc_current` выбранного `UKE_CORPUS_ID`, без жёсткого фильтра «только 8».
 
+### Импорт HTML из Wikipedia
+
+Конвертер сохраняет текст статьи в Markdown. Из навигационных обёрток он извлекает вложенные таблицы с заголовками столбцов и строками данных, добавляя их после основного текста. Полученный числовой файл импортируется обычным манифестом UKE.
+
+```powershell
+python -m pip install -r python/uke_wikipedia/requirements.txt
+$env:PYTHONPATH = "python"
+python -m uke_wikipedia article.html "$env:UKE_DATA_DIR/12345.md" --title "Article title"
+```
+
 ### Офлайн-оценка (этап 7)
 
 Вопросы и ожидаемые evidence **вне** индекса (отдельный JSON/TOML). Драйвер пишет top-5 (или `limit`) с `quote_uri`, время на вопрос и опциональное покрытие; rates — post-pass по expected-полям, не «pilot acceptance».
