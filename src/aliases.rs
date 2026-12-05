@@ -51,9 +51,15 @@ pub struct AliasIndex {
     /// Original TOML surface strings per phrase key (for evidence-grounded mentions).
     phrase_surfaces: HashMap<String, Vec<String>>,
     max_phrase_len: usize,
+    /// SHA-256 of the TOML source used to build this index (cache invalidation).
+    content_fingerprint: String,
 }
 
 impl AliasIndex {
+    pub fn content_fingerprint(&self) -> &str {
+        &self.content_fingerprint
+    }
+
     pub fn load(path: &Path) -> Result<Self> {
         if path.exists() {
             let text = std::fs::read_to_string(path)
@@ -64,6 +70,7 @@ impl AliasIndex {
     }
 
     pub fn from_toml(toml_text: &str) -> Result<Self> {
+        let content_fingerprint = crate::hash::sha256_hex(toml_text.as_bytes());
         let file: AliasFile = toml::from_str(toml_text).context("parse aliases.toml")?;
         let mut canonical = HashMap::new();
         for group in file.group {
@@ -132,6 +139,7 @@ impl AliasIndex {
             phrases,
             phrase_surfaces,
             max_phrase_len,
+            content_fingerprint,
         })
     }
 

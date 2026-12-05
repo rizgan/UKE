@@ -6,3 +6,9 @@ __pycache__/
 *.py[cod]
 python/**/__pycache__/
 .pytest_cache/
+/heldout/
+/gold/
+/manifests/
+*.md.bak
+Эталон*.md
+.superpowers/

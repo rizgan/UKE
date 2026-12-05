@@ -2,12 +2,13 @@ use crate::allowlist::{self, GOLD_STANDARD_BASENAME};
 use crate::chapter;
 use crate::config::Config;
 use crate::hash::sha256_hex;
+use crate::manifest;
 use crate::paragraph::{paragraph_spans, slice_utf8};
 use crate::surreal::{SurrealHttp, json_string};
 use anyhow::{Context, Result, bail};
 use base64::Engine;
 use serde_json::json;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 use uuid::Uuid;
 
@@ -21,6 +22,7 @@ pub struct ImportReport {
     pub failed: usize,
 }
 
+#[derive(Debug)]
 pub struct PreflightFile {
     pub archive_id: String,
     pub path: PathBuf,
@@ -28,30 +30,112 @@ pub struct PreflightFile {
 }
 
 pub fn preflight_corpus_files(cfg: &Config) -> Result<Vec<PreflightFile>> {
-    let mut files = Vec::with_capacity(allowlist::ARCHIVE_IDS.len());
-    for archive_id in allowlist::ARCHIVE_IDS {
-        let path = cfg.data_dir.join(allowlist::allowed_md_filename(archive_id));
-        let raw = std::fs::read(&path)
-            .with_context(|| format!("allowlist file missing or unreadable: {}", path.display()))?;
-        String::from_utf8(raw.clone()).with_context(|| {
-            format!("allowlist file must be valid UTF-8: {}", path.display())
-        })?;
-        files.push(PreflightFile {
-            archive_id: archive_id.to_string(),
-            path,
-            raw,
-        });
+    let ids: Vec<String> = allowlist::ARCHIVE_IDS
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect();
+    preflight_archive_ids(cfg, &ids, "allowlist")
+}
+
+/// Preflight every ID before any DB write. One missing/unsupported/invalid file fails the batch.
+pub fn preflight_archive_ids(
+    cfg: &Config,
+    archive_ids: &[String],
+    label: &str,
+) -> Result<Vec<PreflightFile>> {
+    if archive_ids.is_empty() {
+        bail!("{label}: no archive ids to import");
+    }
+    let mut files = Vec::with_capacity(archive_ids.len());
+    let mut errors: Vec<String> = Vec::new();
+    for archive_id in archive_ids {
+        if let Err(e) = manifest::validate_archive_id(archive_id) {
+            errors.push(format!("{archive_id}: {e:#}"));
+            continue;
+        }
+        let path = cfg.data_dir.join(manifest::md_filename(archive_id));
+        // Defense in depth: resolved path must stay under data_dir and be a bare `.md` file.
+        if path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|n| n != format!("{archive_id}.md"))
+            .unwrap_or(true)
+        {
+            errors.push(format!("{archive_id}: refused non-md basename"));
+            continue;
+        }
+        match std::fs::read(&path) {
+            Ok(raw) => match String::from_utf8(raw.clone()) {
+                Ok(_) => files.push(PreflightFile {
+                    archive_id: archive_id.clone(),
+                    path,
+                    raw,
+                }),
+                Err(_) => errors.push(format!(
+                    "{archive_id}: file must be valid UTF-8: {}",
+                    path.display()
+                )),
+            },
+            Err(e) => errors.push(format!(
+                "{archive_id}: {label} file missing or unreadable ({}): {e}",
+                path.display()
+            )),
+        }
+    }
+    if !errors.is_empty() {
+        bail!(
+            "{label} preflight failed ({} error(s); no documents imported):\n{}",
+            errors.len(),
+            errors.join("\n")
+        );
     }
     Ok(files)
 }
 
+pub fn preflight_manifest_files(cfg: &Config, manifest_path: &Path) -> Result<Vec<PreflightFile>> {
+    let ids = manifest::load_manifest(manifest_path)?;
+    preflight_archive_ids(cfg, &ids, "manifest")
+}
+
 pub async fn import_corpus(db: &SurrealHttp, cfg: &Config) -> Result<ImportReport> {
     let preflight = preflight_corpus_files(cfg)?;
+    import_preflighted(
+        db,
+        cfg,
+        preflight,
+        &format!("UKE pilot Sinjar ({} articles)", allowlist::ARCHIVE_IDS.len()),
+    )
+    .await
+}
+
+pub async fn import_manifest(
+    db: &SurrealHttp,
+    cfg: &Config,
+    manifest_path: &Path,
+) -> Result<ImportReport> {
+    let preflight = preflight_manifest_files(cfg, manifest_path)?;
+    let n = preflight.len();
+    import_preflighted(
+        db,
+        cfg,
+        preflight,
+        &format!("UKE corpus {} ({} articles via manifest)", cfg.corpus_id, n),
+    )
+    .await
+}
+
+async fn import_preflighted(
+    db: &SurrealHttp,
+    cfg: &Config,
+    preflight: Vec<PreflightFile>,
+    title: &str,
+) -> Result<ImportReport> {
     let run_id = Uuid::new_v4().to_string();
     let corpus_rid = record_id("corpus", &cfg.corpus_id);
     db.sql(&format!(
-        "UPSERT {corpus_rid} SET corpus_id = {}, title = 'UKE pilot Sinjar (8 articles)', created_at = time::now();",
-        json_string(&cfg.corpus_id)
+        "UPSERT {corpus_rid} SET corpus_id = {}, title = {}, created_at = time::now();",
+        json_string(&cfg.corpus_id),
+        json_string(title),
     ))
     .await?;
 
@@ -554,6 +638,27 @@ pub async fn resolve_current_version(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
+
+    fn test_cfg(data_dir: PathBuf) -> Config {
+        Config {
+            surreal_url: String::new(),
+            surreal_ns: String::new(),
+            surreal_db: String::new(),
+            surreal_user: String::new(),
+            surreal_pass: String::new(),
+            corpus_id: "sinjar-pilot-8".into(),
+            data_dir,
+            llm_base_url: String::new(),
+            llm_model_id: String::new(),
+            llm_api_key: String::new(),
+            embed_base_url: String::new(),
+            embed_model_id: String::new(),
+            embed_model_sha256: String::new(),
+            embed_api_key: String::new(),
+            embed_dims: 1024,
+        }
+    }
 
     #[test]
     fn plan_reuse_and_noop() {
@@ -572,24 +677,62 @@ mod tests {
     }
 
     #[test]
+    fn manifest_preflight_fails_atomically_when_one_file_missing() {
+        let dir = std::env::temp_dir().join(format!("uke-preflight-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let good = dir.join("99593.md");
+        {
+            let mut f = std::fs::File::create(&good).unwrap();
+            writeln!(f, "ok body").unwrap();
+        }
+        let manifest_path = dir.join("ids.txt");
+        {
+            let mut f = std::fs::File::create(&manifest_path).unwrap();
+            writeln!(f, "99593").unwrap();
+            writeln!(f, "999001").unwrap(); // missing under data_dir
+        }
+        let cfg = test_cfg(dir.clone());
+        let err = format!("{:#}", preflight_manifest_files(&cfg, &manifest_path).unwrap_err());
+        assert!(err.contains("preflight failed"), "{err}");
+        assert!(err.contains("999001"), "{err}");
+        // Existing file alone would succeed — prove batch failed due to the missing peer.
+        let ok = preflight_archive_ids(&cfg, &["99593".into()], "manifest").unwrap();
+        assert_eq!(ok.len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn manifest_preflight_rejects_unsupported_id_before_reads() {
+        let dir = std::env::temp_dir().join(format!("uke-preflight-bad-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let cfg = test_cfg(dir.clone());
+        let err = format!(
+            "{:#}",
+            preflight_archive_ids(&cfg, &["not-a-digit".into()], "manifest").unwrap_err()
+        );
+        assert!(err.contains("preflight failed"), "{err}");
+        assert!(err.contains("not-a-digit") || err.contains("digit"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn manifest_preflight_reads_exact_bytes_and_ignores_unrelated_md() {
+        let dir = std::env::temp_dir().join(format!("uke-preflight-bytes-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let bytes = b"exact \xD9\x85\xD9\x86\xD8\xB2\xD9\x84 bytes\n";
+        std::fs::write(dir.join("62253.md"), bytes).unwrap();
+        std::fs::write(dir.join("unrelated.md"), b"should be ignored").unwrap();
+        std::fs::write(dir.join("notes.txt"), b"also ignored").unwrap();
+        let cfg = test_cfg(dir.clone());
+        let files = preflight_archive_ids(&cfg, &["62253".into()], "manifest").unwrap();
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].raw, bytes);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn paragraph_rid_is_stable() {
-        let cfg = Config {
-            surreal_url: String::new(),
-            surreal_ns: String::new(),
-            surreal_db: String::new(),
-            surreal_user: String::new(),
-            surreal_pass: String::new(),
-            corpus_id: "sinjar-pilot-8".into(),
-            data_dir: PathBuf::from("tmp"),
-            llm_base_url: String::new(),
-            llm_model_id: String::new(),
-            llm_api_key: String::new(),
-            embed_base_url: String::new(),
-            embed_model_id: String::new(),
-            embed_model_sha256: String::new(),
-            embed_api_key: String::new(),
-            embed_dims: 1024,
-        };
+        let cfg = test_cfg(PathBuf::from("tmp"));
         let a = paragraph_record_id(&cfg, "99593", &"a".repeat(64), 3);
         let b = paragraph_record_id(&cfg, "99593", &"a".repeat(64), 3);
         assert_eq!(a, b);

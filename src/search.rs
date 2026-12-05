@@ -1,20 +1,17 @@
 use crate::aliases::AliasIndex;
-use crate::bm25::{Bm25Index, IndexedDoc};
 use crate::config::Config;
-use crate::markdown_score::{
-    classify_paragraph_role, display_snippet, paragraph_has_substantive_body, paragraph_scorable_text,
-    role_term_weight, ParagraphRole,
+use crate::lexical_preprocess::{
+    build_preprocess, make_key, put_cached, try_get_cached, CachedParagraphRow, LexicalPreprocess,
 };
+use crate::markdown_score::{display_snippet, ParagraphRole};
 use crate::rank::{
     diversify_rank, document_concepts, filter_structural_when_body_exists, query_concepts,
     RankCandidate,
 };
-use crate::normalize::{
-    detect_source_lang, language_matches_filter, normalize_token, tokenize,
-};
+use crate::normalize::{normalize_token, tokenize};
 use crate::paragraph::slice_utf8;
 use crate::quote::QuoteUri;
-use crate::statement_retrieval::{analyze_statement_with_context, parse_query_intent, ArticleAliasContext, StatementAnalysis};
+use crate::statement_retrieval::{parse_query_intent, StatementAnalysis};
 use crate::surreal::{SurrealHttp, json_string};
 use anyhow::{Context, Result, bail};
 use base64::Engine;
@@ -64,13 +61,6 @@ pub struct SearchResponse {
     pub hits: Vec<SearchHit>,
 }
 
-struct ParagraphRow {
-    archive_id: String,
-    para_index: u32,
-    byte_start: usize,
-    byte_end: usize,
-}
-
 #[allow(dead_code)] // public convenience; hybrid/MCP use search_paragraphs_ex
 pub async fn search_paragraphs(
     db: &SurrealHttp,
@@ -118,84 +108,39 @@ pub async fn search_paragraphs_ex(
     let concept_keys = query_concepts(&query_terms, &raw_query_tokens);
     let query_intent = parse_query_intent(query, aliases);
 
-    let mut indexed = Vec::new();
-    let mut doc_roles: HashMap<String, ParagraphRole> = HashMap::new();
-    let mut doc_phrase_concepts: HashMap<String, Vec<String>> = HashMap::new();
-    let mut statement_by_id = HashMap::new();
-    let mut doc_langs: HashMap<String, String> = HashMap::new();
-    let mut rows: Vec<(String, ParagraphRow, String)> = Vec::new();
-    let mut raw_cache: HashMap<String, Vec<u8>> = HashMap::new();
+    let cache_key = make_key(
+        cfg,
+        lang,
+        filters.archive_id.as_deref(),
+        &currents,
+        aliases.content_fingerprint(),
+    );
+    let prep = match try_get_cached(cfg, &cache_key)? {
+        Some(p) => p,
+        None => {
+            let built =
+                build_preprocess_from_db(db, cfg, aliases, lang, &currents).await?;
+            put_cached(cfg, &cache_key, built)?
+        }
+    };
 
-    // Bulk-load all current originals + paragraph spans (no per-doc roundtrips).
-    let (raw_by_key, paras) = load_current_paragraphs_bulk(db, cfg, &currents).await?;
-    for ((archive_id, version_sha256), raw) in &raw_by_key {
-        raw_cache.insert(archive_id.clone(), raw.clone());
-        let _ = version_sha256;
-    }
-    let mut article_contexts: HashMap<String, ArticleAliasContext> = HashMap::new();
-    for p in paras {
-        let Some(raw) = raw_by_key.get(&(p.archive_id.clone(), p.version_sha256.clone())) else {
-            continue;
-        };
-        let para_bytes = raw
-            .get(p.byte_start..p.byte_end)
-            .context("paragraph byte range out of document")?;
-        let scorable = paragraph_scorable_text(para_bytes);
-        let span_lang = detect_source_lang(&scorable);
-        if !language_matches_filter(span_lang, lang) {
-            continue;
-        }
-        let role = classify_paragraph_role(para_bytes);
-        let term_w = role_term_weight(role);
-        let ctx = article_contexts
-            .entry(p.archive_id.clone())
-            .or_default();
-        let statement = analyze_statement_with_context(&scorable, aliases, ctx);
-        let raw_terms = tokenize(&scorable);
-        let phrase_keys = aliases.phrase_keys_in_tokens(&raw_terms);
-        let terms = aliases.enrich_token_terms(&raw_terms);
-        let mut tf = HashMap::new();
-        let mut len = 0.0_f64;
-        for t in &terms {
-            *tf.entry(t.clone()).or_insert(0.0) += term_w;
-            len += term_w;
-        }
-        for pk in &phrase_keys {
-            *tf.entry(pk.clone()).or_insert(0.0) += term_w;
-            len += term_w;
-        }
-        let doc_id = format!("{}:{}", p.archive_id, p.para_index);
-        let substantive = paragraph_has_substantive_body(para_bytes) || role == ParagraphRole::Body;
-        indexed.push(IndexedDoc {
-            doc_id: doc_id.clone(),
-            length: len.max(1.0),
-            term_freqs: tf,
-            substantive_body: substantive,
-        });
-        doc_roles.insert(doc_id.clone(), role);
-        doc_phrase_concepts.insert(doc_id.clone(), phrase_keys);
-        statement_by_id.insert(doc_id.clone(), statement);
-        doc_langs.insert(doc_id.clone(), span_lang.to_string());
-        let version_sha256 = p.version_sha256.clone();
-        rows.push((
-            doc_id,
-            ParagraphRow {
-                archive_id: p.archive_id,
-                para_index: p.para_index,
-                byte_start: p.byte_start,
-                byte_end: p.byte_end,
-            },
-            version_sha256,
-        ));
-    }
-
-    let index = Bm25Index::build(indexed);
+    let index = prep.bm25_index();
+    let doc_roles = &prep.doc_roles;
+    let doc_phrase_concepts = &prep.doc_phrase_concepts;
+    let statement_by_id = &prep.statement_by_id;
+    let doc_langs = &prep.doc_langs;
+    let raw_cache = &prep.raw_cache;
+    let row_by_id: HashMap<&str, (&CachedParagraphRow, &String)> = prep
+        .rows
+        .iter()
+        .map(|(id, row, ver)| (id.as_str(), (row, ver)))
+        .collect();
     let mut candidates: Vec<RankCandidate> = Vec::new();
     for doc in index.docs() {
         let score = index.score_doc(doc, &query_terms);
-        let (_, row, _) = rows
-            .iter()
-            .find(|(id, _, _)| id == &doc.doc_id)
+        let (row, _) = row_by_id
+            .get(doc.doc_id.as_str())
+            .copied()
             .context("internal: doc_id missing")?;
         let role = doc_roles.get(&doc.doc_id).copied().unwrap_or(ParagraphRole::Body);
         let phrases = doc_phrase_concepts.get(&doc.doc_id).cloned().unwrap_or_default();
@@ -248,19 +193,20 @@ pub async fn search_paragraphs_ex(
         .map(|c| (c.doc_id.clone(), c.rank_score))
         .collect();
 
+    let filtered_by_id: HashMap<&str, &RankCandidate> =
+        filtered.iter().map(|c| (c.doc_id.as_str(), c)).collect();
     let mut hits = Vec::new();
     for (rank, doc_id) in ranked_ids.iter().enumerate() {
         let score = score_by_id.get(doc_id).copied().unwrap_or(0.0);
-        let (_, row, version_sha256) = rows
-            .iter()
-            .find(|(id, _, _)| id == doc_id)
+        let (row, version_sha256) = row_by_id
+            .get(doc_id.as_str())
+            .copied()
             .context("internal: doc_id missing")?;
         let raw = raw_cache
             .get(&row.archive_id)
-            .cloned()
             .context("cached document bytes missing")?;
         let para_bytes = raw.get(row.byte_start..row.byte_end).unwrap_or(&[]);
-        let text = slice_utf8(&raw, row.byte_start, row.byte_end)?;
+        let text = slice_utf8(raw, row.byte_start, row.byte_end)?;
         let snippet = display_snippet(para_bytes, 240);
         let context = quote_context(&text);
         let byte_start = row.byte_start;
@@ -272,6 +218,7 @@ pub async fn search_paragraphs_ex(
             byte_start,
             byte_end,
         };
+        let signals = filtered_by_id.get(doc_id.as_str()).copied();
         hits.push(SearchHit {
             rank: rank + 1,
             score,
@@ -288,33 +235,33 @@ pub async fn search_paragraphs_ex(
             byte_start,
             byte_end,
             version_sha256: version_sha256.clone(),
-            speaker_subjects: filtered
-                .iter()
-                .find(|c| c.doc_id == *doc_id)
+            speaker_subjects: signals
                 .map(|c| c.statement.speaker_subjects.clone())
                 .unwrap_or_default(),
-            mentioned_objects: filtered
-                .iter()
-                .find(|c| c.doc_id == *doc_id)
+            mentioned_objects: signals
                 .map(|c| c.statement.mentioned_objects.clone())
                 .unwrap_or_default(),
-            content_labels: filtered
-                .iter()
-                .find(|c| c.doc_id == *doc_id)
+            content_labels: signals
                 .map(|c| c.statement.content_labels.clone())
                 .unwrap_or_default(),
-            attribution_kind: filtered
-                .iter()
-                .find(|c| c.doc_id == *doc_id)
-                .and_then(|c| c.statement.attribution.as_ref().map(|a| a.kind.clone())),
-            attribution_cue: filtered
-                .iter()
-                .find(|c| c.doc_id == *doc_id)
-                .and_then(|c| c.statement.attribution.as_ref().map(|a| a.cue.clone())),
-            attribution_basis: filtered
-                .iter()
-                .find(|c| c.doc_id == *doc_id)
-                .and_then(|c| c.statement.attribution.as_ref().map(|a| a.basis.clone())),
+            attribution_kind: signals.and_then(|c| {
+                c.statement
+                    .attribution
+                    .as_ref()
+                    .map(|a| a.kind.clone())
+            }),
+            attribution_cue: signals.and_then(|c| {
+                c.statement
+                    .attribution
+                    .as_ref()
+                    .map(|a| a.cue.clone())
+            }),
+            attribution_basis: signals.and_then(|c| {
+                c.statement
+                    .attribution
+                    .as_ref()
+                    .map(|a| a.basis.clone())
+            }),
         });
     }
 
@@ -422,6 +369,41 @@ fn print_human(resp: &SearchResponse) {
         }
         println!("---");
     }
+}
+
+async fn build_preprocess_from_db(
+    db: &SurrealHttp,
+    cfg: &Config,
+    aliases: &AliasIndex,
+    lang: &str,
+    currents: &[(String, String)],
+) -> Result<LexicalPreprocess> {
+    let (raw_by_key, paras) = load_current_paragraphs_bulk(db, cfg, currents).await?;
+    let mut raw_by_archive: HashMap<String, Vec<u8>> = HashMap::new();
+    for ((archive_id, _version_sha256), raw) in &raw_by_key {
+        raw_by_archive.insert(archive_id.clone(), raw.clone());
+    }
+    let mut para_inputs: Vec<(CachedParagraphRow, String, Vec<u8>)> = Vec::new();
+    for p in paras {
+        let Some(raw) = raw_by_key.get(&(p.archive_id.clone(), p.version_sha256.clone())) else {
+            continue;
+        };
+        let para_bytes = raw
+            .get(p.byte_start..p.byte_end)
+            .context("paragraph byte range out of document")?
+            .to_vec();
+        para_inputs.push((
+            CachedParagraphRow {
+                archive_id: p.archive_id,
+                para_index: p.para_index,
+                byte_start: p.byte_start,
+                byte_end: p.byte_end,
+            },
+            p.version_sha256,
+            para_bytes,
+        ));
+    }
+    build_preprocess(&para_inputs, &raw_by_archive, aliases, lang)
 }
 
 /// Membership comes from `doc_current` for this corpus (not the default importer allowlist).

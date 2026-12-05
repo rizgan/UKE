@@ -1,0 +1,805 @@
+//! Query-independent lexical preprocess snapshot + durable cache.
+//!
+//! Speeds repeated CLI / long-lived MCP searches on an unchanged corpus by
+//! reusing BM25 doc stats, statement analysis, and paragraph metadata without
+//! changing ranking semantics or quote evidence.
+
+use crate::aliases::AliasIndex;
+use crate::bm25::{Bm25Index, IndexedDoc};
+use crate::config::Config;
+use crate::hash::sha256_hex;
+use crate::markdown_score::{
+    classify_paragraph_role, paragraph_has_substantive_body, paragraph_scorable_text,
+    role_term_weight, ParagraphRole,
+};
+use crate::normalize::{detect_source_lang, language_matches_filter, tokenize};
+use crate::statement_retrieval::{analyze_statement_with_context, ArticleAliasContext, StatementAnalysis};
+use anyhow::{bail, Context, Result};
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
+
+/// Bump when preprocess / BM25 inputs change in a way that must invalidate caches.
+pub const LEXICAL_PREPROCESS_ALGO_VERSION: u32 = 1;
+
+const CACHE_FILE_MAGIC: &str = "uke-lexical-preprocess-v1";
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct CachedParagraphRow {
+    pub archive_id: String,
+    pub para_index: u32,
+    pub byte_start: usize,
+    pub byte_end: usize,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+struct CachedIndexedDoc {
+    doc_id: String,
+    length: f64,
+    term_freqs: Vec<(String, f64)>,
+    substantive_body: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+struct CachedRawDoc {
+    archive_id: String,
+    raw_b64: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+struct SnapshotFile {
+    magic: String,
+    algo_version: u32,
+    cache_key: String,
+    docs: Vec<CachedIndexedDoc>,
+    rows: Vec<(String, CachedParagraphRow, String)>,
+    doc_roles: Vec<(String, String)>,
+    doc_phrase_concepts: Vec<(String, Vec<String>)>,
+    statements: Vec<(String, StatementAnalysis)>,
+    doc_langs: Vec<(String, String)>,
+    raw_docs: Vec<CachedRawDoc>,
+}
+
+/// In-memory query-independent lexical state for one corpus view.
+#[derive(Clone, Debug)]
+pub struct LexicalPreprocess {
+    pub indexed: Vec<IndexedDoc>,
+    pub rows: Vec<(String, CachedParagraphRow, String)>,
+    pub doc_roles: HashMap<String, ParagraphRole>,
+    pub doc_phrase_concepts: HashMap<String, Vec<String>>,
+    pub statement_by_id: HashMap<String, StatementAnalysis>,
+    pub doc_langs: HashMap<String, String>,
+    pub raw_cache: HashMap<String, Vec<u8>>,
+}
+
+impl LexicalPreprocess {
+    pub fn bm25_index(&self) -> Bm25Index {
+        Bm25Index::build(self.indexed.clone())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LexicalCacheKeyParts {
+    pub algo_version: u32,
+    pub surreal_url: String,
+    pub surreal_ns: String,
+    pub surreal_db: String,
+    pub corpus_id: String,
+    pub lang_filter: String,
+    pub archive_filter: Option<String>,
+    pub active_versions: Vec<(String, String)>,
+    pub aliases_fingerprint: String,
+}
+
+impl LexicalCacheKeyParts {
+    pub fn fingerprint(&self) -> String {
+        let mut payload = String::new();
+        payload.push_str(&format!("algo={}\n", self.algo_version));
+        payload.push_str(&format!("url={}\n", self.surreal_url));
+        payload.push_str(&format!("ns={}\n", self.surreal_ns));
+        payload.push_str(&format!("db={}\n", self.surreal_db));
+        payload.push_str(&format!("corpus={}\n", self.corpus_id));
+        payload.push_str(&format!("lang={}\n", self.lang_filter));
+        payload.push_str(&format!(
+            "archive={}\n",
+            self.archive_filter.as_deref().unwrap_or("")
+        ));
+        payload.push_str(&format!("aliases={}\n", self.aliases_fingerprint));
+        for (aid, sha) in &self.active_versions {
+            payload.push_str(&format!("{aid}:{sha}\n"));
+        }
+        sha256_hex(payload.as_bytes())
+    }
+}
+
+pub fn aliases_content_fingerprint(toml_text: &str) -> String {
+    sha256_hex(toml_text.as_bytes())
+}
+
+pub fn cache_enabled() -> bool {
+    match std::env::var("UKE_LEXICAL_CACHE") {
+        Ok(v) => {
+            let t = v.trim().to_ascii_lowercase();
+            !(t == "0" || t == "false" || t == "off" || t == "no")
+        }
+        Err(_) => true,
+    }
+}
+
+pub fn resolve_cache_dir(cfg: &Config) -> PathBuf {
+    if let Ok(p) = std::env::var("UKE_LEXICAL_CACHE_DIR") {
+        let pb = PathBuf::from(p);
+        if !pb.as_os_str().is_empty() {
+            return pb;
+        }
+    }
+    let target = PathBuf::from("target").join("uke-lexical-cache");
+    if PathBuf::from("target").is_dir() || fs::create_dir_all(&target).is_ok() {
+        return target;
+    }
+    cfg.data_dir.join("uke-lexical-cache")
+}
+
+fn process_cache() -> &'static Mutex<Option<(String, Arc<LexicalPreprocess>)>> {
+    static CACHE: OnceLock<Mutex<Option<(String, Arc<LexicalPreprocess>)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(None))
+}
+
+pub fn clear_process_cache() {
+    if let Ok(mut guard) = process_cache().lock() {
+        *guard = None;
+    }
+}
+
+pub fn role_to_str(role: ParagraphRole) -> &'static str {
+    match role {
+        ParagraphRole::Body => "body",
+        ParagraphRole::Heading => "heading",
+        ParagraphRole::Caption => "caption",
+        ParagraphRole::AttributionLead => "attribution_lead",
+        ParagraphRole::MetadataOnly => "metadata_only",
+    }
+}
+
+pub fn role_from_str(s: &str) -> Result<ParagraphRole> {
+    Ok(match s {
+        "body" => ParagraphRole::Body,
+        "heading" => ParagraphRole::Heading,
+        "caption" => ParagraphRole::Caption,
+        "attribution_lead" => ParagraphRole::AttributionLead,
+        "metadata_only" => ParagraphRole::MetadataOnly,
+        other => bail!("unknown paragraph role in cache: {other}"),
+    })
+}
+
+fn indexed_to_cached(doc: &IndexedDoc) -> CachedIndexedDoc {
+    let mut term_freqs: Vec<(String, f64)> = doc
+        .term_freqs
+        .iter()
+        .map(|(k, v)| (k.clone(), *v))
+        .collect();
+    term_freqs.sort_by(|a, b| a.0.cmp(&b.0));
+    CachedIndexedDoc {
+        doc_id: doc.doc_id.clone(),
+        length: doc.length,
+        term_freqs,
+        substantive_body: doc.substantive_body,
+    }
+}
+
+fn indexed_from_cached(doc: &CachedIndexedDoc) -> IndexedDoc {
+    IndexedDoc {
+        doc_id: doc.doc_id.clone(),
+        length: doc.length,
+        term_freqs: doc.term_freqs.iter().cloned().collect(),
+        substantive_body: doc.substantive_body,
+    }
+}
+
+impl LexicalPreprocess {
+    fn to_snapshot_file(&self, cache_key: &str) -> SnapshotFile {
+        let mut docs: Vec<_> = self.indexed.iter().map(indexed_to_cached).collect();
+        docs.sort_by(|a, b| a.doc_id.cmp(&b.doc_id));
+        let mut doc_roles: Vec<_> = self
+            .doc_roles
+            .iter()
+            .map(|(k, v)| (k.clone(), role_to_str(*v).to_string()))
+            .collect();
+        doc_roles.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut doc_phrase_concepts: Vec<_> = self
+            .doc_phrase_concepts
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        doc_phrase_concepts.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut statements: Vec<_> = self
+            .statement_by_id
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        statements.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut doc_langs: Vec<_> = self
+            .doc_langs
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        doc_langs.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut raw_docs: Vec<_> = self
+            .raw_cache
+            .iter()
+            .map(|(aid, raw)| CachedRawDoc {
+                archive_id: aid.clone(),
+                raw_b64: base64::engine::general_purpose::STANDARD.encode(raw),
+            })
+            .collect();
+        raw_docs.sort_by(|a, b| a.archive_id.cmp(&b.archive_id));
+        let mut rows = self.rows.clone();
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        SnapshotFile {
+            magic: CACHE_FILE_MAGIC.to_string(),
+            algo_version: LEXICAL_PREPROCESS_ALGO_VERSION,
+            cache_key: cache_key.to_string(),
+            docs,
+            rows,
+            doc_roles,
+            doc_phrase_concepts,
+            statements,
+            doc_langs,
+            raw_docs,
+        }
+    }
+
+    fn from_snapshot_file(file: SnapshotFile, expected_key: &str) -> Result<Self> {
+        if file.magic != CACHE_FILE_MAGIC {
+            bail!("lexical cache magic mismatch");
+        }
+        if file.algo_version != LEXICAL_PREPROCESS_ALGO_VERSION {
+            bail!("lexical cache algo version mismatch");
+        }
+        if file.cache_key != expected_key {
+            bail!("lexical cache key mismatch");
+        }
+        let mut doc_roles = HashMap::new();
+        for (id, role) in file.doc_roles {
+            doc_roles.insert(id, role_from_str(&role)?);
+        }
+        let mut raw_cache = HashMap::new();
+        for raw in file.raw_docs {
+            let bytes = base64::engine::general_purpose::STANDARD
+                .decode(&raw.raw_b64)
+                .context("decode cached raw_b64")?;
+            raw_cache.insert(raw.archive_id, bytes);
+        }
+        Ok(Self {
+            indexed: file.docs.iter().map(indexed_from_cached).collect(),
+            rows: file.rows,
+            doc_roles,
+            doc_phrase_concepts: file.doc_phrase_concepts.into_iter().collect(),
+            statement_by_id: file.statements.into_iter().collect(),
+            doc_langs: file.doc_langs.into_iter().collect(),
+            raw_cache,
+        })
+    }
+}
+
+/// Build preprocess from already-loaded paragraph bytes (order must be archive_id, para_index).
+pub fn build_preprocess(
+    paras: &[(CachedParagraphRow, String, Vec<u8>)],
+    raw_by_archive: &HashMap<String, Vec<u8>>,
+    aliases: &AliasIndex,
+    lang_filter: &str,
+) -> Result<LexicalPreprocess> {
+    let mut indexed = Vec::new();
+    let mut doc_roles: HashMap<String, ParagraphRole> = HashMap::new();
+    let mut doc_phrase_concepts: HashMap<String, Vec<String>> = HashMap::new();
+    let mut statement_by_id = HashMap::new();
+    let mut doc_langs: HashMap<String, String> = HashMap::new();
+    let mut rows: Vec<(String, CachedParagraphRow, String)> = Vec::new();
+    let mut article_contexts: HashMap<String, ArticleAliasContext> = HashMap::new();
+
+    for (row, version_sha256, para_bytes) in paras {
+        let scorable = paragraph_scorable_text(para_bytes);
+        let span_lang = detect_source_lang(&scorable);
+        if !language_matches_filter(span_lang, lang_filter) {
+            continue;
+        }
+        let role = classify_paragraph_role(para_bytes);
+        let term_w = role_term_weight(role);
+        let ctx = article_contexts.entry(row.archive_id.clone()).or_default();
+        let statement = analyze_statement_with_context(&scorable, aliases, ctx);
+        let raw_terms = tokenize(&scorable);
+        let phrase_keys = aliases.phrase_keys_in_tokens(&raw_terms);
+        let terms = aliases.enrich_token_terms(&raw_terms);
+        let mut tf = HashMap::new();
+        let mut len = 0.0_f64;
+        for t in &terms {
+            *tf.entry(t.clone()).or_insert(0.0) += term_w;
+            len += term_w;
+        }
+        for pk in &phrase_keys {
+            *tf.entry(pk.clone()).or_insert(0.0) += term_w;
+            len += term_w;
+        }
+        let doc_id = format!("{}:{}", row.archive_id, row.para_index);
+        let substantive = paragraph_has_substantive_body(para_bytes) || role == ParagraphRole::Body;
+        indexed.push(IndexedDoc {
+            doc_id: doc_id.clone(),
+            length: len.max(1.0),
+            term_freqs: tf,
+            substantive_body: substantive,
+        });
+        doc_roles.insert(doc_id.clone(), role);
+        doc_phrase_concepts.insert(doc_id.clone(), phrase_keys);
+        statement_by_id.insert(doc_id.clone(), statement);
+        doc_langs.insert(doc_id.clone(), span_lang.to_string());
+        rows.push((doc_id, row.clone(), version_sha256.clone()));
+    }
+
+    Ok(LexicalPreprocess {
+        indexed,
+        rows,
+        doc_roles,
+        doc_phrase_concepts,
+        statement_by_id,
+        doc_langs,
+        raw_cache: raw_by_archive.clone(),
+    })
+}
+
+pub fn cache_path_for_key(dir: &Path, key_hex: &str) -> PathBuf {
+    dir.join(format!("{key_hex}.json"))
+}
+
+pub fn store_snapshot(dir: &Path, cache_key: &str, prep: &LexicalPreprocess) -> Result<PathBuf> {
+    fs::create_dir_all(dir).with_context(|| format!("create lexical cache dir {}", dir.display()))?;
+    let path = cache_path_for_key(dir, cache_key);
+    let tmp = dir.join(format!("{cache_key}.{}.tmp", std::process::id()));
+    let file = prep.to_snapshot_file(cache_key);
+    let bytes = serde_json::to_vec(&file).context("serialize lexical preprocess snapshot")?;
+    {
+        let mut f = fs::File::create(&tmp).with_context(|| format!("create {}", tmp.display()))?;
+        f.write_all(&bytes)?;
+        f.sync_all()?;
+    }
+    // Atomic-ish replace: remove destination then rename (Windows-safe).
+    if path.exists() {
+        let _ = fs::remove_file(&path);
+    }
+    fs::rename(&tmp, &path).with_context(|| format!("rename cache into {}", path.display()))?;
+    Ok(path)
+}
+
+pub fn load_snapshot(dir: &Path, cache_key: &str) -> Result<Option<LexicalPreprocess>> {
+    let path = cache_path_for_key(dir, cache_key);
+    if !path.exists() {
+        return Ok(None);
+    }
+    let bytes = fs::read(&path).with_context(|| format!("read {}", path.display()))?;
+    let file: SnapshotFile =
+        serde_json::from_slice(&bytes).context("parse lexical preprocess snapshot")?;
+    if file.cache_key != cache_key || file.algo_version != LEXICAL_PREPROCESS_ALGO_VERSION {
+        let _ = fs::remove_file(&path);
+        return Ok(None);
+    }
+    Ok(Some(LexicalPreprocess::from_snapshot_file(file, cache_key)?))
+}
+
+/// Try process-memory then durable file cache. `None` means caller must rebuild.
+pub fn try_get_cached(cfg: &Config, key: &LexicalCacheKeyParts) -> Result<Option<Arc<LexicalPreprocess>>> {
+    if !cache_enabled() {
+        return Ok(None);
+    }
+    let key_hex = key.fingerprint();
+    if let Ok(guard) = process_cache().lock() {
+        if let Some((k, prep)) = guard.as_ref() {
+            if k == &key_hex {
+                return Ok(Some(Arc::clone(prep)));
+            }
+        }
+    }
+
+    let dir = resolve_cache_dir(cfg);
+    // Wait briefly if another process is writing this key.
+    let lock_path = dir.join(format!("{key_hex}.lock"));
+    for _ in 0..40 {
+        if !lock_path.exists() {
+            break;
+        }
+        if let Some(prep) = load_snapshot(&dir, &key_hex)? {
+            let arc = remember_cached(&key_hex, prep);
+            return Ok(Some(arc));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+
+    if let Some(prep) = load_snapshot(&dir, &key_hex)? {
+        let arc = remember_cached(&key_hex, prep);
+        return Ok(Some(arc));
+    }
+    Ok(None)
+}
+
+fn remember_cached(key_hex: &str, prep: LexicalPreprocess) -> Arc<LexicalPreprocess> {
+    let arc = Arc::new(prep);
+    if let Ok(mut guard) = process_cache().lock() {
+        *guard = Some((key_hex.to_string(), Arc::clone(&arc)));
+    }
+    arc
+}
+
+/// Persist snapshot (atomic replace) and update process cache. Safe under concurrent readers.
+pub fn put_cached(cfg: &Config, key: &LexicalCacheKeyParts, prep: LexicalPreprocess) -> Result<Arc<LexicalPreprocess>> {
+    let key_hex = key.fingerprint();
+    if cache_enabled() {
+        let dir = resolve_cache_dir(cfg);
+        fs::create_dir_all(&dir).ok();
+        let lock_path = dir.join(format!("{key_hex}.lock"));
+        let _lock = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&lock_path);
+        let _ = store_snapshot(&dir, &key_hex, &prep);
+        let _ = fs::remove_file(&lock_path);
+    }
+    Ok(remember_cached(&key_hex, prep))
+}
+
+/// Process + durable file cache. Returns preprocess and whether it was a cache hit.
+pub fn get_or_build_cached<F>(
+    cfg: &Config,
+    key: &LexicalCacheKeyParts,
+    build: F,
+) -> Result<(Arc<LexicalPreprocess>, bool)>
+where
+    F: FnOnce() -> Result<LexicalPreprocess>,
+{
+    if let Some(prep) = try_get_cached(cfg, key)? {
+        return Ok((prep, true));
+    }
+    let prep = build()?;
+    let arc = put_cached(cfg, key, prep)?;
+    Ok((arc, false))
+}
+
+pub fn make_key(
+    cfg: &Config,
+    lang_filter: &str,
+    archive_filter: Option<&str>,
+    active_versions: &[(String, String)],
+    aliases_fingerprint: &str,
+) -> LexicalCacheKeyParts {
+    let mut active_versions = active_versions.to_vec();
+    active_versions.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    LexicalCacheKeyParts {
+        algo_version: LEXICAL_PREPROCESS_ALGO_VERSION,
+        surreal_url: cfg.surreal_url.clone(),
+        surreal_ns: cfg.surreal_ns.clone(),
+        surreal_db: cfg.surreal_db.clone(),
+        corpus_id: cfg.corpus_id.clone(),
+        lang_filter: lang_filter.to_string(),
+        archive_filter: archive_filter.map(|s| s.to_string()),
+        active_versions,
+        aliases_fingerprint: aliases_fingerprint.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::normalize::tokenize;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Mutex as StdMutex;
+    use std::time::Instant;
+
+    fn cache_test_lock() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: OnceLock<StdMutex<()>> = OnceLock::new();
+        LOCK.get_or_init(|| StdMutex::new(()))
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn sample_cfg() -> Config {
+        Config {
+            surreal_url: "http://127.0.0.1:28741".into(),
+            surreal_ns: "uke".into(),
+            surreal_db: "pilot".into(),
+            surreal_user: "root".into(),
+            surreal_pass: "x".into(),
+            corpus_id: "cache-test".into(),
+            data_dir: PathBuf::from("tmp"),
+            llm_base_url: "http://127.0.0.1:28742/v1".into(),
+            llm_model_id: "uke-extract".into(),
+            llm_api_key: "local".into(),
+            embed_base_url: "http://127.0.0.1:28743/v1".into(),
+            embed_model_id: "bge-m3".into(),
+            embed_model_sha256: "abc".into(),
+            embed_api_key: "local".into(),
+            embed_dims: 8,
+        }
+    }
+
+    fn invented_aliases() -> AliasIndex {
+        AliasIndex::from_toml(
+            r#"
+[[phrase_group]]
+id = "person.nadia"
+variants = ["نادية مراد", "Надия Мурад"]
+
+[[group]]
+id = "place.sinjar"
+variants = ["سنجار", "Синджар", "Sinjar"]
+"#,
+        )
+        .unwrap()
+    }
+
+    fn synthetic_corpus(n_docs: usize, paras_per: usize) -> (HashMap<String, Vec<u8>>, Vec<(CachedParagraphRow, String, Vec<u8>)>) {
+        let mut raw_by_archive = HashMap::new();
+        let mut paras = Vec::new();
+        for d in 0..n_docs {
+            let aid = format!("{:05}", 90000 + d);
+            let mut body = String::new();
+            for p in 0..paras_per {
+                let chunk = format!(
+                    "## Heading {p}\n\nنادية مراد قالت إن إعادة النازحين إلى سنجار ضرورية. Paragraph {p} doc {d} Синджар.\n\n"
+                );
+                let start = body.len();
+                body.push_str(&chunk);
+                let end = body.len();
+                let para_bytes = chunk.into_bytes();
+                paras.push((
+                    CachedParagraphRow {
+                        archive_id: aid.clone(),
+                        para_index: p as u32,
+                        byte_start: start,
+                        byte_end: end,
+                    },
+                    format!("sha{d}"),
+                    para_bytes,
+                ));
+            }
+            raw_by_archive.insert(aid, body.into_bytes());
+        }
+        (raw_by_archive, paras)
+    }
+
+    #[test]
+    fn cache_key_changes_when_active_sha_list_changes() {
+        let cfg = sample_cfg();
+        let a = make_key(
+            &cfg,
+            "all",
+            None,
+            &[("1".into(), "aaa".into())],
+            "aliases-fp",
+        );
+        let b = make_key(
+            &cfg,
+            "all",
+            None,
+            &[("1".into(), "bbb".into())],
+            "aliases-fp",
+        );
+        assert_ne!(a.fingerprint(), b.fingerprint());
+    }
+
+    #[test]
+    fn cache_key_isolates_corpus_and_db_namespace() {
+        let mut cfg = sample_cfg();
+        let a = make_key(&cfg, "all", None, &[], "fp");
+        cfg.corpus_id = "other".into();
+        let b = make_key(&cfg, "all", None, &[], "fp");
+        cfg.corpus_id = "cache-test".into();
+        cfg.surreal_db = "otherdb".into();
+        let c = make_key(&cfg, "all", None, &[], "fp");
+        assert_ne!(a.fingerprint(), b.fingerprint());
+        assert_ne!(a.fingerprint(), c.fingerprint());
+    }
+
+    #[test]
+    fn snapshot_roundtrip_preserves_bm25_scores_and_statements() {
+        let aliases = invented_aliases();
+        let (raw, paras) = synthetic_corpus(2, 3);
+        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let key = "deadbeef".to_string();
+        let file = prep.to_snapshot_file(&key);
+        let restored = LexicalPreprocess::from_snapshot_file(file, &key).unwrap();
+        assert_eq!(prep.indexed.len(), restored.indexed.len());
+        let ia = prep.bm25_index();
+        let ib = restored.bm25_index();
+        let q = aliases.expand_query_tokens(
+            &tokenize("نادية مراد سنجار")
+                .into_iter()
+                .map(|t| crate::normalize::normalize_token(&t))
+                .filter(|t| !t.is_empty())
+                .collect::<Vec<_>>(),
+        );
+        for (da, db) in ia.docs().iter().zip(ib.docs().iter()) {
+            assert_eq!(da.doc_id, db.doc_id);
+            let sa = ia.score_doc(da, &q);
+            let sb = ib.score_doc(db, &q);
+            assert!(
+                (sa - sb).abs() < 1e-12,
+                "score drift for {}: {sa} vs {sb}",
+                da.doc_id
+            );
+            assert_eq!(
+                prep.statement_by_id.get(&da.doc_id),
+                restored.statement_by_id.get(&da.doc_id)
+            );
+        }
+        assert_eq!(prep.raw_cache, restored.raw_cache);
+    }
+
+    #[test]
+    fn durable_cache_hit_skips_rebuild() {
+        let _guard = cache_test_lock();
+        clear_process_cache();
+        let dir = std::env::temp_dir().join(format!("uke-lex-cache-{}", uuid::Uuid::new_v4()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        std::env::set_var("UKE_LEXICAL_CACHE_DIR", &dir);
+        std::env::set_var("UKE_LEXICAL_CACHE", "1");
+
+        let cfg = sample_cfg();
+        let aliases = invented_aliases();
+        let fp = aliases_content_fingerprint("synthetic");
+        let versions = vec![("90000".into(), "sha0".into())];
+        let key = make_key(&cfg, "all", None, &versions, &fp);
+        let (raw, paras) = synthetic_corpus(1, 2);
+        let builds = AtomicUsize::new(0);
+
+        let (a, hit1) = get_or_build_cached(&cfg, &key, || {
+            builds.fetch_add(1, Ordering::SeqCst);
+            build_preprocess(&paras, &raw, &aliases, "all")
+        })
+        .unwrap();
+        assert!(!hit1);
+        clear_process_cache();
+        let (b, hit2) = get_or_build_cached(&cfg, &key, || {
+            builds.fetch_add(1, Ordering::SeqCst);
+            bail!("should not rebuild on durable hit")
+        })
+        .unwrap();
+        assert!(hit2);
+        assert_eq!(builds.load(Ordering::SeqCst), 1);
+        assert_eq!(a.indexed.len(), b.indexed.len());
+
+        let _ = fs::remove_dir_all(&dir);
+        std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        clear_process_cache();
+    }
+
+    #[test]
+    fn cache_invalidates_on_alias_fingerprint_change() {
+        let _guard = cache_test_lock();
+        clear_process_cache();
+        let dir = std::env::temp_dir().join(format!("uke-lex-cache-inv-{}", uuid::Uuid::new_v4()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        std::env::set_var("UKE_LEXICAL_CACHE_DIR", &dir);
+        std::env::set_var("UKE_LEXICAL_CACHE", "1");
+
+        let cfg = sample_cfg();
+        let aliases = invented_aliases();
+        let versions = vec![("90000".into(), "sha0".into())];
+        let (raw, paras) = synthetic_corpus(1, 1);
+        let key1 = make_key(&cfg, "all", None, &versions, "fp-a");
+        let key2 = make_key(&cfg, "all", None, &versions, "fp-b");
+        assert_ne!(key1.fingerprint(), key2.fingerprint());
+
+        let _ = get_or_build_cached(&cfg, &key1, || build_preprocess(&paras, &raw, &aliases, "all"))
+            .unwrap();
+        clear_process_cache();
+        let builds = AtomicUsize::new(0);
+        let (_, hit) = get_or_build_cached(&cfg, &key2, || {
+            builds.fetch_add(1, Ordering::SeqCst);
+            build_preprocess(&paras, &raw, &aliases, "all")
+        })
+        .unwrap();
+        assert!(!hit);
+        assert_eq!(builds.load(Ordering::SeqCst), 1);
+
+        let _ = fs::remove_dir_all(&dir);
+        std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        clear_process_cache();
+    }
+
+    #[test]
+    fn synthetic_repeat_lookup_is_much_faster_than_rebuild() {
+        let _guard = cache_test_lock();
+        clear_process_cache();
+        let dir = std::env::temp_dir().join(format!("uke-lex-bench-{}", uuid::Uuid::new_v4()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        std::env::set_var("UKE_LEXICAL_CACHE_DIR", &dir);
+        std::env::set_var("UKE_LEXICAL_CACHE", "1");
+
+        let cfg = sample_cfg();
+        let aliases = invented_aliases();
+        let (raw, paras) = synthetic_corpus(40, 8); // ~320 paras
+        let key = make_key(
+            &cfg,
+            "all",
+            None,
+            &(0..40)
+                .map(|d| (format!("{:05}", 90000 + d), format!("sha{d}")))
+                .collect::<Vec<_>>(),
+            "bench",
+        );
+
+        let t0 = Instant::now();
+        let (prep, hit1) =
+            get_or_build_cached(&cfg, &key, || build_preprocess(&paras, &raw, &aliases, "all"))
+                .unwrap();
+        let build_ms = t0.elapsed().as_millis();
+        assert!(!hit1);
+        assert!(prep.indexed.len() > 100);
+
+        clear_process_cache(); // force durable file path
+        let t1 = Instant::now();
+        let (_, hit2) = get_or_build_cached(&cfg, &key, || bail!("no rebuild")).unwrap();
+        let file_hit_ms = t1.elapsed().as_millis();
+        assert!(hit2);
+
+        let t2 = Instant::now();
+        let (_, hit3) = get_or_build_cached(&cfg, &key, || bail!("no rebuild")).unwrap();
+        let proc_hit_ms = t2.elapsed().as_millis();
+        assert!(hit3);
+
+        eprintln!(
+            "synthetic bench: build={build_ms}ms file_hit={file_hit_ms}ms process_hit={proc_hit_ms}ms docs={}",
+            prep.indexed.len()
+        );
+        // File hit should beat a full rebuild; process hit should be near-instant.
+        assert!(
+            file_hit_ms * 3 < build_ms || build_ms < 50,
+            "expected durable hit << rebuild (build={build_ms} file={file_hit_ms})"
+        );
+        assert!(proc_hit_ms <= file_hit_ms + 20);
+
+        let _ = fs::remove_dir_all(&dir);
+        std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        clear_process_cache();
+    }
+
+    #[test]
+    fn process_cache_serves_second_lookup_without_file_reread_rebuild() {
+        let _guard = cache_test_lock();
+        clear_process_cache();
+        let dir = std::env::temp_dir().join(format!("uke-lex-cache-proc-{}", uuid::Uuid::new_v4()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        std::env::set_var("UKE_LEXICAL_CACHE_DIR", &dir);
+        std::env::set_var("UKE_LEXICAL_CACHE", "1");
+
+        let cfg = sample_cfg();
+        let aliases = invented_aliases();
+        let key = make_key(
+            &cfg,
+            "all",
+            None,
+            &[("90000".into(), "sha0".into())],
+            "proc",
+        );
+        let (raw, paras) = synthetic_corpus(1, 1);
+        let (_, hit1) =
+            get_or_build_cached(&cfg, &key, || build_preprocess(&paras, &raw, &aliases, "all"))
+                .unwrap();
+        assert!(!hit1);
+        // Remove durable file; process cache should still hit.
+        let path = cache_path_for_key(&dir, &key.fingerprint());
+        let _ = fs::remove_file(&path);
+        let (_, hit2) = get_or_build_cached(&cfg, &key, || bail!("process cache should hit")).unwrap();
+        assert!(hit2);
+
+        let _ = fs::remove_dir_all(&dir);
+        std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
+        clear_process_cache();
+    }
+}

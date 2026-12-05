@@ -1,8 +1,8 @@
 # UKE — Sinjar pilot corpus
 
-Stage 1–5 (import, lexical/hybrid search, LangExtract claims, entities, evidence) plus stage 6 (MCP 2025-03-26 stdio + Russian chapter draft/coverage) for eight Arabic markdown articles in `tmp/` (numeric basenames only). Evidence TOML templates ship empty on purpose.
+Stage 1–6 (import, lexical/hybrid search, LangExtract claims, entities, evidence, MCP chapter draft) plus **stage 7** pilot runner: optional `--manifest` numeric IDs for scalable MD-only import from `UKE_DATA_DIR`, extract `--manifest` / `--all-current`, and offline `eval-run`. Default remains the eight allowlisted archives. Evidence TOML templates ship empty on purpose.
 
-Full documentation (Russian): **[README.ru.md](./README.ru.md)**. MCP usage: **[docs/MCP.md](./docs/MCP.md)**.
+Full documentation (Russian): **[README.ru.md](./README.ru.md)**. Stage 7: **[docs/STAGE7_PILOT.md](./docs/STAGE7_PILOT.md)**. MCP: **[docs/MCP.md](./docs/MCP.md)**.
 
 ## Quick commands
 
@@ -29,6 +29,10 @@ cargo run -- candidates-list --json
 cargo run -- mentions-build
 cargo run -- mentions-list --json
 cargo run -- entities-resolve "سنجار" --json
+# Stage 7 (manifest + offline eval; sources/gold/heldout stay out of git):
+# cargo run -- import --manifest .\manifests\ids.txt
+# cargo run -- extract --all-current --run-id scale-1
+# cargo run -- eval-run --questions .\heldout\questions.json --out .\tmp\eval\report.json
 ```
 
 Aliases: `aliases.toml` (`[[group]]` token synonyms, `[[phrase_group]]` multi-token personal names). `--lang` / `--language` filters **source** language detected per paragraph (Arabic vs Cyrillic); Russian queries still expand via aliases against Arabic sources when `--lang ar|all`.

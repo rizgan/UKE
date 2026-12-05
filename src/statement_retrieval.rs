@@ -1,18 +1,18 @@
 use crate::aliases::{AliasIndex, PhraseMatch};
 use crate::normalize::{normalize_token, tokenize};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 #[cfg(test)]
 use std::cmp::Ordering;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AttributionSignal {
     pub cue: String,
     pub kind: String,
     pub basis: String,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StatementAnalysis {
     pub speaker_subjects: Vec<String>,
     pub mentioned_objects: Vec<String>,

@@ -1,8 +1,10 @@
-# UKE — пилот Sinjar (8 статей): этапы 1–6 (импорт, поиск, извлечение, сущности, hybrid+evidence, MCP/черновик)
+# UKE — пилот Sinjar (8 статей + этап 7): импорт, поиск, извлечение, сущности, hybrid+evidence, MCP/черновик, манифест/eval
 
-Локальный корпус из восьми markdown-файлов с **числовыми** именами в `tmp/`, версионирование по **SHA256 сырых UTF-8 байт**, абзацы с **байтовыми границами** (включая CRLF и арабский текст), устойчивые URI цитат `uke://quote/...`, журнал импорта.
+Локальный корпус из восьми markdown-файлов с **числовыми** именами в `UKE_DATA_DIR` (по умолчанию `tmp/`), версионирование по **SHA256 сырых UTF-8 байт**, абзацы с **байтовыми границами** (включая CRLF и арабский текст), устойчивые URI цитат `uke://quote/...`, журнал импорта.
 
-Файл `tmp/Эталон-Синджар.md` **никогда не импортируется** (эталон этапа 0).
+Файл `tmp/Эталон-Синджар.md` **никогда не импортируется** (эталон этапа 0). Исходники, gold и heldout **не коммитятся**.
+
+**Этап 7 (пилот-раннер):** опциональный `--manifest` с числовыми archive_id для масштабируемого MD-only импорта; extract по манифесту или `--all-current`; офлайн `eval-run` для вопросов вне индекса. Полный прогон ~300, метрики пилота и глава — отдельная работа родителя; здесь нет выдуманных pilot metrics.
 
 ## Стек
 
@@ -32,6 +34,7 @@ cargo run -- import
 | `UKE_SURREAL_NS` | namespace, по умолчанию `uke` |
 | `UKE_SURREAL_DB` | БД пилота, по умолчанию `pilot` |
 | `UKE_CORPUS_ID` | идентификатор корпуса, по умолчанию `sinjar-pilot-8` |
+| `UKE_DATA_DIR` | каталог archive MD (по умолчанию `tmp`); импорт читает только выбранные id, чужие файлы не копирует |
 | `UKE_ALIASES_PATH` | путь к TOML алиасов (по умолчанию `./aliases.toml`) |
 | `UKE_GAZETTEER_PATH` | путь к TOML gazetteer этапа 4 (по умолчанию `./gazetteer.toml`) |
 | `UKE_EMBED_BASE_URL` | OpenAI-compatible embeddings, по умолчанию `http://127.0.0.1:28743/v1` |
@@ -44,7 +47,46 @@ cargo run -- import
 
 `100369`, `103204`, `112548`, `120396`, `132742`, `134012`, `62253`, `99593`
 
-Перед импортом проверяются наличие и UTF-8 всех восьми файлов; прочие `.md` в каталоге игнорируются.
+По умолчанию `import` / `extract` работают с этими восемью. Перед импортом проверяются наличие и UTF-8; прочие `.md` в каталоге игнорируются.
+
+### Манифест (этап 7)
+
+Файл манифеста — по одному **числовому** `archive_id` на строку (`#` — комментарий). Запрещены path-separators, control-символы и нечисловые id. Preflight атомарный: если не хватает **одного** файла из манифеста — импорт не начинается.
+
+```powershell
+# пример манифеста (создайте сами; не коммитьте corpus sources)
+# 99593
+# 62253
+# 100369
+
+$env:UKE_DATA_DIR = "D:\uke-archive"   # каталог с {id}.md
+$env:UKE_CORPUS_ID = "sinjar-scale"    # отдельный корпус при расширении
+cargo run -- init-schema --database scale
+cargo run -- import --manifest .\manifests\scale-ids.txt --database scale
+# повторный import — dedup/resume по SHA256 / doc_current
+cargo run -- extract --manifest .\manifests\scale-ids.txt --database scale --run-id scale-extract-1
+# или все уже импортированные в этом корпусе:
+cargo run -- extract --all-current --database scale --run-id scale-extract-1
+cargo run -- mentions-build --database scale
+cargo run -- index --database scale
+```
+
+Долгий extract без присмотра: задайте стабильный `--run-id` и перезапускайте ту же команду — завершённые документы пропускаются. Mentions/index/search опираются на `doc_current` выбранного `UKE_CORPUS_ID`, без жёсткого фильтра «только 8».
+
+### Офлайн-оценка (этап 7)
+
+Вопросы и ожидаемые evidence **вне** индекса (отдельный JSON/TOML). Драйвер пишет top-5 (или `limit`) с `quote_uri`, время на вопрос и опциональное покрытие; rates — post-pass по expected-полям, не «pilot acceptance».
+
+```powershell
+# questions.json (пример формы; ожидаемые URI/архивы держите вне git)
+# {
+#   "questions": [
+#     { "id": "q1", "query": "...", "mode": "lexical", "limit": 5,
+#       "expected": { "archive_ids": ["99593"], "quote_uris": [] } }
+#   ]
+# }
+cargo run -- eval-run --questions .\heldout\questions.json --out .\tmp\eval\report.json
+```
 
 ## Схема (кратко)
 
@@ -241,12 +283,15 @@ cargo run -- env-init              # создать .env
 cargo run -- health
 cargo run -- init-schema           # pilot, идемпотентно (без REMOVE TABLE)
 cargo run -- import
+cargo run -- import --manifest .\manifests\ids.txt   # этап 7: числовые id из UKE_DATA_DIR
 cargo run -- search "..."          # этап 2 / 5 (--mode)
-cargo run -- index                 # этап 5 embeddings
-cargo run -- extract               # этап 3
+cargo run -- index                 # этап 5 embeddings (doc_current)
+cargo run -- extract               # этап 3 (по умолчанию 8)
+cargo run -- extract --manifest .\manifests\ids.txt --run-id run-a
+cargo run -- extract --all-current --run-id run-a    # все doc_current корпуса
 cargo run -- candidates-list
 cargo run -- candidates-read <id>
-cargo run -- mentions-build          # этап 4
+cargo run -- mentions-build          # этап 4 (doc_current, не только 8)
 cargo run -- mentions-list --json
 cargo run -- entities-resolve "..."
 cargo run -- source-links-load       # этап 5 evidence
@@ -260,6 +305,7 @@ cargo run -- coverage-list
 cargo run -- claim-status <id> --status accepted
 cargo run -- mark-source-changed --archive 99593
 cargo run -- review-queue
+cargo run -- eval-run --questions .\heldout\questions.json --out .\tmp\eval\report.json
 cargo run -- run-log --limit 30
 cargo run -- quote-create --corpus sinjar-pilot-8 --archive 99593 --byte-start 1448 --byte-end 1494 --context "خطة لبناء 100 منزل في سنجار"
 cargo run -- quote-open "uke://quote/..."

@@ -4,6 +4,7 @@ use crate::allowlist;
 use crate::config::Config;
 use crate::hash::sha256_hex;
 use crate::import_doc::{fetch_version_raw, resolve_current_version};
+use crate::manifest;
 use crate::paragraph::validate_utf8_quote_range;
 use crate::quote::QuoteUri;
 use crate::surreal::{SurrealHttp, json_string};
@@ -21,7 +22,12 @@ const TXN_RETRY_BASE_MS: u64 = 40;
 
 #[derive(Clone, Debug)]
 pub struct ExtractOptions {
+    /// Single archive filter (back-compat). Mutually exclusive with `archive_ids` / `all_current`.
     pub archive_id: Option<String>,
+    /// Explicit list from `--manifest` (validated numeric ids).
+    pub archive_ids: Option<Vec<String>>,
+    /// Use every `doc_current` row for `UKE_CORPUS_ID`.
+    pub all_current: bool,
     pub run_id: Option<String>,
     pub model_id: String,
     pub base_url: String,
@@ -95,7 +101,7 @@ pub async fn extract_corpus(
     cfg: &Config,
     opts: &ExtractOptions,
 ) -> Result<ExtractReport> {
-    let archives = resolve_archives(opts.archive_id.as_deref())?;
+    let archives = resolve_extract_archives(db, cfg, opts).await?;
     let run_id = opts
         .run_id
         .clone()
@@ -836,17 +842,87 @@ fn resolve_archives(archive: Option<&str>) -> Result<Vec<String>> {
             .map(|s| (*s).to_string())
             .collect()),
         Some(id) => {
-            if !allowlist::is_allowed_archive_id(id) {
-                // Stage 7 extensibility: still allow explicit id that is numeric-like,
-                // but pilot default remains the eight. Reject unknown unless all-digit.
-                if id.chars().all(|c| c.is_ascii_digit()) && !id.is_empty() {
-                    return Ok(vec![id.to_string()]);
-                }
-                bail!("archive_id not on allowlist and not extensible numeric id: {id}");
+            if allowlist::is_allowed_archive_id(id) {
+                return Ok(vec![id.to_string()]);
             }
+            // Stage 7: explicit numeric ids beyond the eight.
+            manifest::validate_archive_id(id).with_context(|| {
+                format!("archive_id not on allowlist and not extensible numeric id: {id}")
+            })?;
             Ok(vec![id.to_string()])
         }
     }
+}
+
+fn resolve_manifest_ids(ids: &[String]) -> Result<Vec<String>> {
+    let mut out = Vec::with_capacity(ids.len());
+    let mut seen = std::collections::HashSet::new();
+    for id in ids {
+        manifest::validate_archive_id(id)?;
+        if seen.insert(id.clone()) {
+            out.push(id.clone());
+        }
+    }
+    if out.is_empty() {
+        bail!("extract manifest produced no archive ids");
+    }
+    Ok(out)
+}
+
+async fn list_current_archive_ids(db: &SurrealHttp, cfg: &Config) -> Result<Vec<String>> {
+    let q = format!(
+        "SELECT archive_id FROM doc_current WHERE corpus_id = {} ORDER BY archive_id;",
+        json_string(&cfg.corpus_id),
+    );
+    let rows = db.sql(&q).await?;
+    let arr = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let mut out = Vec::new();
+    for row in arr {
+        let id = row
+            .get("archive_id")
+            .and_then(|v| v.as_str())
+            .context("doc_current.archive_id")?
+            .to_string();
+        manifest::validate_archive_id(&id)
+            .with_context(|| format!("doc_current archive_id invalid for extract: {id}"))?;
+        out.push(id);
+    }
+    if out.is_empty() {
+        bail!(
+            "doc_current is empty for corpus {} — import first (or omit --all-current)",
+            cfg.corpus_id
+        );
+    }
+    Ok(out)
+}
+
+async fn resolve_extract_archives(
+    db: &SurrealHttp,
+    cfg: &Config,
+    opts: &ExtractOptions,
+) -> Result<Vec<String>> {
+    let scoped = opts.archive_id.is_some() || opts.archive_ids.is_some() || opts.all_current;
+    if opts.all_current {
+        if opts.archive_id.is_some() || opts.archive_ids.is_some() {
+            bail!("extract: --all-current cannot combine with --archive/--manifest");
+        }
+        return list_current_archive_ids(db, cfg).await;
+    }
+    if let Some(ids) = opts.archive_ids.as_ref() {
+        if opts.archive_id.is_some() {
+            bail!("extract: --manifest cannot combine with --archive");
+        }
+        return resolve_manifest_ids(ids);
+    }
+    if !scoped {
+        // Default remains the eight allowlisted IDs (back-compat).
+        return resolve_archives(None);
+    }
+    resolve_archives(opts.archive_id.as_deref())
 }
 
 fn is_transaction_conflict(err: &anyhow::Error) -> bool {
@@ -1023,6 +1099,19 @@ mod tests {
     fn archive_default_is_eight() {
         let all = resolve_archives(None).unwrap();
         assert_eq!(all.len(), 8);
+    }
+
+    #[test]
+    fn manifest_ids_validate_and_dedup() {
+        let ids = resolve_manifest_ids(&[
+            "99593".into(),
+            "62253".into(),
+            "99593".into(),
+        ])
+        .unwrap();
+        assert_eq!(ids, vec!["99593", "62253"]);
+        assert!(resolve_manifest_ids(&["../x".into()]).is_err());
+        assert!(resolve_manifest_ids(&[]).is_err());
     }
 
     #[test]

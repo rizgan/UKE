@@ -8,12 +8,15 @@ mod embed_client;
 mod embed_index;
 mod embed_math;
 mod entities;
+mod eval_offline;
 mod evidence;
 mod extract;
 mod hash;
 mod hybrid_search;
 mod import_doc;
 mod lexical_match;
+mod lexical_preprocess;
+mod manifest;
 mod markdown_score;
 mod mcp;
 mod rank;
@@ -53,8 +56,11 @@ enum Commands {
         #[arg(long, default_value = "")]
         database: String,
     },
-    /// Импорт 8 allowlist-файлов из tmp (идемпотентно).
+    /// Импорт allowlist-8 из UKE_DATA_DIR (идемпотентно) или явный --manifest числовых id.
     Import {
+        /// Файл манифеста: по одному числовому archive_id на строку (MD-only под UKE_DATA_DIR).
+        #[arg(long)]
+        manifest: Option<std::path::PathBuf>,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -189,6 +195,12 @@ enum Commands {
         /// Фильтр archive_id (по умолчанию все 8; числовой id — для расширения stage 7).
         #[arg(long, alias = "source")]
         archive: Option<String>,
+        /// Манифест числовых archive_id (взаимоисключим с --archive / --all-current).
+        #[arg(long)]
+        manifest: Option<std::path::PathBuf>,
+        /// Все документы из doc_current текущего UKE_CORPUS_ID (масштаб пилота).
+        #[arg(long)]
+        all_current: bool,
         /// Возобновить/продолжить конкретный run_id (идемпотентно по version+run).
         #[arg(long)]
         run_id: Option<String>,
@@ -437,6 +449,17 @@ enum Commands {
         #[arg(long, default_value = "")]
         database: String,
     },
+    /// Этап 7: офлайн-оценка — вопросы и ожидаемые evidence вне индекса; top-K + quote URI + время.
+    EvalRun {
+        /// JSON/TOML с вопросами (expected.archive_ids / expected.quote_uris опциональны).
+        #[arg(long)]
+        questions: std::path::PathBuf,
+        /// Куда записать revisitable JSON-отчёт.
+        #[arg(long)]
+        out: std::path::PathBuf,
+        #[arg(long, default_value = "")]
+        database: String,
+    },
 }
 
 #[tokio::main]
@@ -459,7 +482,7 @@ async fn main() -> Result<()> {
             println!("schema {} applied to ns/db", schema::SCHEMA_VERSION);
             Ok(())
         }
-        Commands::Import { database } => {
+        Commands::Import { manifest, database } => {
             let cfg = db_config(&database)?;
             import_doc::assert_data_dir_safe(&cfg)?;
             let db = SurrealHttp::new(cfg.clone())?;
@@ -468,7 +491,11 @@ async fn main() -> Result<()> {
                 imported,
                 skipped,
                 failed,
-            } = import_doc::import_corpus(&db, &cfg).await?;
+            } = if let Some(path) = manifest {
+                import_doc::import_manifest(&db, &cfg, &path).await?
+            } else {
+                import_doc::import_corpus(&db, &cfg).await?
+            };
             println!(
                 "run_id={run_id} imported={imported} skipped={skipped} failed={failed}"
             );
@@ -738,17 +765,32 @@ async fn main() -> Result<()> {
         }
         Commands::Extract {
             archive,
+            manifest,
+            all_current,
             run_id,
             database,
             model,
             llm_url,
         } => {
+            let scope_flags = usize::from(archive.is_some())
+                + usize::from(manifest.is_some())
+                + usize::from(all_current);
+            if scope_flags > 1 {
+                bail!("extract: use only one of --archive, --manifest, --all-current");
+            }
             let cfg = db_config(&database)?;
             let python = extract::default_python();
             extract::ensure_python_package(&python)?;
             let db = SurrealHttp::new(cfg.clone())?;
+            let archive_ids = if let Some(path) = manifest {
+                Some(crate::manifest::load_manifest(&path)?)
+            } else {
+                None
+            };
             let opts = extract::ExtractOptions {
                 archive_id: archive,
+                archive_ids,
+                all_current,
                 run_id,
                 model_id: model.unwrap_or_else(|| cfg.llm_model_id.clone()),
                 base_url: llm_url.unwrap_or_else(|| cfg.llm_base_url.clone()),
@@ -1175,6 +1217,34 @@ async fn main() -> Result<()> {
                         row.get("text_ru").and_then(|v| v.as_str()).unwrap_or("")
                     );
                 }
+            }
+            Ok(())
+        }
+        Commands::EvalRun {
+            questions,
+            out,
+            database,
+        } => {
+            let cfg = db_config(&database)?;
+            let db = SurrealHttp::new(cfg.clone())?;
+            let aliases =
+                aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
+            let set = eval_offline::load_eval_set(&questions)?;
+            let report = eval_offline::run_eval(&db, &cfg, &set, &aliases).await?;
+            eval_offline::write_report(&out, &report)?;
+            println!(
+                "run_id={} corpus={} questions={} mean_ms={:.1} out={}",
+                report.run_id,
+                report.corpus_id,
+                report.summary.questions,
+                report.summary.mean_elapsed_ms,
+                out.display()
+            );
+            if let Some(r) = report.summary.archive_hit_rate {
+                println!("archive_hit_rate={r:.3}");
+            }
+            if let Some(r) = report.summary.uri_hit_rate {
+                println!("uri_hit_rate={r:.3}");
             }
             Ok(())
         }
