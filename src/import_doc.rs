@@ -1,3 +1,4 @@
+use crate::adapter_manifest::{AdapterDocument, AdapterIndex};
 use crate::allowlist::{self, GOLD_STANDARD_BASENAME};
 use crate::chapter;
 use crate::config::Config;
@@ -7,7 +8,8 @@ use crate::paragraph::{paragraph_spans, slice_utf8};
 use crate::surreal::{SurrealHttp, json_string};
 use anyhow::{Context, Result, bail};
 use base64::Engine;
-use serde_json::json;
+use serde_json::{Value, json};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use uuid::Uuid;
@@ -104,6 +106,7 @@ pub async fn import_corpus(db: &SurrealHttp, cfg: &Config) -> Result<ImportRepor
         cfg,
         preflight,
         &format!("UKE pilot Sinjar ({} articles)", allowlist::ARCHIVE_IDS.len()),
+        None,
     )
     .await
 }
@@ -112,16 +115,84 @@ pub async fn import_manifest(
     db: &SurrealHttp,
     cfg: &Config,
     manifest_path: &Path,
+    adapter_path: Option<&Path>,
 ) -> Result<ImportReport> {
+    let adapter = match adapter_path {
+        Some(p) => Some(AdapterIndex::load(p)?),
+        None => None,
+    };
     let preflight = preflight_manifest_files(cfg, manifest_path)?;
+    if let Some(index) = adapter.as_ref() {
+        if index.corpus_id != cfg.corpus_id {
+            bail!(
+                "adapter manifest corpus_id {:?} != configured {:?}",
+                index.corpus_id,
+                cfg.corpus_id
+            );
+        }
+        preflight_adapter_manifest_coverage(index, &preflight)?;
+    }
     let n = preflight.len();
     import_preflighted(
         db,
         cfg,
         preflight,
         &format!("UKE corpus {} ({} articles via manifest)", cfg.corpus_id, n),
+        adapter.as_ref(),
     )
     .await
+}
+
+/// Every import id must match the adapter manifest exactly (counts and SHA-256) before any DB write.
+pub fn preflight_adapter_manifest_coverage(
+    adapter: &AdapterIndex,
+    preflight: &[PreflightFile],
+) -> Result<()> {
+    if adapter.len() != preflight.len() {
+        bail!(
+            "adapter manifest has {} documents but import manifest has {}; refusing partial coverage",
+            adapter.len(),
+            preflight.len()
+        );
+    }
+    let import_ids: HashSet<&str> = preflight.iter().map(|f| f.archive_id.as_str()).collect();
+    for doc in adapter.documents() {
+        if !import_ids.contains(doc.archive_id.as_str()) {
+            bail!(
+                "adapter archive_id {} missing from import manifest",
+                doc.archive_id
+            );
+        }
+    }
+    for file in preflight {
+        let ad = adapter
+            .get_by_archive(&file.archive_id)
+            .with_context(|| format!("adapter manifest missing archive_id {}", file.archive_id))?;
+        let file_sha = sha256_hex(&file.raw);
+        if file_sha != ad.imported_markdown_sha256 {
+            bail!(
+                "preflight markdown sha256 {file_sha} != adapter imported_markdown_sha256 {} for {}",
+                ad.imported_markdown_sha256,
+                file.archive_id
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Backfill immutable doc_version provenance (+ archive mirror) for already-imported content.
+pub async fn backfill_adapter_provenance(
+    db: &SurrealHttp,
+    cfg: &Config,
+    adapter: &AdapterIndex,
+) -> Result<usize> {
+    let mut n = 0usize;
+    for doc in adapter.documents() {
+        sync_document_provenance(db, cfg, &doc.archive_id, &doc.imported_markdown_sha256, doc)
+            .await?;
+        n += 1;
+    }
+    Ok(n)
 }
 
 async fn import_preflighted(
@@ -129,6 +200,7 @@ async fn import_preflighted(
     cfg: &Config,
     preflight: Vec<PreflightFile>,
     title: &str,
+    adapter: Option<&AdapterIndex>,
 ) -> Result<ImportReport> {
     let run_id = Uuid::new_v4().to_string();
     let corpus_rid = record_id("corpus", &cfg.corpus_id);
@@ -144,7 +216,7 @@ async fn import_preflighted(
     let mut failed = 0usize;
 
     for file in preflight {
-        match import_one(db, cfg, &run_id, &file).await {
+        match import_one(db, cfg, &run_id, &file, adapter).await {
             Ok(ImportOutcome::Imported) => imported += 1,
             Ok(ImportOutcome::Skipped) => skipped += 1,
             Err(e) => {
@@ -203,6 +275,7 @@ async fn import_one(
     cfg: &Config,
     run_id: &str,
     file: &PreflightFile,
+    adapter: Option<&AdapterIndex>,
 ) -> Result<ImportOutcome> {
     let archive_id = &file.archive_id;
     let path = &file.path;
@@ -222,6 +295,17 @@ async fn import_one(
     }
 
     let raw = &file.raw;
+    let adapter_doc = adapter.and_then(|a| a.get_by_archive(archive_id));
+    if let Some(ad) = adapter_doc {
+        let file_sha = sha256_hex(raw);
+        if file_sha != ad.imported_markdown_sha256 {
+            bail!(
+                "imported markdown sha256 {file_sha} != adapter imported_markdown_sha256 {} for {}",
+                ad.imported_markdown_sha256,
+                archive_id
+            );
+        }
+    }
     let version_sha256 = sha256_hex(raw);
     let byte_len = raw.len();
     let raw_utf8 = std::str::from_utf8(raw).context("file must be valid UTF-8")?;
@@ -231,7 +315,16 @@ async fn import_one(
     let complete = version_complete(db, cfg, archive_id, &version_sha256).await?;
     let plan = plan_import(current_sha.as_deref(), &version_sha256, complete);
 
+    if let Some(ad) = adapter_doc {
+        assert_adapter_binding(db, cfg, archive_id, ad).await?;
+    }
+
     if plan == ImportPlan::NoOp {
+        if let Some(ad) = adapter_doc {
+            sync_document_provenance(db, cfg, archive_id, &version_sha256, ad).await?;
+        }
+        // Recover chapter marks if a prior commit advanced doc_current before mark_source_changed ran.
+        let _ = chapter::mark_source_changed(db, cfg, archive_id).await?;
         log_import_run(
             db,
             cfg,
@@ -256,7 +349,8 @@ async fn import_one(
 
     if plan == ImportPlan::ReuseVersion {
         for attempt in 0..TXN_MAX_ATTEMPTS {
-            match repoint_current_transaction(db, cfg, archive_id, &version_sha256).await {
+            match reuse_version_transaction(db, cfg, archive_id, &version_sha256, adapter_doc).await
+            {
                 Ok(()) => break,
                 Err(e) if is_transaction_conflict(&e) => {
                     if attempt + 1 == TXN_MAX_ATTEMPTS {
@@ -265,10 +359,22 @@ async fn import_one(
                     tokio::time::sleep(txn_backoff(attempt)).await;
                     continue;
                 }
-                Err(e) => return Err(e),
+                Err(e) => {
+                    let _ = log_import_run(
+                        db,
+                        cfg,
+                        run_id,
+                        archive_id,
+                        Some(&version_sha256),
+                        "failed",
+                        Some(&format!("{e:#}")),
+                    )
+                    .await;
+                    return Err(e);
+                }
             }
         }
-        // Outside stage1 txn: precise draft invalidation for stale quote/claim/event refs.
+        // Outside txn: precise draft invalidation for stale quote/claim/event refs.
         let _ = chapter::mark_source_changed(db, cfg, archive_id).await?;
         log_import_run(
             db,
@@ -306,6 +412,7 @@ async fn import_one(
             raw_utf8,
             &raw_b64,
             &spans,
+            adapter_doc,
         )
         .await
         {
@@ -374,6 +481,354 @@ async fn repoint_current_transaction(
     Ok(())
 }
 
+fn adapter_bind_json_vars(adapter_doc: &AdapterDocument) -> Value {
+    let expected_loc = adapter_doc
+        .original_locator
+        .as_ref()
+        .map(|v| serde_json::to_string(v).expect("original_locator JSON"))
+        .unwrap_or_default();
+    json!({
+        "adapter_external_id": adapter_doc.external_id,
+        "adapter_profile": adapter_doc.profile,
+        "adapter_source_record": adapter_doc.source_record,
+        "adapter_source_object_sha256": adapter_doc.source_object_sha256,
+        "adapter_original_locator_json": expected_loc,
+    })
+}
+
+fn merge_import_vars(
+    cfg: &Config,
+    archive_id: &str,
+    version_sha256: &str,
+    adapter_doc: Option<&AdapterDocument>,
+) -> Value {
+    let mut vars = json!({
+        "corpus_id": cfg.corpus_id,
+        "archive_id": archive_id,
+        "version_sha256": version_sha256,
+    });
+    if let Some(ad) = adapter_doc {
+        if let (Some(base), Some(extra)) = (vars.as_object_mut(), adapter_bind_json_vars(ad).as_object()) {
+            for (k, v) in extra {
+                base.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    vars
+}
+
+/// Binding + sealed provenance checks inside the same transaction as writes.
+fn adapter_txn_guard_sql() -> &'static str {
+    r#"LET $arch = (SELECT external_id FROM archive WHERE corpus_id = $corpus_id AND archive_id = $archive_id LIMIT 1);
+IF count($arch) > 0 AND $arch[0].external_id != NONE AND string::len(string::trim(string::concat("", $arch[0].external_id))) > 0 AND $arch[0].external_id != $adapter_external_id {
+  THROW "archive external_id binding immutable";
+};
+LET $foreign = (SELECT archive_id FROM archive WHERE corpus_id = $corpus_id AND external_id = $adapter_external_id AND archive_id != $archive_id LIMIT 1);
+IF count($foreign) > 0 {
+  THROW "external_id already bound to another archive";
+};
+LET $ver_guard = (SELECT external_id, profile, source_record, source_object_sha256, original_locator_json FROM doc_version WHERE corpus_id = $corpus_id AND archive_id = $archive_id AND version_sha256 = $version_sha256 LIMIT 1);
+IF count($ver_guard) > 0 AND $ver_guard[0].external_id != NONE AND string::len(string::trim(string::concat("", $ver_guard[0].external_id))) > 0 AND (
+  $ver_guard[0].external_id != $adapter_external_id OR
+  $ver_guard[0].profile != $adapter_profile OR
+  $ver_guard[0].source_record != $adapter_source_record OR
+  $ver_guard[0].source_object_sha256 != $adapter_source_object_sha256 OR
+  (IF $ver_guard[0].original_locator_json = NONE { "" } ELSE { string::trim(string::concat("", $ver_guard[0].original_locator_json)) }) != string::trim($adapter_original_locator_json)
+) {
+  THROW "doc_version provenance immutable";
+};
+"#
+}
+
+fn version_provenance_update_sql(version_rid: &str, ver_suffix: &str) -> String {
+    format!(
+        r#"LET $ver_sealed = (SELECT external_id FROM doc_version WHERE corpus_id = $corpus_id AND archive_id = $archive_id AND version_sha256 = $version_sha256 LIMIT 1);
+IF count($ver_sealed) > 0 AND ($ver_sealed[0].external_id = NONE OR string::len(string::trim(string::concat("", $ver_sealed[0].external_id))) = 0) {{
+  UPDATE {version_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256{ver_suffix};
+}};"#
+    )
+}
+
+async fn reuse_version_transaction(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_id: &str,
+    version_sha256: &str,
+    adapter_doc: Option<&AdapterDocument>,
+) -> Result<()> {
+    let Some(ad) = adapter_doc else {
+        return repoint_current_transaction(db, cfg, archive_id, version_sha256).await;
+    };
+
+    let archive_rid = record_id("archive", &format!("{}_{}", cfg.corpus_id, archive_id));
+    let version_rid = record_id(
+        "doc_version",
+        &format!("{}_{}_{}", cfg.corpus_id, archive_id, version_sha256),
+    );
+    let current_rid = record_id("doc_current", &format!("{}_{}", cfg.corpus_id, archive_id));
+    let arch_suffix = archive_provenance_suffix(Some(ad));
+    let ver_suffix = version_provenance_suffix(Some(ad));
+    let version_set = version_provenance_update_sql(&version_rid, &ver_suffix);
+
+    let txn = format!(
+        r#"BEGIN TRANSACTION;
+{guard}
+UPSERT {archive_rid} SET corpus_id = $corpus_id, archive_id = $archive_id{arch_suffix};
+{version_set}
+UPSERT {current_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, updated_at = time::now();
+COMMIT TRANSACTION;"#,
+        guard = adapter_txn_guard_sql(),
+    );
+    db.sql_var(
+        &txn,
+        merge_import_vars(cfg, archive_id, version_sha256, adapter_doc),
+    )
+    .await?;
+    Ok(())
+}
+
+/// Whether stored doc_version provenance is populated enough to enforce immutability.
+pub(crate) fn version_provenance_is_sealed(row: &serde_json::Value) -> bool {
+    row.get("external_id")
+        .and_then(|v| v.as_str())
+        .is_some_and(|s| !s.is_empty())
+}
+
+/// True when sealed stored provenance disagrees with the adapter manifest (reimport / race / wrong manifest).
+pub(crate) fn adapter_provenance_conflicts(
+    stored: &serde_json::Value,
+    adapter_doc: &AdapterDocument,
+) -> bool {
+    if !version_provenance_is_sealed(stored) {
+        return false;
+    }
+    let stored_loc = stored
+        .get("original_locator_json")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let expected_loc = adapter_doc
+        .original_locator
+        .as_ref()
+        .map(|v| serde_json::to_string(v).expect("original_locator JSON"))
+        .unwrap_or_default();
+    stored.get("external_id").and_then(|v| v.as_str()) != Some(adapter_doc.external_id.as_str())
+        || stored.get("profile").and_then(|v| v.as_str()) != Some(adapter_doc.profile.as_str())
+        || stored.get("source_record").and_then(|v| v.as_str())
+            != Some(adapter_doc.source_record.as_str())
+        || stored
+            .get("source_object_sha256")
+            .and_then(|v| v.as_str())
+            != Some(adapter_doc.source_object_sha256.as_str())
+        || stored_loc != expected_loc
+}
+
+async fn assert_adapter_binding(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_id: &str,
+    adapter_doc: &AdapterDocument,
+) -> Result<()> {
+    let q_arch = format!(
+        "SELECT external_id FROM archive WHERE corpus_id = {} AND archive_id = {} LIMIT 1;",
+        json_string(&cfg.corpus_id),
+        json_string(archive_id),
+    );
+    let rows = db.sql(&q_arch).await?;
+    if let Some(row) = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first())
+    {
+        if let Some(existing) = row.get("external_id").and_then(|v| v.as_str()) {
+            if !existing.is_empty() && existing != adapter_doc.external_id {
+                bail!(
+                    "archive {archive_id} external_id binding immutable: stored {existing:?} != manifest {:?}",
+                    adapter_doc.external_id
+                );
+            }
+        }
+    }
+    let q_foreign = format!(
+        "SELECT archive_id FROM archive WHERE corpus_id = {} AND external_id = {} AND archive_id != {} LIMIT 1;",
+        json_string(&cfg.corpus_id),
+        json_string(&adapter_doc.external_id),
+        json_string(archive_id),
+    );
+    let rows = db.sql(&q_foreign).await?;
+    if let Some(row) = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first())
+    {
+        let other = row
+            .get("archive_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("?");
+        bail!(
+            "external_id {:?} already bound to archive {other}, refusing rebind to {archive_id}",
+            adapter_doc.external_id
+        );
+    }
+    Ok(())
+}
+
+async fn assert_version_provenance_mutable(
+    db: &SurrealHttp,
+    corpus_id: &str,
+    archive_id: &str,
+    version_sha256: &str,
+    adapter_doc: &AdapterDocument,
+) -> Result<()> {
+    let Some(stored) =
+        fetch_version_provenance(db, corpus_id, archive_id, version_sha256).await?
+    else {
+        return Ok(());
+    };
+    if adapter_provenance_conflicts(&stored, adapter_doc) {
+        bail!(
+            "doc_version {archive_id}@{version_sha256} provenance immutable for stored external_id {:?}; manifest has {:?}",
+            stored.get("external_id").and_then(|v| v.as_str()),
+            adapter_doc.external_id
+        );
+    }
+    Ok(())
+}
+
+fn provenance_locator_sql(adapter_doc: &AdapterDocument) -> String {
+    match &adapter_doc.original_locator {
+        Some(v) => {
+            let s = serde_json::to_string(v).expect("original_locator JSON");
+            format!("original_locator_json = {}", json_string(&s))
+        }
+        None => "original_locator_json = NONE".to_string(),
+    }
+}
+
+/// Extra `SET` assignments for archive (leading comma) or empty for legacy import without adapter.
+fn archive_provenance_suffix(adapter_doc: Option<&AdapterDocument>) -> String {
+    let Some(ad) = adapter_doc else {
+        return String::new();
+    };
+    let loc = provenance_locator_sql(ad);
+    format!(
+        ", profile = {}, external_id = {}, source_record = {}, source_object_sha256 = {}, imported_markdown_sha256 = $version_sha256, {loc}",
+        json_string(&ad.profile),
+        json_string(&ad.external_id),
+        json_string(&ad.source_record),
+        json_string(&ad.source_object_sha256),
+    )
+}
+
+/// Extra `SET` assignments for doc_version CREATE (leading comma).
+fn version_provenance_suffix(adapter_doc: Option<&AdapterDocument>) -> String {
+    let Some(ad) = adapter_doc else {
+        return String::new();
+    };
+    let loc = provenance_locator_sql(ad);
+    format!(
+        ", profile = {}, external_id = {}, source_record = {}, source_object_sha256 = {}, {loc}",
+        json_string(&ad.profile),
+        json_string(&ad.external_id),
+        json_string(&ad.source_record),
+        json_string(&ad.source_object_sha256),
+    )
+}
+
+async fn sync_document_provenance(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_id: &str,
+    version_sha256: &str,
+    adapter_doc: &AdapterDocument,
+) -> Result<()> {
+    let archive_rid = record_id("archive", &format!("{}_{}", cfg.corpus_id, archive_id));
+    let version_rid = record_id(
+        "doc_version",
+        &format!("{}_{}_{}", cfg.corpus_id, archive_id, version_sha256),
+    );
+    let arch_suffix = archive_provenance_suffix(Some(adapter_doc));
+    let ver_suffix = version_provenance_suffix(Some(adapter_doc));
+    let version_set = version_provenance_update_sql(&version_rid, &ver_suffix);
+
+    let txn = format!(
+        r#"BEGIN TRANSACTION;
+{guard}
+UPSERT {archive_rid} SET corpus_id = $corpus_id, archive_id = $archive_id{arch_suffix};
+{version_set}
+COMMIT TRANSACTION;"#,
+        guard = adapter_txn_guard_sql(),
+    );
+    db.sql_var(
+        &txn,
+        merge_import_vars(cfg, archive_id, version_sha256, Some(adapter_doc)),
+    )
+    .await?;
+    Ok(())
+}
+
+pub async fn fetch_version_provenance(
+    db: &SurrealHttp,
+    corpus_id: &str,
+    archive_id: &str,
+    version_sha256: &str,
+) -> Result<Option<serde_json::Value>> {
+    let q = format!(
+        "SELECT profile, external_id, source_record, source_object_sha256, version_sha256, original_locator_json FROM doc_version WHERE corpus_id = {} AND archive_id = {} AND version_sha256 = {} LIMIT 1;",
+        json_string(corpus_id),
+        json_string(archive_id),
+        json_string(version_sha256),
+    );
+    let rows = db.sql(&q).await?;
+    let row = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first());
+    let Some(row) = row else {
+        return Ok(None);
+    };
+    if row
+        .get("external_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .is_empty()
+    {
+        return Ok(None);
+    }
+    let mut out = row.clone();
+    if let Some(obj) = out.as_object_mut() {
+        obj.insert(
+            "imported_markdown_sha256".to_string(),
+            json!(version_sha256),
+        );
+    }
+    Ok(Some(out))
+}
+
+#[allow(dead_code)]
+pub async fn fetch_archive_provenance(
+    db: &SurrealHttp,
+    corpus_id: &str,
+    archive_id: &str,
+) -> Result<Option<serde_json::Value>> {
+    let q = format!(
+        "SELECT profile, external_id, source_record, source_object_sha256, imported_markdown_sha256, original_locator_json FROM archive WHERE corpus_id = {} AND archive_id = {} LIMIT 1;",
+        json_string(corpus_id),
+        json_string(archive_id),
+    );
+    let rows = db.sql(&q).await?;
+    let row = rows
+        .first()
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first());
+    let Some(row) = row else {
+        return Ok(None);
+    };
+    if row.get("external_id").and_then(|v| v.as_str()).unwrap_or("").is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(row.clone()))
+}
+
 async fn full_import_transaction(
     db: &SurrealHttp,
     cfg: &Config,
@@ -384,6 +839,7 @@ async fn full_import_transaction(
     raw_utf8: &str,
     raw_b64: &str,
     spans: &[crate::paragraph::ParagraphSpan],
+    adapter_doc: Option<&AdapterDocument>,
 ) -> Result<()> {
     let archive_rid = record_id("archive", &format!("{}_{}", cfg.corpus_id, archive_id));
     let version_rid = record_id(
@@ -401,31 +857,40 @@ async fn full_import_transaction(
         ));
     }
 
+    let arch_prov = archive_provenance_suffix(adapter_doc);
+    let ver_prov = version_provenance_suffix(adapter_doc);
+    let adapter_guard = adapter_doc
+        .map(|_| adapter_txn_guard_sql())
+        .unwrap_or("");
     let txn = format!(
         r#"BEGIN TRANSACTION;
-UPSERT {archive_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, basename = $basename;
+{adapter_guard}UPSERT {archive_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, basename = $basename{arch_prov};
 LET $version_exists = (SELECT * FROM doc_version WHERE corpus_id = $corpus_id AND archive_id = $archive_id AND version_sha256 = $version_sha256 LIMIT 1);
 IF count($version_exists) = 0 {{
-  CREATE {version_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_len = $byte_len, raw_utf8 = $raw_utf8, raw_b64 = $raw_b64, reusable = true, created_at = time::now();
+  CREATE {version_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_len = $byte_len, raw_utf8 = $raw_utf8, raw_b64 = $raw_b64, reusable = true, created_at = time::now(){ver_prov};
 }};
 {para_stmts}UPSERT {current_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, updated_at = time::now();
 COMMIT TRANSACTION;
 "#
     );
 
-    db.sql_var(
-        &txn,
-        json!({
-            "corpus_id": cfg.corpus_id,
-            "archive_id": archive_id,
-            "basename": basename,
-            "version_sha256": version_sha256,
-            "byte_len": byte_len,
-            "raw_utf8": raw_utf8,
-            "raw_b64": raw_b64,
-        }),
-    )
-    .await?;
+    let mut vars = json!({
+        "corpus_id": cfg.corpus_id,
+        "archive_id": archive_id,
+        "basename": basename,
+        "version_sha256": version_sha256,
+        "byte_len": byte_len,
+        "raw_utf8": raw_utf8,
+        "raw_b64": raw_b64,
+    });
+    if let Some(ad) = adapter_doc {
+        if let (Some(base), Some(extra)) = (vars.as_object_mut(), adapter_bind_json_vars(ad).as_object()) {
+            for (k, v) in extra {
+                base.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    db.sql_var(&txn, vars).await?;
     Ok(())
 }
 
@@ -746,6 +1211,52 @@ mod tests {
         let lockish = anyhow::anyhow!("import lock held by another run");
         assert!(!is_transaction_conflict(&lockish));
     }
+
+    #[test]
+    fn legacy_import_archive_suffix_empty() {
+        assert_eq!(archive_provenance_suffix(None), "");
+        assert_eq!(version_provenance_suffix(None), "");
+    }
+
+    #[test]
+    fn sealed_provenance_rejects_external_id_drift() {
+        let stored = json!({
+            "external_id": "contract/1.txt",
+            "profile": "law",
+            "source_record": "contract/1.txt",
+            "source_object_sha256": "aa".repeat(32),
+            "original_locator_json": r#"{"kind":"contract_nli_text","member":"contract/1.txt"}"#,
+        });
+        let adapter = AdapterDocument {
+            archive_id: "941000011".into(),
+            profile: "law".into(),
+            external_id: "contract/2.txt".into(),
+            source_record: "contract/2.txt".into(),
+            source_object_sha256: "bb".repeat(32),
+            imported_markdown_sha256: "cc".repeat(32),
+            original_locator: None,
+            control_quotes: vec![],
+        };
+        assert!(version_provenance_is_sealed(&stored));
+        assert!(adapter_provenance_conflicts(&stored, &adapter));
+    }
+
+    #[test]
+    fn unsealed_provenance_allows_backfill() {
+        let stored = json!({ "external_id": "" });
+        let adapter = AdapterDocument {
+            archive_id: "941000011".into(),
+            profile: "law".into(),
+            external_id: "contract/1.txt".into(),
+            source_record: "contract/1.txt".into(),
+            source_object_sha256: "aa".repeat(32),
+            imported_markdown_sha256: "cc".repeat(32),
+            original_locator: None,
+            control_quotes: vec![],
+        };
+        assert!(!version_provenance_is_sealed(&stored));
+        assert!(!adapter_provenance_conflicts(&stored, &adapter));
+    }
 }
 
 #[allow(dead_code)]
@@ -781,6 +1292,6 @@ pub async fn import_raw_document(
         json_string(&format!("corpus {}", cfg.corpus_id)),
     ))
     .await?;
-    import_one(db, cfg, &run_id, &preflight).await?;
+    import_one(db, cfg, &run_id, &preflight, None).await?;
     Ok(())
 }

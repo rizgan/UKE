@@ -1,3 +1,4 @@
+mod adapter_manifest;
 mod aliases;
 mod allowlist;
 mod bm25;
@@ -61,6 +62,12 @@ enum Commands {
         /// Файл манифеста: по одному числовому archive_id на строку (MD-only под UKE_DATA_DIR).
         #[arg(long)]
         manifest: Option<std::path::PathBuf>,
+        /// Epoch 4.1: JSON соответствие external_id → archive_id и провенанс источника.
+        #[arg(long)]
+        adapter_manifest: Option<std::path::PathBuf>,
+        /// Заполнить провенанс на doc_version из манифеста без повторного чтения markdown.
+        #[arg(long)]
+        adapter_backfill_provenance: bool,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -92,6 +99,8 @@ enum Commands {
         context: Option<String>,
         #[arg(long, default_value = "64")]
         margin: usize,
+        #[arg(long)]
+        json: bool,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -482,17 +491,42 @@ async fn main() -> Result<()> {
             println!("schema {} applied to ns/db", schema::SCHEMA_VERSION);
             Ok(())
         }
-        Commands::Import { manifest, database } => {
+        Commands::Import {
+            manifest,
+            adapter_manifest,
+            adapter_backfill_provenance,
+            database,
+        } => {
             let cfg = db_config(&database)?;
             import_doc::assert_data_dir_safe(&cfg)?;
+            if adapter_backfill_provenance && adapter_manifest.is_none() {
+                bail!("--adapter-backfill-provenance requires --adapter-manifest");
+            }
             let db = SurrealHttp::new(cfg.clone())?;
             let ImportReport {
                 run_id,
                 imported,
                 skipped,
                 failed,
-            } = if let Some(path) = manifest {
-                import_doc::import_manifest(&db, &cfg, &path).await?
+            } = if adapter_backfill_provenance {
+                let adapter_path = adapter_manifest.as_ref().unwrap();
+                let index = adapter_manifest::AdapterIndex::load(adapter_path)?;
+                if index.corpus_id != cfg.corpus_id {
+                    bail!(
+                        "adapter manifest corpus_id {:?} != configured {:?}",
+                        index.corpus_id,
+                        cfg.corpus_id
+                    );
+                }
+                let n = import_doc::backfill_adapter_provenance(&db, &cfg, &index).await?;
+                ImportReport {
+                    run_id: uuid::Uuid::new_v4().to_string(),
+                    imported: 0,
+                    skipped: n,
+                    failed: 0,
+                }
+            } else if let Some(path) = manifest {
+                import_doc::import_manifest(&db, &cfg, &path, adapter_manifest.as_deref()).await?
             } else {
                 import_doc::import_corpus(&db, &cfg).await?
             };
@@ -568,10 +602,17 @@ async fn main() -> Result<()> {
             uri,
             context,
             margin,
+            json,
             database,
         } => {
             let cfg = db_config(&database)?;
             let db = SurrealHttp::new(cfg)?;
+            if json {
+                let payload =
+                    chapter::open_quote_payload(&db, &uri, context.as_deref(), margin).await?;
+                println!("{}", serde_json::to_string_pretty(&payload)?);
+                return Ok(());
+            }
             let parsed = QuoteUri::parse(&uri)?;
             let (raw, byte_len) = import_doc::fetch_version_raw(
                 &db,

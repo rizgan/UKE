@@ -1,7 +1,7 @@
 use crate::surreal::SurrealHttp;
 use anyhow::Result;
 
-pub const SCHEMA_VERSION: &str = "uke-stage6-v2";
+pub const SCHEMA_VERSION: &str = "uke-stage6-v3";
 
 pub async fn apply_schema(db: &SurrealHttp) -> Result<()> {
     db.ensure_namespace_database().await?;
@@ -20,7 +20,15 @@ DEFINE TABLE IF NOT EXISTS archive SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS corpus_id ON archive TYPE string;
 DEFINE FIELD IF NOT EXISTS archive_id ON archive TYPE string;
 DEFINE FIELD IF NOT EXISTS basename ON archive TYPE string;
+DEFINE FIELD IF NOT EXISTS profile ON archive TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS external_id ON archive TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS source_record ON archive TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS source_object_sha256 ON archive TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS imported_markdown_sha256 ON archive TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS original_locator_json ON archive TYPE option<string>;
 DEFINE INDEX IF NOT EXISTS archive_unique ON TABLE archive FIELDS corpus_id, archive_id UNIQUE;
+DEFINE INDEX IF NOT EXISTS archive_external ON TABLE archive FIELDS corpus_id, external_id;
+DEFINE INDEX IF NOT EXISTS archive_external_unique ON TABLE archive FIELDS corpus_id, external_id UNIQUE;
 
 DEFINE TABLE IF NOT EXISTS doc_version SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS corpus_id ON doc_version TYPE string;
@@ -32,6 +40,11 @@ DEFINE FIELD IF NOT EXISTS raw_b64 ON doc_version TYPE option<string>;
 DEFINE FIELD OVERWRITE raw_b64 ON doc_version TYPE option<string>;
 DEFINE FIELD IF NOT EXISTS reusable ON doc_version TYPE bool VALUE true;
 DEFINE FIELD IF NOT EXISTS created_at ON doc_version TYPE datetime;
+DEFINE FIELD IF NOT EXISTS profile ON doc_version TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS external_id ON doc_version TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS source_record ON doc_version TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS source_object_sha256 ON doc_version TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS original_locator_json ON doc_version TYPE option<string>;
 DEFINE INDEX IF NOT EXISTS doc_version_unique ON TABLE doc_version FIELDS corpus_id, archive_id, version_sha256 UNIQUE;
 
 DEFINE TABLE IF NOT EXISTS doc_current SCHEMAFULL;
@@ -285,7 +298,7 @@ UPSERT meta:stage1 SET schema_version = 'uke-stage1-v1', updated_at = time::now(
 UPSERT meta:stage3 SET schema_version = 'uke-stage3-v1', updated_at = time::now();
 UPSERT meta:stage4 SET schema_version = 'uke-stage4-v2', updated_at = time::now();
 UPSERT meta:stage5 SET schema_version = 'uke-stage5-v1', updated_at = time::now();
-UPSERT meta:stage6 SET schema_version = 'uke-stage6-v2', updated_at = time::now();
+UPSERT meta:stage6 SET schema_version = 'uke-stage6-v3', updated_at = time::now();
 "#;
     db.sql(sql).await?;
     Ok(())

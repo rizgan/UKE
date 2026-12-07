@@ -1,0 +1,19 @@
+{
+  "schema": "uke.epoch41.fixture_table.v1",
+  "table": {
+    "row_header": "Study arm",
+    "row_value": "Treatment",
+    "columns": [
+      {
+        "header": "Dose (mg)",
+        "unit": "mg",
+        "value": "10"
+      },
+      {
+        "header": "N",
+        "unit": null,
+        "value": "2285"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "uke.epoch4.41.executor_lock.v1",
+  "holder": "cursor",
+  "session": "cursor-epoch41-card1",
+  "card": "4.1#1",
+  "workspace": "C:/Users/Dell/Documents/UKE",
+  "started_at": "2026-12-06T19:35:00+00:00",
+  "note": "Single executor for 4.1 card 1; Codex should not duplicate import stand in another tree."
+}

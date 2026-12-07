@@ -1,0 +1,27 @@
+# Preserve accepted Epoch 4.1 delivery bytes across clean checkouts.
+docs/MCP.md text eol=crlf
+docs/acceptance/epoch4-1-codex-review.md -text
+docs/acceptance/epoch4-1-cursor-handoff-229.md text eol=crlf
+docs/acceptance/epoch4-1.md text eol=crlf
+docs/acceptance/frozen/epoch4-41-cursor-lock.json text eol=crlf
+docs/acceptance/frozen/epoch4-41-pilot-manifest.json text eol=crlf
+docs/acceptance/frozen/epoch4-41-verify-result.json text eol=crlf
+docs/acceptance/frozen/epoch41-dose-v1.json text eol=crlf
+docs/acceptance/frozen/epoch41-dose-v2.json text eol=crlf
+docs/acceptance/frozen/epoch4_41_verify.py text eol=crlf
+docs/acceptance/frozen/test_epoch4_41_verify_gating.py text eol=crlf
+docs/superpowers/plans/frames-epoch4.md text eol=lf
+python/tests/test_epoch41_adapter.py text eol=crlf
+python/tests/test_reader.py text eol=crlf
+python/uke_adapter/__init__.py text eol=lf
+python/uke_adapter/bench_paths.py text eol=crlf
+python/uke_adapter/epoch41.py text eol=crlf
+python/uke_adapter/materialize.py text eol=crlf
+python/uke_adapter/upstream.py text eol=crlf
+python/uke_reader/__init__.py text eol=crlf
+python/uke_reader/__main__.py text eol=crlf
+src/adapter_manifest.rs text eol=crlf
+src/chapter.rs text eol=crlf
+src/import_doc.rs text eol=crlf
+src/main.rs text eol=crlf
+src/schema.rs text eol=crlf

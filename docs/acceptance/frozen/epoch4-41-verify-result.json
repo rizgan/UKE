@@ -1,0 +1,3214 @@
+{
+  "documents": 30,
+  "profiles": {
+    "history": 10,
+    "law": 10,
+    "medicine": 10
+  },
+  "unique_external_ids": 30,
+  "unique_source_records_history": 10,
+  "control_quote_slots": 31,
+  "manifest_sha256": "3963a3b7bb4b94185063ce48c9dcff483c23ba30e404ec38779fa2c4a2926700",
+  "verify_run_id": "e060d495-9a9d-4d61-b2a1-b78df7d27122",
+  "verify_run_started_at": "2026-12-07T13:24:54.181300+00:00",
+  "control_quotes_opened": 31,
+  "control_quotes_failed": 0,
+  "control_quote_rate": 1.0,
+  "commands": [
+    "python -m uke_adapter.epoch41 --data-dir tmp/epoch4-41-data --import-ids tmp/epoch4-41-ids.txt",
+    "python docs/acceptance/frozen/epoch4_41_verify.py",
+    "cargo test adapter_manifest",
+    "cargo test import_doc::tests",
+    "python -m unittest python.tests.test_epoch41_adapter"
+  ],
+  "binary_sha256": "41261ac7e842168d30993574c6c413e71522c905c8b56f9f115d300438adb048",
+  "import_counter_semantics": {
+    "imported": "completed import operations (writes), not unique new documents",
+    "skipped": "unchanged doc_current / no-op reimport",
+    "failed": "per-document batch failures",
+    "source": "src/import_doc.rs ImportReport + main.rs run_id=… imported=… line"
+  },
+  "env_redacted": {
+    "UKE_EPOCH41_VERIFY_DB": "1",
+    "UKE_EPOCH41_DB": "epoch41_test_2ff9a6e45045",
+    "UKE_DATA_DIR": null,
+    "UKE_CORPUS_ID": null
+  },
+  "db_bulk_database": "epoch41_test_2ff9a6e45045",
+  "db_pilot_work_db_protected": "epoch41_ec63632d",
+  "pilot_work_select_before": {
+    "label": "before_verify_run",
+    "database": "epoch41_ec63632d",
+    "method": "surreal_sql_select_only",
+    "row_counts": {
+      "corpus": 1,
+      "archive": 30,
+      "doc_version": 35,
+      "doc_current": 30,
+      "paragraph": 227,
+      "chapter": 0,
+      "chapter_sentence": 0
+    },
+    "sha256": "e78bf433b94f3c8905b6e626c752af80a0a57f1f0c38cfe120b53703541f7659",
+    "matches_codex235_row_counts": true,
+    "codex235_row_counts": {
+      "corpus": 1,
+      "archive": 30,
+      "doc_version": 35,
+      "doc_current": 30,
+      "paragraph": 227,
+      "chapter": 0,
+      "chapter_sentence": 0
+    }
+  },
+  "db_import_first": "run_id=c9e58355-1bf0-485d-bb79-2d2a6d37d6c0 imported=30 skipped=0 failed=0",
+  "db_backfill": "run_id=3700fbed-8039-4ebe-a3d1-14ec8908d67f imported=0 skipped=30 failed=0",
+  "db_import_reimport": "run_id=cde994ab-d76b-4fa7-a8c1-9a21296082bd imported=0 skipped=30 failed=0",
+  "db_open_quote_ok": 31,
+  "db_open_quote_fail": 0,
+  "db_locator_derivative_html": 2,
+  "db_locator_available": 29,
+  "pilot_isolated_cli_mcp": {
+    "database": "epoch41_test_2ff9a6e45045",
+    "note": "isolated imported copy; NOT epoch41_ec63632d work endpoint",
+    "cli_ok": 31,
+    "mcp_ok": 31,
+    "mcp_session": true,
+    "mcp_not_read_only": true,
+    "quote_payload_sorted_sha256": "c61da6f9800e04ccb75ed66d62b3cc888ff41b7481336892a9470b231f32e884",
+    "verify_run_id": "e060d495-9a9d-4d61-b2a1-b78df7d27122",
+    "binary_sha256": "41261ac7e842168d30993574c6c413e71522c905c8b56f9f115d300438adb048",
+    "quote_text_sha256": [
+      "669ed625856d2f601be4dcfb9925391142749075f0c0af5d641f76508ef16dcc",
+      "2be21e44894611c0143554cd7bc9126836b0b772c5816d043025ad53aa14f263",
+      "ef81c3fcceea91c9ea491df4b6ca243227d5ad7b2c487107b1355e9dc47a649d",
+      "4abadbf66f1ee32282740620045eb729a38cb43c82242f8bd3e344607bc524fc",
+      "79eaaaa6723c35b5ae9e849f06cd4f998439fafe5c64a90651b14b5402b2c9ec",
+      "44843104f28977f061dd60630b412b8d1507501445ecfbbafd9e96da0888298f",
+      "22f4d6c3d5e78f3560fd0668445f1eacc85e70f10deb4235e8b415a928834c7e",
+      "d687a7efca7ec11b45403c81788a2e92a009e8d5f377ec4805ceb9e21d39ad88",
+      "5c3cde38af5704d95b3db2b8a5bc816ce5bf3e70901a643b15c2125a33dfd090",
+      "83475d92b779565517459434653c901d079009927aceb6aa9b28c206dd885ce8",
+      "96946311b622b3334803c829c805a98ee92a833547b02840030ce49701c65245",
+      "658b319b7f33625f1cbea356478c05383abc164793b3ccc225e5c6c233d10acc",
+      "b8001c62cb03e6f7d30f89a34bbfc1d4203ab1cd14e08ba0023c52024eba8e36",
+      "72476ab9631d9690735aa7820fced56a6de7ac92d036403ea87b9c6f79aac368",
+      "1a60da41f4c76c0991dbfde675b3d4ed9568a396cd4746224c6647efc2748c29",
+      "bb6f8e494fdcb6ca06b49b8696a753a33688baeecb7b8fc291c7e9046c5c3f79",
+      "2c6776d72c0d1e050b20dc6d9169fbfd3fcb45d8a87e12c2a623d17bd654d4d8",
+      "f515d3facba4e71f5bf630efaee8c6535cbb9e2647bb575707fa28ac10499021",
+      "78715dce60a884e059a7faab338b9fe2a2a00fbae61f3f46b09650e0b78e52c8",
+      "db42508c5db49ca4bb8c7a921adbabcc85c0e3b4c2f3a81fbc6d999ad6d5067f",
+      "a852a1bdae9f903d7779be78cf9b71867317ab5ffdf4e35e3c383617a65c036e",
+      "bb6e486d1fb053be318ae45e33433aa743cb0a4b343fa57568c570e8ee0184c3",
+      "3189784e97b2c053da52c98ce8d4caa11b649ac488c76d0a1d9b1c9d63323215",
+      "b4bedbeecb28c082c812034e41be44936c554a3f5c21f971301d5e6a6767ef3f",
+      "24819eb0063589d0d22b19ac0012ab67aea2f3e9faf62d7d208d765e078f1278",
+      "acb208f458a8378534369b9fcaef9e8ef9e101f97753592da6d17de5812edb37",
+      "cf0710a223e64b2cc89eaf77cefe537ea9aed32b5d7639d08d4a06509f66b698",
+      "7258930455ebf5f7fb186a521ae48bf37c02f0b632b855514eee8da268f45af2",
+      "9bd1f0edbf2b9ec66f674f94a606bb24524e081bfc6275a064ba6be9111a3afb",
+      "bb88b56438cb861a4783feeb3ff27b9de9ccc6d7a6f6ba50677920a036a90eda",
+      "6504677ad326b7520711c86af7a43b1dc2a028ad04b5fd865a5d89d92c7c05ae"
+    ],
+    "cli_mcp_required": true,
+    "executed": true,
+    "work_pilot_mutations": "none",
+    "evidence_digest": "bd5cf34b12c8db53d5316e24d920ea39a3878d52b139006984737bf3b9181f59"
+  },
+  "live_db_evidence": {
+    "verify_run_id": "e060d495-9a9d-4d61-b2a1-b78df7d27122",
+    "binary_sha256": "41261ac7e842168d30993574c6c413e71522c905c8b56f9f115d300438adb048",
+    "database": "epoch41_test_2ff9a6e45045",
+    "cli_ok": 31,
+    "mcp_ok": 31,
+    "quote_text_sha256": [
+      "669ed625856d2f601be4dcfb9925391142749075f0c0af5d641f76508ef16dcc",
+      "2be21e44894611c0143554cd7bc9126836b0b772c5816d043025ad53aa14f263",
+      "ef81c3fcceea91c9ea491df4b6ca243227d5ad7b2c487107b1355e9dc47a649d",
+      "4abadbf66f1ee32282740620045eb729a38cb43c82242f8bd3e344607bc524fc",
+      "79eaaaa6723c35b5ae9e849f06cd4f998439fafe5c64a90651b14b5402b2c9ec",
+      "44843104f28977f061dd60630b412b8d1507501445ecfbbafd9e96da0888298f",
+      "22f4d6c3d5e78f3560fd0668445f1eacc85e70f10deb4235e8b415a928834c7e",
+      "d687a7efca7ec11b45403c81788a2e92a009e8d5f377ec4805ceb9e21d39ad88",
+      "5c3cde38af5704d95b3db2b8a5bc816ce5bf3e70901a643b15c2125a33dfd090",
+      "83475d92b779565517459434653c901d079009927aceb6aa9b28c206dd885ce8",
+      "96946311b622b3334803c829c805a98ee92a833547b02840030ce49701c65245",
+      "658b319b7f33625f1cbea356478c05383abc164793b3ccc225e5c6c233d10acc",
+      "b8001c62cb03e6f7d30f89a34bbfc1d4203ab1cd14e08ba0023c52024eba8e36",
+      "72476ab9631d9690735aa7820fced56a6de7ac92d036403ea87b9c6f79aac368",
+      "1a60da41f4c76c0991dbfde675b3d4ed9568a396cd4746224c6647efc2748c29",
+      "bb6f8e494fdcb6ca06b49b8696a753a33688baeecb7b8fc291c7e9046c5c3f79",
+      "2c6776d72c0d1e050b20dc6d9169fbfd3fcb45d8a87e12c2a623d17bd654d4d8",
+      "f515d3facba4e71f5bf630efaee8c6535cbb9e2647bb575707fa28ac10499021",
+      "78715dce60a884e059a7faab338b9fe2a2a00fbae61f3f46b09650e0b78e52c8",
+      "db42508c5db49ca4bb8c7a921adbabcc85c0e3b4c2f3a81fbc6d999ad6d5067f",
+      "a852a1bdae9f903d7779be78cf9b71867317ab5ffdf4e35e3c383617a65c036e",
+      "bb6e486d1fb053be318ae45e33433aa743cb0a4b343fa57568c570e8ee0184c3",
+      "3189784e97b2c053da52c98ce8d4caa11b649ac488c76d0a1d9b1c9d63323215",
+      "b4bedbeecb28c082c812034e41be44936c554a3f5c21f971301d5e6a6767ef3f",
+      "24819eb0063589d0d22b19ac0012ab67aea2f3e9faf62d7d208d765e078f1278",
+      "acb208f458a8378534369b9fcaef9e8ef9e101f97753592da6d17de5812edb37",
+      "cf0710a223e64b2cc89eaf77cefe537ea9aed32b5d7639d08d4a06509f66b698",
+      "7258930455ebf5f7fb186a521ae48bf37c02f0b632b855514eee8da268f45af2",
+      "9bd1f0edbf2b9ec66f674f94a606bb24524e081bfc6275a064ba6be9111a3afb",
+      "bb88b56438cb861a4783feeb3ff27b9de9ccc6d7a6f6ba50677920a036a90eda",
+      "6504677ad326b7520711c86af7a43b1dc2a028ad04b5fd865a5d89d92c7c05ae"
+    ],
+    "quote_payload_sorted_sha256": "c61da6f9800e04ccb75ed66d62b3cc888ff41b7481336892a9470b231f32e884",
+    "cli_mcp_required": true,
+    "executed": true,
+    "work_pilot_mutations": "none",
+    "evidence_digest": "bd5cf34b12c8db53d5316e24d920ea39a3878d52b139006984737bf3b9181f59",
+    "canonicalization": "json.dumps(payloads, sort_keys=True, ensure_ascii=False)",
+    "codex235_baseline_quote_batch_sha256": "1e7026eb8cf8cf567e367cb75685da1f6ee7c2d7d0279ed4151cb85f953b7ab3",
+    "quote_batch_comparable_to_codex235": "unverifiable without frozen historical open_quote JSON payloads from session 235",
+    "verify_run_completed_at": "2026-12-07T13:27:16.583661+00:00"
+  },
+  "db_cross_corpus": "foreign_corpus_rejected",
+  "db_provenance_conflict_rejected": "epoch41_test_31b58a34ed08_bind_30220",
+  "db_dose_fixture": {
+    "database": "epoch41_test_31b58a34ed08_dose",
+    "corpus_id": "epoch41-dose-30220",
+    "v1_source_sha256": "51777230fc586d632573d83bec07d562fa83d8a0eef75e1c89ed3f7c03d93059",
+    "v2_source_sha256": "ddad484cced08a46f52af6f3502e14856010c68ef930294f3d532a722115bdaf",
+    "v1_version_sha256": "479d3078242bbe4bcea4a4685c75a2ecdb60b277b2ca663669221b2693093806",
+    "v2_version_sha256": "f5440d3c521bfc9a70a22dd784b4fd5c4bf3586c0f3563b73c4bbf9f212e9566",
+    "v1_cell_value": "5",
+    "v2_cell_value": "10",
+    "v1_provenance_reopen": {
+      "source_object_sha256": "51777230fc586d632573d83bec07d562fa83d8a0eef75e1c89ed3f7c03d93059",
+      "kind": "clinical_table_json",
+      "row": "Treatment",
+      "column_index": 0,
+      "header": "Dose (mg)",
+      "unit": "mg",
+      "value": "5"
+    },
+    "v2_provenance_reopen": {
+      "source_object_sha256": "ddad484cced08a46f52af6f3502e14856010c68ef930294f3d532a722115bdaf",
+      "kind": "clinical_table_json",
+      "row": "Treatment",
+      "column_index": 0,
+      "header": "Dose (mg)",
+      "unit": "mg",
+      "value": "10"
+    },
+    "gap_recovery_before": "current",
+    "gap_recovery_after": "needs_review",
+    "negative_bad_source_sha_rejected": true,
+    "negative_tampered_locator_reopen_rejected": true,
+    "v1_uri": "uke://quote/epoch41-dose-30220/948410001/479d3078242bbe4bcea4a4685c75a2ecdb60b277b2ca663669221b2693093806/90/91",
+    "v2_uri": "uke://quote/epoch41-dose-30220/948410001/f5440d3c521bfc9a70a22dd784b4fd5c4bf3586c0f3563b73c4bbf9f212e9566/90/92"
+  },
+  "db_revert_tampered_locator": {
+    "database": "epoch41_test_31b58a34ed08_revert",
+    "v2_version_sha256": "f5440d3c521bfc9a70a22dd784b4fd5c4bf3586c0f3563b73c4bbf9f212e9566",
+    "snapshot_unchanged": "7144b340009bc08405a764cf9dfbd6a8602b09d8b4ca30fc27b7cabd2a10b4d3",
+    "doc_current_stays_v2": true
+  },
+  "db_concurrent_binding": {
+    "database": "epoch41_test_31b58a34ed08_race",
+    "barrier": "threading.Barrier(8) synchronized start",
+    "first_wave": [
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"341.364µs\") }\n",
+        "imported": null,
+        "skipped": null,
+        "failed": null,
+        "call": 1,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-0.json",
+        "wave_start_epoch": 1796649999.4360647
+      },
+      {
+        "exit": 0,
+        "stdout": "run_id=4d88a45e-6c20-4da5-b641-a7b24e62d50c imported=1 skipped=0 failed=0\n",
+        "stderr": "",
+        "imported": 1,
+        "skipped": 0,
+        "failed": 0,
+        "call": 2,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-1.json",
+        "wave_start_epoch": 1796649999.4360647
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=dd685404-ebc5-43b2-84b1-08a0c42bfb80 imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: import transaction exhausted retries for 948411000: SQL statement failed: {\"details\":{\"kind\":\"NotExecuted\"},\"kind\":\"Query\",\"result\":\"The query was not executed due to a failed transaction\",\"status\":\"ERR\",\"time\":\"1.516059ms\",\"type\":null}\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 3,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-2.json",
+        "wave_start_epoch": 1796649999.4360647
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=e50b811b-9b25-4b85-9d88-5e5c6561b4c5 imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: import transaction exhausted retries for 948411000: SQL statement failed: {\"details\":{\"kind\":\"NotExecuted\"},\"kind\":\"Query\",\"result\":\"The query was not executed due to a failed transaction\",\"status\":\"ERR\",\"time\":\"2.662878ms\",\"type\":null}\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 4,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-3.json",
+        "wave_start_epoch": 1796649999.4360647
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=26a38806-cdbf-45ab-953d-c28d59c90821 imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: import transaction exhausted retries for 948411000: SQL statement failed: {\"details\":{\"kind\":\"NotExecuted\"},\"kind\":\"Query\",\"result\":\"The query was not executed due to a failed transaction\",\"status\":\"ERR\",\"time\":\"880.496µs\",\"type\":null}\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 5,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-4.json",
+        "wave_start_epoch": 1796649999.4360647
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=d650f0c8-eddc-42e5-b0f1-64309ff3bfcb imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: import transaction exhausted retries for 948411000: SQL statement failed: {\"details\":{\"kind\":\"NotExecuted\"},\"kind\":\"Query\",\"result\":\"The query was not executed due to a failed transaction\",\"status\":\"ERR\",\"time\":\"1.090971ms\",\"type\":null}\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 6,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-5.json",
+        "wave_start_epoch": 1796649999.4360647
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=0b625d21-3a4d-4520-a07f-2a5e3ee4020f imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: import transaction exhausted retries for 948411000: SQL statement failed: {\"details\":{\"kind\":\"NotExecuted\"},\"kind\":\"Query\",\"result\":\"The query was not executed due to a failed transaction\",\"status\":\"ERR\",\"time\":\"1.586671ms\",\"type\":null}\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 7,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-6.json",
+        "wave_start_epoch": 1796649999.4360647
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=f7954e61-e375-4c5c-9031-2615e16df0b6 imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: import transaction exhausted retries for 948411000: SQL statement failed: {\"details\":{\"kind\":\"NotExecuted\"},\"kind\":\"Query\",\"result\":\"The query was not executed due to a failed transaction\",\"status\":\"ERR\",\"time\":\"3.327858ms\",\"type\":null}\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 8,
+        "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_race_riuoek5k\\manifest-7.json",
+        "wave_start_epoch": 1796649999.4360647
+      }
+    ],
+    "retries": [
+      {
+        "exit": 1,
+        "stdout": "run_id=1406c094-e395-4676-b49c-538e487f6089 imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: archive 948411000 external_id binding immutable: stored \"study/948411001\" != manifest \"study/948411000\"\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 1,
+        "retry_attempt": 1
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=d2d9b388-6709-47f2-864e-156bdd7c3c47 imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: archive 948411000 external_id binding immutable: stored \"study/948411001\" != manifest \"study/948411002\"\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 3,
+        "retry_attempt": 1
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=11b76047-ea0c-4dfd-8b13-9bae92ebbb04 imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: archive 948411000 external_id binding immutable: stored \"study/948411001\" != manifest \"study/948411003\"\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 4,
+        "retry_attempt": 1
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=15f7903d-45c5-4100-8884-061a6ef2e9bf imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: archive 948411000 external_id binding immutable: stored \"study/948411001\" != manifest \"study/948411004\"\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 5,
+        "retry_attempt": 1
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=bf7c7761-4aa5-43f1-9674-e11cf7e89bdf imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: archive 948411000 external_id binding immutable: stored \"study/948411001\" != manifest \"study/948411005\"\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 6,
+        "retry_attempt": 1
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=d7fc6c08-e119-4d4a-ad40-d0601ba0f4bb imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: archive 948411000 external_id binding immutable: stored \"study/948411001\" != manifest \"study/948411006\"\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 7,
+        "retry_attempt": 1
+      },
+      {
+        "exit": 1,
+        "stdout": "run_id=5098eb5b-c1d5-444f-a3f3-5dc36e61c2bf imported=0 skipped=0 failed=1\n",
+        "stderr": "import 948411000: archive 948411000 external_id binding immutable: stored \"study/948411001\" != manifest \"study/948411007\"\nError: import had failures\n",
+        "imported": 0,
+        "skipped": 0,
+        "failed": 1,
+        "call": 8,
+        "retry_attempt": 1
+      }
+    ],
+    "transient_recovery_ok": true,
+    "imported_winners_first_wave_or_retry": 1,
+    "final_state_ok": true,
+    "unique_binding": true,
+    "archive_external_id": "study/948411001",
+    "doc_version_external_id": "study/948411001",
+    "content_rows": {
+      "archive": [
+        {
+          "archive_id": "948411000",
+          "basename": "948411000.md",
+          "corpus_id": "epoch41-race-30220",
+          "external_id": "study/948411001",
+          "id": "archive:`epoch41-race-30220_948411000`",
+          "imported_markdown_sha256": "7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d",
+          "profile": "medicine",
+          "source_object_sha256": "7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d",
+          "source_record": "fixture/race.md"
+        }
+      ],
+      "doc_version": [
+        {
+          "archive_id": "948411000",
+          "byte_len": 40,
+          "corpus_id": "epoch41-race-30220",
+          "created_at": "2026-12-07T13:26:39.834132866Z",
+          "external_id": "study/948411001",
+          "id": "doc_version:`epoch41-race-30220_948411000_7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d`",
+          "profile": "medicine",
+          "raw_b64": "IyByYWNlIGZpeHR1cmUKaWRlbnRpY2FsIG1hcmtkb3duIGJ5dGVzCg==",
+          "raw_utf8": "# race fixture\nidentical markdown bytes\n",
+          "reusable": true,
+          "source_object_sha256": "7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d",
+          "source_record": "fixture/race.md",
+          "version_sha256": "7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d"
+        }
+      ],
+      "doc_current": [
+        {
+          "archive_id": "948411000",
+          "corpus_id": "epoch41-race-30220",
+          "id": "doc_current:`epoch41-race-30220_948411000`",
+          "updated_at": "2026-12-07T13:26:39.834943362Z",
+          "version_sha256": "7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d"
+        }
+      ],
+      "paragraph": [
+        {
+          "archive_id": "948411000",
+          "byte_end": 40,
+          "byte_start": 0,
+          "corpus_id": "epoch41-race-30220",
+          "id": "paragraph:`epoch41-race-30220_948411000_7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d_0`",
+          "para_index": 0,
+          "version_sha256": "7173b1067cce120369ed66d4582b2cb93abb49a1364241ef7b43956c36c7376d"
+        }
+      ],
+      "chapter": [],
+      "chapter_sentence": []
+    },
+    "imported_operations": 1,
+    "skipped_operations": 0
+  },
+  "db_concurrent_identical": {
+    "import_counter_semantics": {
+      "imported": "completed import operations (writes), not unique new documents",
+      "skipped": "unchanged doc_current / no-op reimport",
+      "failed": "per-document batch failures",
+      "source": "src/import_doc.rs ImportReport + main.rs run_id=… imported=… line"
+    },
+    "waves": [
+      {
+        "wave": 0,
+        "database": "epoch41_test_31b58a34ed08_same_w0",
+        "corpus": "epoch41-same-w0-30220",
+        "archive_id": "948411002",
+        "manifest_bytes_sha256": "1d38da42b27d571df3b09255f4dff7ea0d6721befb6cbd5278205d0be06069eb",
+        "barrier": "threading.Barrier(8) synchronized start",
+        "first_wave": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"260.219µs\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 1,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=59e30b93-3eb1-41d9-8437-9c4843eaf4f2 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 2,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=9694106c-4e84-4056-973b-c71be456ce79 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 3,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=fa211a8a-f571-4c74-8703-796ee79186be imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 4,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=b6ed15c6-f73e-4e0e-b1a7-9866eb033fb2 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 5,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=641eb451-d0e2-4b52-8026-bf60b816bb51 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 6,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=5567f828-86fa-40b5-a50a-807a7f211ed9 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 7,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=43537367-2e05-45ab-9cdc-3649c03e0b0a imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 8,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w0_5zhq8qza\\manifest.json",
+            "wave_start_epoch": 1796650004.8605707
+          }
+        ],
+        "retries": [
+          {
+            "exit": 0,
+            "stdout": "run_id=e308262b-8216-424b-9207-90be8e889dd2 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 1,
+            "retry_attempt": 1
+          }
+        ],
+        "before_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w0-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w0-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w0-30220",
+                "created_at": "2026-12-07T13:26:45.205988389Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w0-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w0-30220",
+                "id": "doc_current:`epoch41-same-w0-30220_948411002`",
+                "updated_at": "2026-12-07T13:26:45.618723284Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w0-30220",
+                "id": "paragraph:`epoch41-same-w0-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w0-30220",
+                "created_at": "2026-12-07T13:26:44.958693272Z",
+                "title": "UKE corpus epoch41-same-w0-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "641eb451-d0e2-4b52-8026-bf60b816bb51",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9694106c-4e84-4056-973b-c71be456ce79",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "59e30b93-3eb1-41d9-8437-9c4843eaf4f2",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "43537367-2e05-45ab-9cdc-3649c03e0b0a",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "b6ed15c6-f73e-4e0e-b1a7-9866eb033fb2",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fa211a8a-f571-4c74-8703-796ee79186be",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "43537367-2e05-45ab-9cdc-3649c03e0b0a",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fa211a8a-f571-4c74-8703-796ee79186be",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "641eb451-d0e2-4b52-8026-bf60b816bb51",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "59e30b93-3eb1-41d9-8437-9c4843eaf4f2",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9694106c-4e84-4056-973b-c71be456ce79",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "5567f828-86fa-40b5-a50a-807a7f211ed9",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "b6ed15c6-f73e-4e0e-b1a7-9866eb033fb2",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "5567f828-86fa-40b5-a50a-807a7f211ed9",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "after_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w0-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w0-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w0-30220",
+                "created_at": "2026-12-07T13:26:45.205988389Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w0-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w0-30220",
+                "id": "doc_current:`epoch41-same-w0-30220_948411002`",
+                "updated_at": "2026-12-07T13:26:45.618723284Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w0-30220",
+                "id": "paragraph:`epoch41-same-w0-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w0-30220",
+                "created_at": "2026-12-07T13:26:46.221643361Z",
+                "title": "UKE corpus epoch41-same-w0-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "641eb451-d0e2-4b52-8026-bf60b816bb51",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9694106c-4e84-4056-973b-c71be456ce79",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "59e30b93-3eb1-41d9-8437-9c4843eaf4f2",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "43537367-2e05-45ab-9cdc-3649c03e0b0a",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "b6ed15c6-f73e-4e0e-b1a7-9866eb033fb2",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fa211a8a-f571-4c74-8703-796ee79186be",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "43537367-2e05-45ab-9cdc-3649c03e0b0a",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fa211a8a-f571-4c74-8703-796ee79186be",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "641eb451-d0e2-4b52-8026-bf60b816bb51",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "59e30b93-3eb1-41d9-8437-9c4843eaf4f2",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9694106c-4e84-4056-973b-c71be456ce79",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "e308262b-8216-424b-9207-90be8e889dd2",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "5567f828-86fa-40b5-a50a-807a7f211ed9",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "b6ed15c6-f73e-4e0e-b1a7-9866eb033fb2",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "5567f828-86fa-40b5-a50a-807a7f211ed9",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "content_rows_unchanged_after_retries": true,
+        "content_rows_equal_detail": {
+          "archive": true,
+          "doc_version": true,
+          "doc_current": true,
+          "paragraph": true,
+          "chapter": true,
+          "chapter_sentence": true
+        },
+        "accepted": true,
+        "final_state_ok": true,
+        "unique_archive_rows": 1,
+        "unique_doc_version_rows": 1,
+        "unique_doc_current_rows": 1,
+        "paragraph_rows": 1,
+        "content_rows": {
+          "archive": [
+            {
+              "archive_id": "948411002",
+              "basename": "948411002.md",
+              "corpus_id": "epoch41-same-w0-30220",
+              "external_id": "study/948411002",
+              "id": "archive:`epoch41-same-w0-30220_948411002`",
+              "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "profile": "medicine",
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md"
+            }
+          ],
+          "doc_version": [
+            {
+              "archive_id": "948411002",
+              "byte_len": 56,
+              "corpus_id": "epoch41-same-w0-30220",
+              "created_at": "2026-12-07T13:26:45.205988389Z",
+              "external_id": "study/948411002",
+              "id": "doc_version:`epoch41-same-w0-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+              "profile": "medicine",
+              "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+              "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+              "reusable": true,
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "doc_current": [
+            {
+              "archive_id": "948411002",
+              "corpus_id": "epoch41-same-w0-30220",
+              "id": "doc_current:`epoch41-same-w0-30220_948411002`",
+              "updated_at": "2026-12-07T13:26:45.618723284Z",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "paragraph": [
+            {
+              "archive_id": "948411002",
+              "byte_end": 56,
+              "byte_start": 0,
+              "corpus_id": "epoch41-same-w0-30220",
+              "id": "paragraph:`epoch41-same-w0-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+              "para_index": 0,
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "chapter": [],
+          "chapter_sentence": []
+        },
+        "imported_operations": 7,
+        "skipped_operations": 1,
+        "unique_documents": 1
+      },
+      {
+        "wave": 1,
+        "database": "epoch41_test_31b58a34ed08_same_w1",
+        "corpus": "epoch41-same-w1-30220",
+        "archive_id": "948411002",
+        "manifest_bytes_sha256": "9f0fff11fd85f7d6ec5a4bcc646f69b38681961dd2065fd88d2408469a5e4754",
+        "barrier": "threading.Barrier(8) synchronized start",
+        "first_wave": [
+          {
+            "exit": 0,
+            "stdout": "run_id=7bd85ec8-ce90-4b14-80cd-bd874f70bc4f imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 1,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"3.686842ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 2,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=3a1392dd-bcaa-48dd-8972-34e7b09fe1dd imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 3,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"2.967429ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 4,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=21ce7aa1-33db-45cb-b677-d275f59134c1 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 5,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"3.782625ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 6,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"4.455101ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 7,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=d676454e-f5f5-41cc-a26b-5bf703082be4 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 8,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w1_w_c1ldh4\\manifest.json",
+            "wave_start_epoch": 1796650008.9930391
+          }
+        ],
+        "retries": [
+          {
+            "exit": 0,
+            "stdout": "run_id=6b025bdd-4e54-48e7-ad8c-e965403d6741 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 2,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=56cded1b-9436-4272-b26e-0f433a24e262 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 4,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=64346ef0-0a40-4e89-8544-01864f0f8695 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 6,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=eeaa72a4-1fd8-49ec-8ac1-71bd9a6b9ca9 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 7,
+            "retry_attempt": 1
+          }
+        ],
+        "before_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w1-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w1-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w1-30220",
+                "created_at": "2026-12-07T13:26:49.314231401Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w1-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w1-30220",
+                "id": "doc_current:`epoch41-same-w1-30220_948411002`",
+                "updated_at": "2026-12-07T13:26:49.453630065Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w1-30220",
+                "id": "paragraph:`epoch41-same-w1-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w1-30220",
+                "created_at": "2026-12-07T13:26:49.104552891Z",
+                "title": "UKE corpus epoch41-same-w1-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "7bd85ec8-ce90-4b14-80cd-bd874f70bc4f",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "7bd85ec8-ce90-4b14-80cd-bd874f70bc4f",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "3a1392dd-bcaa-48dd-8972-34e7b09fe1dd",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "3a1392dd-bcaa-48dd-8972-34e7b09fe1dd",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "d676454e-f5f5-41cc-a26b-5bf703082be4",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "21ce7aa1-33db-45cb-b677-d275f59134c1",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "d676454e-f5f5-41cc-a26b-5bf703082be4",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "21ce7aa1-33db-45cb-b677-d275f59134c1",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "after_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w1-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w1-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w1-30220",
+                "created_at": "2026-12-07T13:26:49.314231401Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w1-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w1-30220",
+                "id": "doc_current:`epoch41-same-w1-30220_948411002`",
+                "updated_at": "2026-12-07T13:26:49.453630065Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w1-30220",
+                "id": "paragraph:`epoch41-same-w1-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w1-30220",
+                "created_at": "2026-12-07T13:26:51.747088629Z",
+                "title": "UKE corpus epoch41-same-w1-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "7bd85ec8-ce90-4b14-80cd-bd874f70bc4f",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "7bd85ec8-ce90-4b14-80cd-bd874f70bc4f",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "3a1392dd-bcaa-48dd-8972-34e7b09fe1dd",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "3a1392dd-bcaa-48dd-8972-34e7b09fe1dd",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "eeaa72a4-1fd8-49ec-8ac1-71bd9a6b9ca9",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "d676454e-f5f5-41cc-a26b-5bf703082be4",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "56cded1b-9436-4272-b26e-0f433a24e262",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "64346ef0-0a40-4e89-8544-01864f0f8695",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "21ce7aa1-33db-45cb-b677-d275f59134c1",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "d676454e-f5f5-41cc-a26b-5bf703082be4",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "21ce7aa1-33db-45cb-b677-d275f59134c1",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "6b025bdd-4e54-48e7-ad8c-e965403d6741",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "content_rows_unchanged_after_retries": true,
+        "content_rows_equal_detail": {
+          "archive": true,
+          "doc_version": true,
+          "doc_current": true,
+          "paragraph": true,
+          "chapter": true,
+          "chapter_sentence": true
+        },
+        "accepted": true,
+        "final_state_ok": true,
+        "unique_archive_rows": 1,
+        "unique_doc_version_rows": 1,
+        "unique_doc_current_rows": 1,
+        "paragraph_rows": 1,
+        "content_rows": {
+          "archive": [
+            {
+              "archive_id": "948411002",
+              "basename": "948411002.md",
+              "corpus_id": "epoch41-same-w1-30220",
+              "external_id": "study/948411002",
+              "id": "archive:`epoch41-same-w1-30220_948411002`",
+              "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "profile": "medicine",
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md"
+            }
+          ],
+          "doc_version": [
+            {
+              "archive_id": "948411002",
+              "byte_len": 56,
+              "corpus_id": "epoch41-same-w1-30220",
+              "created_at": "2026-12-07T13:26:49.314231401Z",
+              "external_id": "study/948411002",
+              "id": "doc_version:`epoch41-same-w1-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+              "profile": "medicine",
+              "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+              "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+              "reusable": true,
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "doc_current": [
+            {
+              "archive_id": "948411002",
+              "corpus_id": "epoch41-same-w1-30220",
+              "id": "doc_current:`epoch41-same-w1-30220_948411002`",
+              "updated_at": "2026-12-07T13:26:49.453630065Z",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "paragraph": [
+            {
+              "archive_id": "948411002",
+              "byte_end": 56,
+              "byte_start": 0,
+              "corpus_id": "epoch41-same-w1-30220",
+              "id": "paragraph:`epoch41-same-w1-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+              "para_index": 0,
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "chapter": [],
+          "chapter_sentence": []
+        },
+        "imported_operations": 4,
+        "skipped_operations": 4,
+        "unique_documents": 1
+      },
+      {
+        "wave": 2,
+        "database": "epoch41_test_31b58a34ed08_same_w2",
+        "corpus": "epoch41-same-w2-30220",
+        "archive_id": "948411002",
+        "manifest_bytes_sha256": "2cd57aec1f5f12bc26d1be5f0f57f94b43564f2833927dc02caec3cf1b8e34ba",
+        "barrier": "threading.Barrier(8) synchronized start",
+        "first_wave": [
+          {
+            "exit": 0,
+            "stdout": "run_id=a5e2ce87-5271-4275-83a1-5412ce80f987 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 1,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"6.170138ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 2,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=42cffb57-8770-436b-a864-7a582dae14b2 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 3,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=f4c0a354-7d64-46bc-a05d-d11537a93dbf imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 4,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=9a83fefa-3bbe-4fcf-9499-307be3c3cfd0 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 5,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"2.949633ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 6,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=636c816f-30db-4c21-b6ec-937b2389d897 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 7,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"311.311µs\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 8,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w2_2zlalair\\manifest.json",
+            "wave_start_epoch": 1796650015.9670894
+          }
+        ],
+        "retries": [
+          {
+            "exit": 0,
+            "stdout": "run_id=3b41e642-3456-43e4-ac4f-9b1427dd3cd5 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 2,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=93bbac99-37fd-4c59-b999-96a5d4f9a48a imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 6,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=3891744a-f042-4b8f-ae75-b19e42e2ff8a imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 8,
+            "retry_attempt": 1
+          }
+        ],
+        "before_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w2-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w2-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w2-30220",
+                "created_at": "2026-12-07T13:26:56.629082563Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w2-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w2-30220",
+                "id": "doc_current:`epoch41-same-w2-30220_948411002`",
+                "updated_at": "2026-12-07T13:26:56.836690935Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w2-30220",
+                "id": "paragraph:`epoch41-same-w2-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w2-30220",
+                "created_at": "2026-12-07T13:26:56.182018275Z",
+                "title": "UKE corpus epoch41-same-w2-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9a83fefa-3bbe-4fcf-9499-307be3c3cfd0",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "636c816f-30db-4c21-b6ec-937b2389d897",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "f4c0a354-7d64-46bc-a05d-d11537a93dbf",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "a5e2ce87-5271-4275-83a1-5412ce80f987",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "a5e2ce87-5271-4275-83a1-5412ce80f987",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "42cffb57-8770-436b-a864-7a582dae14b2",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "f4c0a354-7d64-46bc-a05d-d11537a93dbf",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "42cffb57-8770-436b-a864-7a582dae14b2",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "636c816f-30db-4c21-b6ec-937b2389d897",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9a83fefa-3bbe-4fcf-9499-307be3c3cfd0",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "after_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w2-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w2-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w2-30220",
+                "created_at": "2026-12-07T13:26:56.629082563Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w2-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w2-30220",
+                "id": "doc_current:`epoch41-same-w2-30220_948411002`",
+                "updated_at": "2026-12-07T13:26:56.836690935Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w2-30220",
+                "id": "paragraph:`epoch41-same-w2-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w2-30220",
+                "created_at": "2026-12-07T13:26:59.004909802Z",
+                "title": "UKE corpus epoch41-same-w2-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9a83fefa-3bbe-4fcf-9499-307be3c3cfd0",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "636c816f-30db-4c21-b6ec-937b2389d897",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "f4c0a354-7d64-46bc-a05d-d11537a93dbf",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "a5e2ce87-5271-4275-83a1-5412ce80f987",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "a5e2ce87-5271-4275-83a1-5412ce80f987",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "3b41e642-3456-43e4-ac4f-9b1427dd3cd5",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "42cffb57-8770-436b-a864-7a582dae14b2",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "f4c0a354-7d64-46bc-a05d-d11537a93dbf",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "42cffb57-8770-436b-a864-7a582dae14b2",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "93bbac99-37fd-4c59-b999-96a5d4f9a48a",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "3891744a-f042-4b8f-ae75-b19e42e2ff8a",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "636c816f-30db-4c21-b6ec-937b2389d897",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9a83fefa-3bbe-4fcf-9499-307be3c3cfd0",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "content_rows_unchanged_after_retries": true,
+        "content_rows_equal_detail": {
+          "archive": true,
+          "doc_version": true,
+          "doc_current": true,
+          "paragraph": true,
+          "chapter": true,
+          "chapter_sentence": true
+        },
+        "accepted": true,
+        "final_state_ok": true,
+        "unique_archive_rows": 1,
+        "unique_doc_version_rows": 1,
+        "unique_doc_current_rows": 1,
+        "paragraph_rows": 1,
+        "content_rows": {
+          "archive": [
+            {
+              "archive_id": "948411002",
+              "basename": "948411002.md",
+              "corpus_id": "epoch41-same-w2-30220",
+              "external_id": "study/948411002",
+              "id": "archive:`epoch41-same-w2-30220_948411002`",
+              "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "profile": "medicine",
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md"
+            }
+          ],
+          "doc_version": [
+            {
+              "archive_id": "948411002",
+              "byte_len": 56,
+              "corpus_id": "epoch41-same-w2-30220",
+              "created_at": "2026-12-07T13:26:56.629082563Z",
+              "external_id": "study/948411002",
+              "id": "doc_version:`epoch41-same-w2-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+              "profile": "medicine",
+              "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+              "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+              "reusable": true,
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "doc_current": [
+            {
+              "archive_id": "948411002",
+              "corpus_id": "epoch41-same-w2-30220",
+              "id": "doc_current:`epoch41-same-w2-30220_948411002`",
+              "updated_at": "2026-12-07T13:26:56.836690935Z",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "paragraph": [
+            {
+              "archive_id": "948411002",
+              "byte_end": 56,
+              "byte_start": 0,
+              "corpus_id": "epoch41-same-w2-30220",
+              "id": "paragraph:`epoch41-same-w2-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+              "para_index": 0,
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "chapter": [],
+          "chapter_sentence": []
+        },
+        "imported_operations": 5,
+        "skipped_operations": 3,
+        "unique_documents": 1
+      },
+      {
+        "wave": 3,
+        "database": "epoch41_test_31b58a34ed08_same_w3",
+        "corpus": "epoch41-same-w3-30220",
+        "archive_id": "948411002",
+        "manifest_bytes_sha256": "b89f96cf0083099d9d648c76b7f399a6919771f1b55eeadf40c50fd5abb14e48",
+        "barrier": "threading.Barrier(8) synchronized start",
+        "first_wave": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"444.663µs\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 1,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=1f6ed3e2-25b6-45c0-9f61-2c7fd893507d imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 2,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=aeb21b81-5443-46cc-a129-dfc13b772ef8 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 3,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=9d106502-7f23-4885-be3f-bbafa20e6319 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 4,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=6ffc341b-4db3-489f-8842-b17eaf177b51 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 5,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"525.256µs\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 6,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=12ae474d-252d-49b4-943d-fea6618dd6b3 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 7,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"1.049681ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 8,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w3_tn5ls62h\\manifest.json",
+            "wave_start_epoch": 1796650022.2928941
+          }
+        ],
+        "retries": [
+          {
+            "exit": 0,
+            "stdout": "run_id=70165b55-b6b9-4bbc-8df6-4aab6dbf0929 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 1,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=e4cb19b0-0899-4920-9301-69fcb6589ad6 imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 6,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=b57f1beb-acd7-4c5b-b7db-2087908a4c7f imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 8,
+            "retry_attempt": 1
+          }
+        ],
+        "before_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w3-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w3-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w3-30220",
+                "created_at": "2026-12-07T13:27:02.689273940Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w3-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w3-30220",
+                "id": "doc_current:`epoch41-same-w3-30220_948411002`",
+                "updated_at": "2026-12-07T13:27:03.187386893Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w3-30220",
+                "id": "paragraph:`epoch41-same-w3-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w3-30220",
+                "created_at": "2026-12-07T13:27:02.388666968Z",
+                "title": "UKE corpus epoch41-same-w3-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "12ae474d-252d-49b4-943d-fea6618dd6b3",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9d106502-7f23-4885-be3f-bbafa20e6319",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "6ffc341b-4db3-489f-8842-b17eaf177b51",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9d106502-7f23-4885-be3f-bbafa20e6319",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "aeb21b81-5443-46cc-a129-dfc13b772ef8",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "12ae474d-252d-49b4-943d-fea6618dd6b3",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "aeb21b81-5443-46cc-a129-dfc13b772ef8",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "6ffc341b-4db3-489f-8842-b17eaf177b51",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "1f6ed3e2-25b6-45c0-9f61-2c7fd893507d",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "1f6ed3e2-25b6-45c0-9f61-2c7fd893507d",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "after_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w3-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w3-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w3-30220",
+                "created_at": "2026-12-07T13:27:02.689273940Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w3-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w3-30220",
+                "id": "doc_current:`epoch41-same-w3-30220_948411002`",
+                "updated_at": "2026-12-07T13:27:03.187386893Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w3-30220",
+                "id": "paragraph:`epoch41-same-w3-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w3-30220",
+                "created_at": "2026-12-07T13:27:04.796995060Z",
+                "title": "UKE corpus epoch41-same-w3-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "12ae474d-252d-49b4-943d-fea6618dd6b3",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "70165b55-b6b9-4bbc-8df6-4aab6dbf0929",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9d106502-7f23-4885-be3f-bbafa20e6319",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "6ffc341b-4db3-489f-8842-b17eaf177b51",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9d106502-7f23-4885-be3f-bbafa20e6319",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "aeb21b81-5443-46cc-a129-dfc13b772ef8",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "12ae474d-252d-49b4-943d-fea6618dd6b3",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "e4cb19b0-0899-4920-9301-69fcb6589ad6",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "aeb21b81-5443-46cc-a129-dfc13b772ef8",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "6ffc341b-4db3-489f-8842-b17eaf177b51",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "1f6ed3e2-25b6-45c0-9f61-2c7fd893507d",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "1f6ed3e2-25b6-45c0-9f61-2c7fd893507d",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "b57f1beb-acd7-4c5b-b7db-2087908a4c7f",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "content_rows_unchanged_after_retries": true,
+        "content_rows_equal_detail": {
+          "archive": true,
+          "doc_version": true,
+          "doc_current": true,
+          "paragraph": true,
+          "chapter": true,
+          "chapter_sentence": true
+        },
+        "accepted": true,
+        "final_state_ok": true,
+        "unique_archive_rows": 1,
+        "unique_doc_version_rows": 1,
+        "unique_doc_current_rows": 1,
+        "paragraph_rows": 1,
+        "content_rows": {
+          "archive": [
+            {
+              "archive_id": "948411002",
+              "basename": "948411002.md",
+              "corpus_id": "epoch41-same-w3-30220",
+              "external_id": "study/948411002",
+              "id": "archive:`epoch41-same-w3-30220_948411002`",
+              "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "profile": "medicine",
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md"
+            }
+          ],
+          "doc_version": [
+            {
+              "archive_id": "948411002",
+              "byte_len": 56,
+              "corpus_id": "epoch41-same-w3-30220",
+              "created_at": "2026-12-07T13:27:02.689273940Z",
+              "external_id": "study/948411002",
+              "id": "doc_version:`epoch41-same-w3-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+              "profile": "medicine",
+              "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+              "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+              "reusable": true,
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "doc_current": [
+            {
+              "archive_id": "948411002",
+              "corpus_id": "epoch41-same-w3-30220",
+              "id": "doc_current:`epoch41-same-w3-30220_948411002`",
+              "updated_at": "2026-12-07T13:27:03.187386893Z",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "paragraph": [
+            {
+              "archive_id": "948411002",
+              "byte_end": 56,
+              "byte_start": 0,
+              "corpus_id": "epoch41-same-w3-30220",
+              "id": "paragraph:`epoch41-same-w3-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+              "para_index": 0,
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "chapter": [],
+          "chapter_sentence": []
+        },
+        "imported_operations": 5,
+        "skipped_operations": 3,
+        "unique_documents": 1
+      },
+      {
+        "wave": 4,
+        "database": "epoch41_test_31b58a34ed08_same_w4",
+        "corpus": "epoch41-same-w4-30220",
+        "archive_id": "948411002",
+        "manifest_bytes_sha256": "00c85d6cefc2060a3bd5a59bc5756ef91846bd65040722d9e568662c0ce74745",
+        "barrier": "threading.Barrier(8) synchronized start",
+        "first_wave": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"2.046331ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 1,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=fabf0833-8c22-447f-b6a6-2e8a147aeace imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 2,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=47a831d4-61fd-4e12-a82d-e563e0040fb4 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 3,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"12.162341ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 4,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=ed9438e2-724d-47c5-9bbe-bd8a80829dbd imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 5,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=fbded6d6-5c77-4f16-91c1-11b325eadf83 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 6,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "Error: SQL statement failed: SqlResponseItem { result: Some(String(\"There was a problem with the key-value store: Transaction conflict: Resource busy. This transaction can be retried\")), status: \"ERR\", time: Some(\"3.423091ms\") }\n",
+            "imported": null,
+            "skipped": null,
+            "failed": null,
+            "call": 7,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=9b63074f-f01b-4a48-9c22-ca4098484130 imported=1 skipped=0 failed=0\n",
+            "stderr": "",
+            "imported": 1,
+            "skipped": 0,
+            "failed": 0,
+            "call": 8,
+            "manifest": "C:\\Users\\Dell\\AppData\\Local\\Temp\\epoch41_same_w4_x3qq688b\\manifest.json",
+            "wave_start_epoch": 1796650028.252675
+          }
+        ],
+        "retries": [
+          {
+            "exit": 0,
+            "stdout": "run_id=550953b0-fb40-4d70-9d52-afbd25e458dd imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 1,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=fd552161-cced-4d0e-91c4-90a4bd870b6c imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 4,
+            "retry_attempt": 1
+          },
+          {
+            "exit": 0,
+            "stdout": "run_id=be8da8b5-b82b-4038-a3d8-d8b6f78f3cfb imported=0 skipped=1 failed=0\n",
+            "stderr": "",
+            "imported": 0,
+            "skipped": 1,
+            "failed": 0,
+            "call": 7,
+            "retry_attempt": 1
+          }
+        ],
+        "before_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w4-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w4-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w4-30220",
+                "created_at": "2026-12-07T13:27:08.774531548Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w4-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w4-30220",
+                "id": "doc_current:`epoch41-same-w4-30220_948411002`",
+                "updated_at": "2026-12-07T13:27:08.955078637Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w4-30220",
+                "id": "paragraph:`epoch41-same-w4-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w4-30220",
+                "created_at": "2026-12-07T13:27:08.367298647Z",
+                "title": "UKE corpus epoch41-same-w4-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9b63074f-f01b-4a48-9c22-ca4098484130",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9b63074f-f01b-4a48-9c22-ca4098484130",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "ed9438e2-724d-47c5-9bbe-bd8a80829dbd",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "47a831d4-61fd-4e12-a82d-e563e0040fb4",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fbded6d6-5c77-4f16-91c1-11b325eadf83",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "47a831d4-61fd-4e12-a82d-e563e0040fb4",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "ed9438e2-724d-47c5-9bbe-bd8a80829dbd",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fabf0833-8c22-447f-b6a6-2e8a147aeace",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fbded6d6-5c77-4f16-91c1-11b325eadf83",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fabf0833-8c22-447f-b6a6-2e8a147aeace",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "after_retries": {
+          "content": {
+            "archive": [
+              {
+                "archive_id": "948411002",
+                "basename": "948411002.md",
+                "corpus_id": "epoch41-same-w4-30220",
+                "external_id": "study/948411002",
+                "id": "archive:`epoch41-same-w4-30220_948411002`",
+                "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "profile": "medicine",
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md"
+              }
+            ],
+            "doc_version": [
+              {
+                "archive_id": "948411002",
+                "byte_len": 56,
+                "corpus_id": "epoch41-same-w4-30220",
+                "created_at": "2026-12-07T13:27:08.774531548Z",
+                "external_id": "study/948411002",
+                "id": "doc_version:`epoch41-same-w4-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+                "profile": "medicine",
+                "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+                "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+                "reusable": true,
+                "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+                "source_record": "fixture/same.md",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "doc_current": [
+              {
+                "archive_id": "948411002",
+                "corpus_id": "epoch41-same-w4-30220",
+                "id": "doc_current:`epoch41-same-w4-30220_948411002`",
+                "updated_at": "2026-12-07T13:27:08.955078637Z",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "paragraph": [
+              {
+                "archive_id": "948411002",
+                "byte_end": 56,
+                "byte_start": 0,
+                "corpus_id": "epoch41-same-w4-30220",
+                "id": "paragraph:`epoch41-same-w4-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+                "para_index": 0,
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ],
+            "chapter": [],
+            "chapter_sentence": []
+          },
+          "metadata": {
+            "corpus": [
+              {
+                "corpus_id": "epoch41-same-w4-30220",
+                "created_at": "2026-12-07T13:27:11.031688787Z",
+                "title": "UKE corpus epoch41-same-w4-30220 (1 articles via manifest)"
+              }
+            ],
+            "import_run": [
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9b63074f-f01b-4a48-9c22-ca4098484130",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "9b63074f-f01b-4a48-9c22-ca4098484130",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "ed9438e2-724d-47c5-9bbe-bd8a80829dbd",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "47a831d4-61fd-4e12-a82d-e563e0040fb4",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fbded6d6-5c77-4f16-91c1-11b325eadf83",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "be8da8b5-b82b-4038-a3d8-d8b6f78f3cfb",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fd552161-cced-4d0e-91c4-90a4bd870b6c",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "550953b0-fb40-4d70-9d52-afbd25e458dd",
+                "status": "skipped",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "47a831d4-61fd-4e12-a82d-e563e0040fb4",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "ed9438e2-724d-47c5-9bbe-bd8a80829dbd",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fabf0833-8c22-447f-b6a6-2e8a147aeace",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fbded6d6-5c77-4f16-91c1-11b325eadf83",
+                "status": "in_progress",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              },
+              {
+                "archive_id": "948411002",
+                "created_at": null,
+                "detail": null,
+                "run_id": "fabf0833-8c22-447f-b6a6-2e8a147aeace",
+                "status": "completed",
+                "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+              }
+            ]
+          }
+        },
+        "content_rows_unchanged_after_retries": true,
+        "content_rows_equal_detail": {
+          "archive": true,
+          "doc_version": true,
+          "doc_current": true,
+          "paragraph": true,
+          "chapter": true,
+          "chapter_sentence": true
+        },
+        "accepted": true,
+        "final_state_ok": true,
+        "unique_archive_rows": 1,
+        "unique_doc_version_rows": 1,
+        "unique_doc_current_rows": 1,
+        "paragraph_rows": 1,
+        "content_rows": {
+          "archive": [
+            {
+              "archive_id": "948411002",
+              "basename": "948411002.md",
+              "corpus_id": "epoch41-same-w4-30220",
+              "external_id": "study/948411002",
+              "id": "archive:`epoch41-same-w4-30220_948411002`",
+              "imported_markdown_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "profile": "medicine",
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md"
+            }
+          ],
+          "doc_version": [
+            {
+              "archive_id": "948411002",
+              "byte_len": 56,
+              "corpus_id": "epoch41-same-w4-30220",
+              "created_at": "2026-12-07T13:27:08.774531548Z",
+              "external_id": "study/948411002",
+              "id": "doc_version:`epoch41-same-w4-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e`",
+              "profile": "medicine",
+              "raw_b64": "IyBpZGVudGljYWwKc2FtZSBieXRlcyBmb3IgY29uY3VycmVudCBpZGVudGljYWwgaW1wb3J0cwo=",
+              "raw_utf8": "# identical\nsame bytes for concurrent identical imports\n",
+              "reusable": true,
+              "source_object_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e",
+              "source_record": "fixture/same.md",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "doc_current": [
+            {
+              "archive_id": "948411002",
+              "corpus_id": "epoch41-same-w4-30220",
+              "id": "doc_current:`epoch41-same-w4-30220_948411002`",
+              "updated_at": "2026-12-07T13:27:08.955078637Z",
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "paragraph": [
+            {
+              "archive_id": "948411002",
+              "byte_end": 56,
+              "byte_start": 0,
+              "corpus_id": "epoch41-same-w4-30220",
+              "id": "paragraph:`epoch41-same-w4-30220_948411002_661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e_0`",
+              "para_index": 0,
+              "version_sha256": "661b1e0f86480ed511a18cc063fe437a6f81310df1f8dd23afe00b8411b0864e"
+            }
+          ],
+          "chapter": [],
+          "chapter_sentence": []
+        },
+        "imported_operations": 5,
+        "skipped_operations": 3,
+        "unique_documents": 1
+      }
+    ],
+    "waves_accepted": 5,
+    "all_waves_accepted": true
+  },
+  "db_external_id_two_archives": {
+    "database": "epoch41_test_31b58a34ed08_ext",
+    "bindings": [
+      {
+        "archive_id": "948411003",
+        "external_id": "study/shared-external-948411"
+      }
+    ],
+    "rejected_second_archive": true
+  },
+  "pilot_work_select_after": {
+    "label": "after_verify_run",
+    "database": "epoch41_ec63632d",
+    "method": "surreal_sql_select_only",
+    "row_counts": {
+      "corpus": 1,
+      "archive": 30,
+      "doc_version": 35,
+      "doc_current": 30,
+      "paragraph": 227,
+      "chapter": 0,
+      "chapter_sentence": 0
+    },
+    "sha256": "e78bf433b94f3c8905b6e626c752af80a0a57f1f0c38cfe120b53703541f7659",
+    "matches_codex235_row_counts": true,
+    "codex235_row_counts": {
+      "corpus": 1,
+      "archive": 30,
+      "doc_version": 35,
+      "doc_current": 30,
+      "paragraph": 227,
+      "chapter": 0,
+      "chapter_sentence": 0
+    }
+  },
+  "pilot_work_select_unchanged_this_run": true,
+  "pilot_fingerprint_baseline": {
+    "source": "docs/acceptance/epoch4-1-codex-review.md (повторная приёмка Cursor №235)",
+    "captured_before": "uke-102 blocker session",
+    "quote_open_sorted_json_sha256": "1e7026eb8cf8cf567e367cb75685da1f6ee7c2d7d0279ed4151cb85f953b7ab3",
+    "row_counts": {
+      "corpus": 1,
+      "archive": 30,
+      "doc_version": 35,
+      "doc_current": 30,
+      "paragraph": 227,
+      "chapter": 0,
+      "chapter_sentence": 0
+    },
+    "manifest_sha256": "3963a3b7bb4b94185063ce48c9dcff483c23ba30e404ec38779fa2c4a2926700",
+    "note": "uke-102 post-hoc SELECT hashes do not prove pre-work immutability; compare only to this baseline artifact."
+  },
+  "pilot_fingerprint_note": "Codex-235 row counts are the only pre-uke-102 baseline; SELECT sha256 in this run does not prove immutability before implementation; no machine row-digest before uke-102 exists and cannot be reconstructed retroactively.",
+  "live_runs_audit": {
+    "work_endpoint": "epoch41_ec63632d",
+    "work_endpoint_mutations_by_verifier": "none — SELECT snapshots only",
+    "isolated_cli_mcp": "epoch41_test_2ff9a6e45045",
+    "entries": [
+      {
+        "operation": "pilot_work_select_snapshot",
+        "database": "epoch41_ec63632d",
+        "label": "before_verify_run",
+        "side_effects": "none (Surreal SELECT only, no uke CLI/MCP)",
+        "at_utc": "2026-12-07T13:24:54.204885+00:00"
+      },
+      {
+        "operation": "init-schema",
+        "database": "epoch41_test_2ff9a6e45045",
+        "side_effects": "DDL + apply_schema side effects on isolated ephemeral DB",
+        "at_utc": "2026-12-07T13:24:55.043621+00:00"
+      },
+      {
+        "operation": "cli_quote_open",
+        "database": "epoch41_test_2ff9a6e45045",
+        "count": 31,
+        "side_effects": "read on isolated copy only",
+        "at_utc": "2026-12-07T13:25:35.084947+00:00"
+      },
+      {
+        "operation": "mcp_open_quote_session",
+        "database": "epoch41_test_2ff9a6e45045",
+        "count": 31,
+        "side_effects": "apply_schema (DEFINE FIELD OVERWRITE, meta UPSERT) on isolated DB only",
+        "note": "MCP is not read-only; never run on epoch41_ec63632d work endpoint",
+        "at_utc": "2026-12-07T13:25:38.232528+00:00"
+      },
+      {
+        "operation": "pilot_work_select_snapshot",
+        "database": "epoch41_ec63632d",
+        "label": "after_verify_run",
+        "side_effects": "none (Surreal SELECT only, no uke CLI/MCP)",
+        "at_utc": "2026-12-07T13:27:16.146771+00:00"
+      }
+    ]
+  },
+  "db_surreal_checks_ok": true,
+  "positive": {
+    "offline_ok": true,
+    "db_ok": true,
+    "partial_ok": false,
+    "acceptance_ok": true
+  },
+  "negative": {
+    "offline_only_not_sufficient_for_full_acceptance": false,
+    "db_skipped_when_required": false,
+    "binary_missing_when_db_required": false,
+    "pilot_work_db_never_used_for_bulk_or_mcp": true,
+    "stale_result_json_cannot_pass_without_run_context": true,
+    "cli_mcp_required_for_full_acceptance_when_db_required": true
+  },
+  "offline_ok": true,
+  "db_ok": true,
+  "acceptance_ok": true,
+  "uke105_validation": {
+    "preserved_uke101_cases": {
+      "positive": {
+        "accepted": true,
+        "error": null
+      },
+      "wrong_source_sha": {
+        "accepted": false,
+        "error": "source SHA mismatch"
+      },
+      "wrong_locator": {
+        "accepted": false,
+        "error": "unexpected original locator"
+      },
+      "missing_paragraph": {
+        "accepted": false,
+        "error": "expected one fixture paragraph"
+      },
+      "wrong_raw_bytes": {
+        "accepted": false,
+        "error": "raw_utf8 mismatch"
+      },
+      "binding_unrelated_permanent_error": {
+        "accepted": false,
+        "error": "call 1 transient failure not recovered: {'call': 1, 'exit': 1, 'stderr': 'Resource busy', 'stdout': ''}"
+      }
+    },
+    "tests": {
+      "verifier": 16,
+      "adapter": 3,
+      "regression_failures_on_uke104": 10
+    },
+    "sha256": {
+      "epoch4_41_verify.py": "6cec501cbb95fc3b23e43de1fa5cebe0ba3602b1dc369af03e2cc9f7a0da7420",
+      "test_epoch4_41_verify_gating.py": "86001d29d046ff8559ca4dbddec23e826af26071f96c9c2847f959a735da02a5"
+    }
+  }
+}
