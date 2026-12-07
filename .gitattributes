@@ -25,3 +25,4 @@ src/chapter.rs text eol=crlf
 src/import_doc.rs text eol=crlf
 src/main.rs text eol=crlf
 src/schema.rs text eol=crlf
+docs/acceptance/frozen/epoch1-uke_reader-init.bin -text
