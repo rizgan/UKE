@@ -296,7 +296,7 @@ cargo run -- mark-source-changed --archive 99593 --json
 cargo run -- review-queue --json
 ```
 
-Подробности: **[docs/MCP.md](./docs/MCP.md)**.
+Подробности: **[docs/MCP.md](./MCP.md)**.
 
 ## Команды CLI
 

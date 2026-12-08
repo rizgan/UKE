@@ -1,42 +1,46 @@
-# UKE — Sinjar pilot corpus
+# UKE — Universal Knowledge Engine
 
-Stage 1–6 (import, lexical/hybrid search, LangExtract claims, entities, evidence, MCP chapter draft) plus **stage 7** pilot runner: optional `--manifest` numeric IDs for scalable MD-only import from `UKE_DATA_DIR`, extract `--manifest` / `--all-current`, and offline `eval-run`. Default remains the eight allowlisted archives. Evidence TOML templates ship empty on purpose.
+UKE is a system for searching document collections and tracing results back to their sources. Import your own Markdown corpus, search it through the Rust CLI, or let an agent retrieve and cite evidence over MCP. Each citation identifies an exact passage in a specific document version, so it remains verifiable after the document is updated.
 
-Full documentation (Russian): **[README.ru.md](./README.ru.md)**. Stage 7: **[docs/STAGE7_PILOT.md](./docs/STAGE7_PILOT.md)**. MCP: **[docs/MCP.md](./docs/MCP.md)**.
+## What UKE does
 
-## Quick commands
+- **Versioned ingestion.** Import UTF-8 Markdown by manifest. SurrealDB stores immutable versions keyed by SHA-256 and tracks the current version of each document.
+- **Lexical, semantic, and hybrid search.** Retrieve paragraphs with BM25-based ranking, BGE-M3 embeddings, or both. Configurable term and name aliases help match queries across languages.
+- **Source-linked extraction.** Use LangExtract to propose claims with exact quotations and recorded model and prompt provenance. Review entity mentions and curate source links and events.
+- **Evidence workflows.** Reopen quotations by URI, evaluate retrieval against held-out questions, or use MCP to search sources, assemble a chapter draft, and track evidence coverage.
+
+## Quick start
+
+Install Rust with Cargo and Docker with Compose. Run the following in PowerShell from the repository root.
+
+Create a folder such as `C:\data\uke-corpus` with UTF-8 files named by numeric ID, for example `101.md` and `102.md`. In the repository root, create a `manifest.txt` listing those IDs, one per line.
 
 ```powershell
-cargo build --release
-cargo test
-cargo run -- search "نادية مراد" --limit 5 --json
-cargo run -- search "Надия Мурад" --lang ar --json
-# Stage 5 (embeddings on :28743 must be up; parent manages server):
+cargo run -- env-init
+docker compose up -d
+cargo run -- health
+
+$env:UKE_DATA_DIR = 'C:\data\uke-corpus'
+$env:UKE_CORPUS_ID = 'my-corpus'
+$env:UKE_SURREAL_DB = 'my_corpus'
+
 cargo run -- init-schema
-cargo run -- index
-cargo run -- search "return of displaced" --mode hybrid --language ar --json
-cargo run -- source-links-load
-cargo run -- events-load
-cargo run -- perspectives "housing" --json
-# Stage 6 MCP (cwd = repo root; Surreal up):
-.\target\release\uke.exe mcp
-# or: $env:PYTHONPATH="python"; py -3.12 -m uke_mcp
-# Stage 3 (LLM on :28742 must be up; parent manages server):
-# py -3.12 -m venv .venv && .\.venv\Scripts\pip.exe install -r python\requirements.txt
-cargo run -- extract --archive 99593
-cargo run -- candidates-list --json
-# Stage 4 (current versions in SurrealDB; no gold/heldout):
-cargo run -- mentions-build
-cargo run -- mentions-list --json
-cargo run -- entities-resolve "سنجار" --json
-# Stage 7 (manifest + offline eval; sources/gold/heldout stay out of git):
-# cargo run -- import --manifest .\manifests\ids.txt
-# cargo run -- extract --all-current --run-id scale-1
-# cargo run -- eval-run --questions .\heldout\questions.json --out .\tmp\eval\report.json
+cargo run -- import --manifest .\manifest.txt
+cargo run -- search "your search terms" --limit 5 --json
 ```
 
-Aliases: `aliases.toml` (`[[group]]` token synonyms, `[[phrase_group]]` multi-token personal names). `--lang` / `--language` filters **source** language detected per paragraph (Arabic vs Cyrillic); Russian queries still expand via aliases against Arabic sources when `--lang ar|all`.
+Search returns a `quote_uri` for each result. Pass it to `cargo run -- quote-open "<quote_uri>"` to read the cited passage. The URI includes the corpus ID, document ID, version hash, and UTF-8 byte range.
 
-Lexical retrieval internals (matching, content weighting, diversification): **[docs/LEXICAL_RETRIEVAL.md](./docs/LEXICAL_RETRIEVAL.md)**.
+For semantic or hybrid search, configure a running OpenAI-compatible BGE-M3 embedding endpoint using [the example environment settings](.env.example). Then run `cargo run -- index` and add `--mode hybrid` or `--mode semantic` to the search command. For agent access, run `cargo run -- mcp` and configure your client as described in the [MCP guide](docs/MCP.md).
 
-Search ranking stays BM25-based for lexical relevance, then uses scale-independent statement evidence tiers for explicit speaker queries so genuine attributed subject matches with matching intent outrank mention-only filler without changing stored paragraph spans or quote URIs. Statement analysis now distinguishes explicit vs inherited attribution for audit, supports grounded Arabic perspective frames (`بالنسبة إلى/لـ`, `وفقاً لـ`, `بحسب`, `من وجهة نظر`) and conservative omitted-subject continuation for nearby demand/reporting clauses, and keeps ordinary prepositional objects from becoming speakers. Arabic conditional intent is conservative: `إذا`/`لو` still map to `condition`, while plain complementizer `أن` does not. Demand-style retrieval uses generic AR/RU intent families (request / necessity / obligation-style language) rather than raw speaker-name repetition alone.
+## Evaluation results
+
+- **300-document Markdown pilot.** All 300 stored version hashes matched the original files. The audit verified exact source spans and quotation text for all 881 extracted claim candidates. Claim interpretation and attribution still require review. [Pilot report](docs/acceptance/stage7.md)
+- **Held-out passage retrieval.** Across 22 answerable questions with 23 expected evidence passages, top-five hybrid search retrieved 19 of 23 passages for Russian queries and 21 of 23 for Arabic queries against the same Arabic corpus. Median hybrid query time in that pilot was 0.74 seconds, including CLI startup. [Pilot report](docs/acceptance/stage7.md)
+- **FRAMES question answering.** UKE answered 90 of 100 questions correctly using two Wikipedia-derived Markdown corpora. An experimental run with supplemental HippoRAG 2 retrieval scored 92 of 100 on the same questions. Each setup had one scored run, so the difference does not establish a repeatable improvement. [UKE run](docs/acceptance/frames-final-reading.md) · [Graph experiment](docs/acceptance/frames-hipporag2.md)
+
+## Documentation
+
+- [Corpus manifests and offline evaluation](docs/STAGE7_PILOT.md)
+- [Lexical retrieval and ranking](docs/LEXICAL_RETRIEVAL.md)
+- [MCP setup and tools](docs/MCP.md)
