@@ -40,7 +40,19 @@ For agent access, run `cargo run -- mcp` and configure your client as described 
 
 - **300-document Markdown pilot.** All 300 stored version hashes matched the original files. The audit verified exact source spans and quotation text for all 881 extracted claim candidates. Claim interpretation and attribution still require review. [Pilot report](docs/acceptance/stage7.md)
 - **Held-out evidence retrieval.** For 22 answerable questions with 23 expected evidence strings, the top five hybrid results contained 19 of 23 strings for Russian queries and 21 of 23 for Arabic queries against the same Arabic corpus. Median hybrid query time in that pilot was 0.74 seconds, including CLI startup. [Pilot report](docs/acceptance/stage7.md)
-- **FRAMES question answering (Epoch 3).** Optimized UKE with the Qwen 3.8 Flash reader answered **93 of 100** questions correctly. On the same questions, UKE with supplemental lexical passages scored 92 of 100 and UKE with supplemental HippoRAG 2 passages scored 90 of 100. The configurations shared the same initial retrieval and reader, and answers were graded blind. The questions had been used in earlier evaluations.
+
+### FRAMES question answering
+
+| System and configuration | Answer model | Questions evaluated | Reported accuracy | Source |
+| --- | --- | ---: | ---: | --- |
+| UKE, optimized baseline | Qwen 3.8 Flash | 100 | **93% (93/100)** | UKE Epoch 3 |
+| UKE with supplemental lexical passages | Qwen 3.8 Flash | 100 | 92% (92/100) | UKE Epoch 3 |
+| UKE with supplemental HippoRAG 2 passages | Qwen 3.8 Flash | 100 | 90% (90/100) | UKE Epoch 3 |
+| RAGFlow, BM25 and grep | MiniMax M3 | Unspecified | 91% | [InfiniFlow paper](https://arxiv.org/html/2610.41172v1#S8) |
+| haiku.rag v0.114.0 | Inkling-2-Mini | 822 | 90.88% | [Project benchmark](https://ggozad.github.io/haiku.rag/benchmarks/#frames) |
+| FRAMES paper, multi-step retrieval | Gemini 1.5 Pro | 824 | 66% | [Original FRAMES paper](https://aclanthology.org/2025.naacl-long.243/) |
+
+The three UKE configurations used the same 100 previously evaluated questions, the same initial retrieval, and blind grading. The external scores come from separate studies. A head-to-head comparison would require the same questions, corpus, answer model, and grading protocol.
 
 ## Documentation
 
