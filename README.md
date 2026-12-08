@@ -37,7 +37,7 @@ For semantic or hybrid search, configure a running OpenAI-compatible BGE-M3 embe
 
 - **300-document Markdown pilot.** All 300 stored version hashes matched the original files. The audit verified exact source spans and quotation text for all 881 extracted claim candidates. Claim interpretation and attribution still require review. [Pilot report](docs/acceptance/stage7.md)
 - **Held-out passage retrieval.** Across 22 answerable questions with 23 expected evidence passages, top-five hybrid search retrieved 19 of 23 passages for Russian queries and 21 of 23 for Arabic queries against the same Arabic corpus. Median hybrid query time in that pilot was 0.74 seconds, including CLI startup. [Pilot report](docs/acceptance/stage7.md)
-- **FRAMES question answering.** UKE answered 90 of 100 questions correctly using two Wikipedia-derived Markdown corpora. An experimental run with supplemental HippoRAG 2 retrieval scored 92 of 100 on the same questions. Each setup had one scored run, so the difference does not establish a repeatable improvement. [UKE run](docs/acceptance/frames-final-reading.md) · [Graph experiment](docs/acceptance/frames-hipporag2.md)
+- **FRAMES question answering (Epoch 3).** Optimized UKE answered **93 of 100** questions correctly. On the same questions, UKE with supplemental lexical passages scored 92 of 100 and UKE with supplemental HippoRAG 2 passages scored 90 of 100. All three configurations used the same reader and blind grading. The questions had been used in earlier evaluations.
 
 ## Documentation
 
