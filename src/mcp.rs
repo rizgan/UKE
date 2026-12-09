@@ -9,10 +9,16 @@ use crate::evidence;
 use crate::hybrid_search::{self, SearchMode};
 use crate::search::SearchFilters;
 use crate::surreal::SurrealHttp;
-use anyhow::{bail, Context, Result};
-use serde_json::{json, Value};
+use anyhow::{Context, Result, bail};
+use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Write};
 use std::sync::Arc;
+
+#[path = "multihop.rs"]
+mod multihop;
+
+#[path = "reader_context.rs"]
+mod reader_context;
 
 pub const PROTOCOL_VERSION: &str = "2025-03-26";
 pub const SERVER_NAME: &str = "uke";
@@ -29,7 +35,7 @@ pub fn tool_defs() -> Value {
     json!([
         {
             "name": "search_corpus",
-            "description": "Search the allowlisted corpus (lexical|semantic|hybrid). Returns ranked hits with exact quote_uri, byte spans, context, and optional fusion ranks. Does not invent citations.",
+            "description": "Search the allowlisted corpus (lexical|semantic|hybrid). Returns reader_context (selected passages for answering, up to 1600 tokens) and ranked hits with exact quote_uri, byte spans, context, and optional fusion ranks. Does not invent citations.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -37,6 +43,8 @@ pub fn tool_defs() -> Value {
                     "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 5},
                     "mode": {"type": "string", "enum": ["lexical", "semantic", "hybrid"], "default": "lexical"},
                     "language": {"type": "string", "enum": ["all", "ar", "ru"], "default": "all"},
+                    "task": {"type": "string", "enum": ["search", "multi_hop", "verify"], "default": "search", "description": "Choose multi_hop only for explicit multi-hop question answering; verify uses single retrieval."},
+                    "reader_anchor_count": {"type": "integer", "enum": [3, 6], "default": 6, "description": "Maximum initial ranked passages used to build reader_context."},
                     "archive_id": {"type": "string", "description": "Optional archive filter."}
                 },
                 "required": ["query"],
@@ -251,7 +259,20 @@ fn require_str<'a>(args: &'a Value, key: &str) -> Result<&'a str> {
 }
 
 fn opt_str<'a>(args: &'a Value, key: &str) -> Option<&'a str> {
-    args.get(key).and_then(|v| v.as_str()).filter(|s| !s.is_empty())
+    args.get(key)
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+}
+
+fn reader_anchor_count(args: &Value) -> Result<usize> {
+    match args.get("reader_anchor_count") {
+        None => Ok(6),
+        Some(value) => match value.as_u64() {
+            Some(3) => Ok(3),
+            Some(6) => Ok(6),
+            _ => anyhow::bail!("reader_anchor_count must be an integer equal to 3 or 6"),
+        },
+    }
 }
 
 fn opt_usize(args: &Value, key: &str, default: usize) -> usize {
@@ -288,7 +309,12 @@ pub async fn handle_message(state: &McpState, msg: Value) -> Option<Value> {
         Some(m) => m,
         None => {
             let id = msg.get("id").cloned().unwrap_or(Value::Null);
-            return Some(err_result(&id, -32600, "Invalid Request: method required", None));
+            return Some(err_result(
+                &id,
+                -32600,
+                "Invalid Request: method required",
+                None,
+            ));
         }
     };
 
@@ -341,7 +367,7 @@ pub async fn handle_message(state: &McpState, msg: Value) -> Option<Value> {
                         -32602,
                         "Invalid params: tools/call requires name",
                         None,
-                    ))
+                    ));
                 }
             };
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
@@ -370,14 +396,94 @@ pub async fn handle_message(state: &McpState, msg: Value) -> Option<Value> {
     }
 }
 
+fn multi_hop_task(args: &Value) -> Result<bool> {
+    match args.get("task").map(Value::as_str) {
+        None | Some(Some("search" | "verify")) => Ok(false),
+        Some(Some("multi_hop")) => Ok(true),
+        _ => anyhow::bail!("task must be search, multi_hop, or verify"),
+    }
+}
+
+async fn followup_search(
+    state: &McpState,
+    question: &str,
+    filters: &SearchFilters,
+    lang: &str,
+    limit: usize,
+    payload: &mut Value,
+) {
+    if std::env::var_os("UKE_FOLLOWUP_PYTHON").is_none() {
+        payload["retrieval"] = json!({"status": "disabled"});
+        return;
+    }
+    let first = &payload["reader_context"];
+    let mut routing = multihop::worker(
+        "generate",
+        json!({"question": question, "first": first["passages"]}),
+        47,
+    )
+    .await
+    .unwrap_or_else(|_| json!({"status": "generator_unavailable"}));
+    if routing["status"] == "query" {
+        let cfg = &state.cfg;
+        let db = state.db.as_ref();
+        let selection = async {
+            let query = routing["query"]
+                .as_str()
+                .context("missing follow-up query")?;
+            let resp = tokio::time::timeout(std::time::Duration::from_secs(30), async {
+                let resp = hybrid_search::search_quiet(
+                    db,
+                    cfg,
+                    query,
+                    limit,
+                    filters,
+                    &state.aliases,
+                    SearchMode::Lexical,
+                    None,
+                    &cfg.embed_model_sha256,
+                )
+                .await?;
+                reader_context::build(db, &cfg.corpus_id, query, &resp.hits, lang, 6).await
+            })
+            .await??;
+            let selected = multihop::worker(
+                "pack",
+                json!({
+                    "question": question, "query": query,
+                    "first": first["passages"], "second": resp["passages"],
+                }),
+                10,
+            )
+            .await?;
+            multihop::install_selection(first, &resp, selected)
+        }
+        .await;
+        routing["status"] = json!(match selection {
+            Ok(Some(context)) => {
+                payload["reader_context"] = context;
+                "joint"
+            }
+            Ok(None) => "reservation_no_op",
+            Err(_) => "supplemental_error",
+        });
+    }
+    payload["retrieval"] = routing;
+}
+
 async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> {
     let db = state.db.as_ref();
     let cfg = &state.cfg;
     match name {
         "search_corpus" => {
             let query = require_str(args, "query")?;
-            let limit = opt_usize(args, "limit", 5).clamp(1, 50);
+            let multi_hop = multi_hop_task(args)?;
+            let anchor_count = reader_anchor_count(args)?;
+            let limit = opt_usize(args, "limit", if multi_hop { 20 } else { 5 }).clamp(1, 50);
             let mode = SearchMode::parse(opt_str(args, "mode").unwrap_or("lexical"))?;
+            if multi_hop && (!matches!(mode, SearchMode::Lexical) || anchor_count != 6) {
+                anyhow::bail!("multi_hop requires lexical mode and six reader anchors");
+            }
             let lang = opt_str(args, "language").unwrap_or("all");
             let archive = opt_str(args, "archive_id");
             let filters = SearchFilters {
@@ -408,7 +514,15 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
                 &cfg.embed_model_sha256,
             )
             .await?;
-            Ok(serde_json::to_value(resp)?)
+            let context =
+                reader_context::build(db, &cfg.corpus_id, query, &resp.hits, lang, anchor_count)
+                    .await?;
+            let mut payload = serde_json::to_value(resp)?;
+            payload["reader_context"] = context;
+            if multi_hop {
+                followup_search(state, query, &filters, lang, limit, &mut payload).await;
+            }
+            Ok(payload)
         }
         "open_quote" => {
             let uri = require_str(args, "quote_uri")?;
@@ -420,8 +534,7 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             let archive = opt_str(args, "archive_id");
             let status = opt_str(args, "status").unwrap_or("all");
             let limit = opt_usize(args, "limit", 50).clamp(1, 500);
-            let items =
-                chapter::list_candidate_rows(db, cfg, archive, Some(status), limit).await?;
+            let items = chapter::list_candidate_rows(db, cfg, archive, Some(status), limit).await?;
             Ok(json!({
                 "corpus_id": cfg.corpus_id,
                 "count": items.len(),
@@ -459,8 +572,7 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             if refs.is_empty() {
                 bail!("refs must contain at least one verified quote/claim/event reference");
             }
-            chapter::upsert_sentence(db, cfg, chapter_id, title, ordinal, text_ru, kind, refs)
-                .await
+            chapter::upsert_sentence(db, cfg, chapter_id, title, ordinal, text_ru, kind, refs).await
         }
         "chapter_render" => {
             let chapter_id = require_str(args, "chapter_id")?;
@@ -522,12 +634,9 @@ fn encode_response(resp: &Value, framing: ResponseFraming) -> Result<Vec<u8>> {
             out.push(b'\n');
             Ok(out)
         }
-        ResponseFraming::ContentLength => Ok(format!(
-            "Content-Length: {}\r\n\r\n{}",
-            body.as_bytes().len(),
-            body
-        )
-        .into_bytes()),
+        ResponseFraming::ContentLength => {
+            Ok(format!("Content-Length: {}\r\n\r\n{}", body.as_bytes().len(), body).into_bytes())
+        }
     }
 }
 
@@ -617,6 +726,42 @@ pub async fn handle_line(state: &McpState, line: &str) -> Option<Value> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn only_explicit_multi_hop_selects_followup() {
+        assert!(!multi_hop_task(&json!({})).unwrap());
+        for task in ["search", "verify"] {
+            assert!(!multi_hop_task(&json!({"task": task})).unwrap());
+        }
+        assert!(multi_hop_task(&json!({"task": "multi_hop"})).unwrap());
+        for bad in [json!("answer"), json!(null), json!(true)] {
+            assert!(multi_hop_task(&json!({"task": bad})).is_err());
+        }
+    }
+
+    #[test]
+    fn reader_anchor_count_accepts_only_three_or_six() {
+        for (args, expected) in [
+            (serde_json::json!({}), 6),
+            (serde_json::json!({"reader_anchor_count": 3}), 3),
+            (serde_json::json!({"reader_anchor_count": 6}), 6),
+        ] {
+            assert_eq!(super::reader_anchor_count(&args).unwrap(), expected);
+        }
+        for invalid in [
+            serde_json::json!(0),
+            serde_json::json!(4),
+            serde_json::json!(-1),
+            serde_json::json!(3.0),
+            serde_json::json!("3"),
+            serde_json::Value::Null,
+        ] {
+            assert!(
+                super::reader_anchor_count(&serde_json::json!({"reader_anchor_count": invalid}))
+                    .is_err()
+            );
+        }
+    }
+
     use super::*;
 
     fn dummy_state() -> McpState {
