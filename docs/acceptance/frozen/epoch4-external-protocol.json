@@ -1,0 +1,2604 @@
+{
+  "schema": "uke.epoch4.external_protocol.v1",
+  "stage": "4.0",
+  "purpose": "Lightweight preregistration of external benchmark configurations before first runs; no scores in this artifact.",
+  "frozen_at": "2026-12-06T18:37:04+00:00",
+  "plan_reference": "docs/superpowers/plans/frames-epoch4.md",
+  "product_snapshot_id": "f36abe612ab7b96e8057108136a947650e65119ce5aafae8b737f62b550b7651",
+  "design_bundle_exclusion_pins": {
+    "epoch4-source-locators.json": "a2089fb3710dacf261b36e77bf4acceecc905de78403a0473d715c9c6c57022e",
+    "epoch4-primary.zip": "d23a6397f3602a1f2aca444f2628955a8b717802b8cdcebe8ea2b47d97c1ff3d",
+    "epoch4-control/native-gold.json": "79af0b05818084d3fd1f905e9ec530bac9f5e9d4d5608da67917e49719c0d9b4",
+    "epoch4-control/source-groups.json": "a1c7b579a5f7033573282b16032bc36978c2c02127ed7eac8d749362fec814ac"
+  },
+  "constraints_4_0": {
+    "no_benchmark_runs": true,
+    "no_paid_model_calls": true,
+    "no_large_downloads": true,
+    "implementation_deferred": "Later epochs implement harnesses; this file fixes sampling, metrics, and baseline system configuration only."
+  },
+  "uke_baseline_configuration": {
+    "reference": "docs/acceptance/frozen/epoch4-baseline.json",
+    "product_binary_sha256": "8b99bd90b86f2acae9c8b0a99516c177eef6da9534fbfb4198af94f8a2a18d98",
+    "reader": {
+      "entrypoint": "python -m uke_reader",
+      "transport_default": "codex",
+      "model_default": "gpt-6-luna",
+      "research_mode_default": "open",
+      "closed_stops_before_inference": true,
+      "openrouter_requires_explicit_transport_and_credentials": true,
+      "uke_cli_search": {
+        "mode": "lexical",
+        "lang": "all",
+        "limit": 12
+      }
+    },
+    "research_gate": {
+      "closed_stops_before_inference": true,
+      "note": "Live closed research stops before inference; external reader benchmarks run only under explicit open-research consent when scheduled."
+    },
+    "retrieval_defaults_for_reader_benchmarks": {
+      "mode": "lexical",
+      "lang": "all",
+      "hits_per_query": 12,
+      "neighbor_read_same_document": true
+    },
+    "retrieval_defaults_for_beir": {
+      "mode": "lexical",
+      "aggregate": "max_paragraph_score_per_document",
+      "reader_invoked": false
+    }
+  },
+  "statistics": {
+    "paired_bootstrap_seed": 42,
+    "paired_bootstrap_resamples": 10000,
+    "confirmatory_sequence": [
+      "musique_full_supporting_paragraph_f1",
+      "scifact_joint_label_evidence"
+    ],
+    "note": "Other benchmarks are engineering gates, not pooled into a single cross-domain score."
+  },
+  "benchmarks": {
+    "hipe_2022_newspaper": {
+      "owners": [
+        "HIPE shared task organizers / impresso consortium"
+      ],
+      "upstream": {
+        "repository": "https://github.com/hipe-eval/HIPE-2022-data",
+        "dataset_alias": "hipe2020",
+        "languages_planned": [
+          "en",
+          "fr"
+        ],
+        "document_type": "historical_newspaper",
+        "release_pin": null
+      },
+      "license": {
+        "verified_upstream": true,
+        "name": "CC BY-NC-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "note": "HIPE-2022 umbrella license per upstream README; hipe2020 newspaper splits."
+      },
+      "sample": {
+        "target_documents": 100,
+        "max_documents": 100,
+        "group_unit": "document",
+        "selection_order": "document_id ascending after stratified en/fr quota; exact IDs fixed when HIPE checkout is authorized",
+        "id_mapping": "HIPE document id -> UKE version id via adapter manifest at import"
+      },
+      "metrics": {
+        "primary": "strict_micro_f1",
+        "entity_types": [
+          "PER",
+          "LOC",
+          "ORG"
+        ],
+        "diagnostic": [
+          "ocr_token_alignment_misses_as_fp",
+          "name_variant_breakdown"
+        ],
+        "span_rule": "Preserve OCR token index to imported UTF-8 span map; missed alignments count as errors."
+      },
+      "local_assets": {
+        "status": "unavailable_pending_prep_authorization",
+        "path": null,
+        "reason": "No HIPE-2022-data checkout under repo tmp or frozen at freeze time."
+      },
+      "execution_status_4_0": {
+        "baseline_measured": false,
+        "candidate_measured": false,
+        "scope": "Preregister pilot up to 100 documents EN+FR; NER only, not historical fact checking."
+      }
+    },
+    "legalbench_rag": {
+      "owners": [
+        "ZeroEntropy (Nicholas Pipitone, Ghita Houir Alami)"
+      ],
+      "upstream": {
+        "repository": "https://github.com/zeroentropy-ai/legalbenchrag",
+        "paper": "https://arxiv.org/abs/2408.10343",
+        "data_distribution": "https://www.dropbox.com/scl/fo/r7xfa5i3hdsbxex1w6amw/AID389Olvtm-ZLTKAPrw6k4",
+        "release_pin": null
+      },
+      "license": {
+        "verified_upstream": false,
+        "name": null,
+        "note": "Composite benchmark depends on ContractNLI, CUAD, MAUD, PrivacyQA policies; not re-verified in-repo during 4.0 freeze."
+      },
+      "sample": {
+        "target_queries": 100,
+        "group_unit": "query",
+        "stratification": "By upstream sub-benchmark folder after download",
+        "selection_order": "stratum-major then stable query id ascending",
+        "id_mapping": "snippet corpus relative path + UTF-8 byte range -> UKE quote URI after import"
+      },
+      "metrics": {
+        "primary": [
+          "span_recall",
+          "span_precision"
+        ],
+        "retrieval_budget_chars": 4000,
+        "span_merge": "Merge overlapping predicted spans per document before coverage",
+        "encoding": "Gold character spans -> UTF-8 bytes -> openable imported markdown fragment"
+      },
+      "local_assets": {
+        "status": "unavailable_pending_prep_authorization",
+        "note": "contract-dev.json / contract-test.json in tmp/epoch4-inputs are ContractNLI extracts for epoch4 law cases, not LegalBench-RAG benchmark JSON.",
+        "contract_nli_dev_sha256": "310af7d661d2ab50ee3700169cef524c75f39fb296bbf5a515c229eb0f42e68e",
+        "contract_nli_test_sha256": "460267b56052a2dc5aead98eb35eadef9e6734d5723d37b4a9790e410f812387"
+      },
+      "execution_status_4_0": {
+        "baseline_measured": false,
+        "candidate_measured": false,
+        "acceptance_gate_epoch": "4.3",
+        "gate": "Span recall must not decrease at fixed 4000-character return budget."
+      }
+    },
+    "scifact_dev": {
+      "owners": [
+        "Allen Institute for AI (SciFact)"
+      ],
+      "upstream": {
+        "dataset": "https://github.com/allenai/scifact",
+        "data_documentation": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "split": "claims_dev.jsonl + corpus.jsonl",
+        "release_pin": null
+      },
+      "license": {
+        "verified_upstream": false,
+        "name": null,
+        "note": "See upstream repository LICENSE; not byte-verified during 4.0 freeze."
+      },
+      "local_assets": {
+        "status": "present",
+        "inputs_root": "tmp/epoch4-inputs",
+        "files": {
+          "claims_dev.jsonl": {
+            "sha256": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
+            "claim_count": 300
+          },
+          "corpus.jsonl": {
+            "sha256": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+            "document_count": 5183
+          },
+          "scifact.tar.gz": {
+            "sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+            "note": "Archive present; jsonl files above authoritative for freeze."
+          }
+        }
+      },
+      "exclusion_audit": {
+        "sources": [
+          "docs/acceptance/frozen/epoch4-control/native-gold.json",
+          "docs/acceptance/frozen/epoch4-control/medicine.json",
+          "docs/acceptance/frozen/epoch4-control/source-groups.json"
+        ],
+        "excluded_claim_ids": [
+          1,
+          5,
+          13,
+          36,
+          48,
+          51,
+          53,
+          70,
+          94,
+          118,
+          124,
+          248,
+          249,
+          261,
+          268,
+          269,
+          410,
+          411,
+          439,
+          440,
+          507,
+          533,
+          597,
+          692,
+          693,
+          922
+        ],
+        "excluded_semantic_scholar_doc_ids": [
+          4983,
+          970012,
+          1122279,
+          1215116,
+          1568684,
+          1606628,
+          4414547,
+          4423559,
+          4883040,
+          5152028,
+          5956380,
+          6372244,
+          10697096,
+          11705328,
+          12779444,
+          12991445,
+          13734012,
+          14924526,
+          17077004,
+          24088502,
+          25742130,
+          30774694,
+          31715818,
+          36355784,
+          45638119
+        ],
+        "eligible_claim_count_after_exclusion": 270
+      },
+      "sample": {
+        "target_claims": 150,
+        "achieved_claims": 150,
+        "shortfall": 0,
+        "selection": {
+          "seed": 42,
+          "method": "Filter eligible dev claims; shuffle with random.Random(42); take min(150, len(eligible)); list sorted ascending by claim_id for evaluation."
+        },
+        "group_unit": "claim",
+        "group_key_rule": "doc:<min cited_doc_id or min evidence doc id>",
+        "frozen_claim_ids": [
+          3,
+          49,
+          50,
+          54,
+          56,
+          57,
+          72,
+          99,
+          100,
+          137,
+          142,
+          143,
+          179,
+          180,
+          183,
+          185,
+          208,
+          212,
+          213,
+          218,
+          219,
+          236,
+          239,
+          274,
+          279,
+          298,
+          350,
+          354,
+          384,
+          385,
+          386,
+          421,
+          436,
+          437,
+          475,
+          478,
+          491,
+          501,
+          508,
+          513,
+          516,
+          517,
+          528,
+          549,
+          554,
+          560,
+          569,
+          578,
+          587,
+          589,
+          593,
+          623,
+          628,
+          637,
+          641,
+          649,
+          700,
+          702,
+          715,
+          716,
+          718,
+          723,
+          728,
+          729,
+          742,
+          743,
+          744,
+          756,
+          759,
+          768,
+          781,
+          805,
+          811,
+          820,
+          821,
+          830,
+          831,
+          832,
+          839,
+          845,
+          852,
+          870,
+          903,
+          904,
+          911,
+          914,
+          921,
+          956,
+          957,
+          960,
+          982,
+          985,
+          1012,
+          1020,
+          1021,
+          1024,
+          1041,
+          1062,
+          1089,
+          1100,
+          1104,
+          1107,
+          1121,
+          1130,
+          1132,
+          1137,
+          1146,
+          1150,
+          1175,
+          1179,
+          1185,
+          1187,
+          1196,
+          1199,
+          1204,
+          1207,
+          1213,
+          1216,
+          1225,
+          1226,
+          1232,
+          1245,
+          1259,
+          1266,
+          1270,
+          1271,
+          1272,
+          1274,
+          1278,
+          1279,
+          1280,
+          1282,
+          1290,
+          1298,
+          1303,
+          1319,
+          1320,
+          1332,
+          1335,
+          1336,
+          1337,
+          1339,
+          1344,
+          1352,
+          1363,
+          1368,
+          1382,
+          1385,
+          1389,
+          1395
+        ],
+        "items": [
+          {
+            "order": 1,
+            "claim_id": 3,
+            "group_key": "doc:14717500",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=3",
+            "cited_doc_ids": [
+              14717500
+            ],
+            "evidence_doc_ids": [
+              14717500
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 2,
+            "claim_id": 49,
+            "group_key": "doc:5953485",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=49",
+            "cited_doc_ids": [
+              5953485
+            ],
+            "evidence_doc_ids": [
+              5953485
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 3,
+            "claim_id": 50,
+            "group_key": "doc:12580014",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=50",
+            "cited_doc_ids": [
+              12580014
+            ],
+            "evidence_doc_ids": [
+              12580014
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 4,
+            "claim_id": 54,
+            "group_key": "doc:49556906",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=54",
+            "cited_doc_ids": [
+              49556906
+            ],
+            "evidence_doc_ids": [
+              49556906
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 5,
+            "claim_id": 56,
+            "group_key": "doc:4709641",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=56",
+            "cited_doc_ids": [
+              4709641
+            ],
+            "evidence_doc_ids": [
+              4709641
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 6,
+            "claim_id": 57,
+            "group_key": "doc:4709641",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=57",
+            "cited_doc_ids": [
+              4709641
+            ],
+            "evidence_doc_ids": [
+              4709641
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 7,
+            "claim_id": 72,
+            "group_key": "doc:6076903",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=72",
+            "cited_doc_ids": [
+              6076903
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 8,
+            "claim_id": 99,
+            "group_key": "doc:18810195",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=99",
+            "cited_doc_ids": [
+              18810195
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 9,
+            "claim_id": 100,
+            "group_key": "doc:4381486",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=100",
+            "cited_doc_ids": [
+              4381486
+            ],
+            "evidence_doc_ids": [
+              4381486
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 10,
+            "claim_id": 137,
+            "group_key": "doc:26016929",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=137",
+            "cited_doc_ids": [
+              26016929
+            ],
+            "evidence_doc_ids": [
+              26016929
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 11,
+            "claim_id": 142,
+            "group_key": "doc:10582939",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=142",
+            "cited_doc_ids": [
+              10582939
+            ],
+            "evidence_doc_ids": [
+              10582939
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 12,
+            "claim_id": 143,
+            "group_key": "doc:10582939",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=143",
+            "cited_doc_ids": [
+              10582939
+            ],
+            "evidence_doc_ids": [
+              10582939
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 13,
+            "claim_id": 179,
+            "group_key": "doc:16322674",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=179",
+            "cited_doc_ids": [
+              16322674,
+              27123743,
+              23557241,
+              17450673
+            ],
+            "evidence_doc_ids": [
+              16322674,
+              17450673,
+              23557241,
+              27123743
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 14,
+            "claim_id": 180,
+            "group_key": "doc:16966326",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=180",
+            "cited_doc_ids": [
+              16966326
+            ],
+            "evidence_doc_ids": [
+              16966326
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 15,
+            "claim_id": 183,
+            "group_key": "doc:12827098",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=183",
+            "cited_doc_ids": [
+              12827098
+            ],
+            "evidence_doc_ids": [
+              12827098
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 16,
+            "claim_id": 185,
+            "group_key": "doc:18340282",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=185",
+            "cited_doc_ids": [
+              18340282
+            ],
+            "evidence_doc_ids": [
+              18340282
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 17,
+            "claim_id": 208,
+            "group_key": "doc:13519661",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=208",
+            "cited_doc_ids": [
+              13519661
+            ],
+            "evidence_doc_ids": [
+              13519661
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 18,
+            "claim_id": 212,
+            "group_key": "doc:22038539",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=212",
+            "cited_doc_ids": [
+              22038539
+            ],
+            "evidence_doc_ids": [
+              22038539
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 19,
+            "claim_id": 213,
+            "group_key": "doc:13625993",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=213",
+            "cited_doc_ids": [
+              13625993
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 20,
+            "claim_id": 218,
+            "group_key": "doc:21366394",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=218",
+            "cited_doc_ids": [
+              21366394
+            ],
+            "evidence_doc_ids": [
+              21366394
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 21,
+            "claim_id": 219,
+            "group_key": "doc:21366394",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=219",
+            "cited_doc_ids": [
+              21366394
+            ],
+            "evidence_doc_ids": [
+              21366394
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 22,
+            "claim_id": 236,
+            "group_key": "doc:4388470",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=236",
+            "cited_doc_ids": [
+              4388470
+            ],
+            "evidence_doc_ids": [
+              4388470
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 23,
+            "claim_id": 239,
+            "group_key": "doc:14079881",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=239",
+            "cited_doc_ids": [
+              14079881
+            ],
+            "evidence_doc_ids": [
+              14079881
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 24,
+            "claim_id": 274,
+            "group_key": "doc:11614737",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=274",
+            "cited_doc_ids": [
+              11614737
+            ],
+            "evidence_doc_ids": [
+              11614737
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 25,
+            "claim_id": 279,
+            "group_key": "doc:14376683",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=279",
+            "cited_doc_ids": [
+              14376683
+            ],
+            "evidence_doc_ids": [
+              14376683
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 26,
+            "claim_id": 298,
+            "group_key": "doc:39381118",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=298",
+            "cited_doc_ids": [
+              39381118
+            ],
+            "evidence_doc_ids": [
+              39381118
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 27,
+            "claim_id": 350,
+            "group_key": "doc:16927286",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=350",
+            "cited_doc_ids": [
+              16927286
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 28,
+            "claim_id": 354,
+            "group_key": "doc:8774475",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=354",
+            "cited_doc_ids": [
+              8774475
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 29,
+            "claim_id": 384,
+            "group_key": "doc:13770184",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=384",
+            "cited_doc_ids": [
+              13770184
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 30,
+            "claim_id": 385,
+            "group_key": "doc:9767444",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=385",
+            "cited_doc_ids": [
+              9955779,
+              9767444
+            ],
+            "evidence_doc_ids": [
+              9955779
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 31,
+            "claim_id": 386,
+            "group_key": "doc:16495649",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=386",
+            "cited_doc_ids": [
+              16495649
+            ],
+            "evidence_doc_ids": [
+              16495649
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 32,
+            "claim_id": 421,
+            "group_key": "doc:11172205",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=421",
+            "cited_doc_ids": [
+              11172205
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 33,
+            "claim_id": 436,
+            "group_key": "doc:14637235",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=436",
+            "cited_doc_ids": [
+              14637235
+            ],
+            "evidence_doc_ids": [
+              14637235
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 34,
+            "claim_id": 437,
+            "group_key": "doc:18399038",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=437",
+            "cited_doc_ids": [
+              18399038
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 35,
+            "claim_id": 475,
+            "group_key": "doc:18678095",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=475",
+            "cited_doc_ids": [
+              18678095
+            ],
+            "evidence_doc_ids": [
+              18678095
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 36,
+            "claim_id": 478,
+            "group_key": "doc:14767844",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=478",
+            "cited_doc_ids": [
+              14767844
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 37,
+            "claim_id": 491,
+            "group_key": "doc:56893404",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=491",
+            "cited_doc_ids": [
+              56893404
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 38,
+            "claim_id": 501,
+            "group_key": "doc:17930286",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=501",
+            "cited_doc_ids": [
+              17930286
+            ],
+            "evidence_doc_ids": [
+              17930286
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 39,
+            "claim_id": 508,
+            "group_key": "doc:13980338",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=508",
+            "cited_doc_ids": [
+              13980338
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 40,
+            "claim_id": 513,
+            "group_key": "doc:13230773",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=513",
+            "cited_doc_ids": [
+              13230773
+            ],
+            "evidence_doc_ids": [
+              13230773
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 41,
+            "claim_id": 516,
+            "group_key": "doc:29564505",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=516",
+            "cited_doc_ids": [
+              29564505
+            ],
+            "evidence_doc_ids": [
+              29564505
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 42,
+            "claim_id": 517,
+            "group_key": "doc:15663829",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=517",
+            "cited_doc_ids": [
+              15663829
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 43,
+            "claim_id": 528,
+            "group_key": "doc:5476778",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=528",
+            "cited_doc_ids": [
+              5476778
+            ],
+            "evidence_doc_ids": [
+              5476778
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 44,
+            "claim_id": 549,
+            "group_key": "doc:9433958",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=549",
+            "cited_doc_ids": [
+              9433958
+            ],
+            "evidence_doc_ids": [
+              9433958
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 45,
+            "claim_id": 554,
+            "group_key": "doc:1049501",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=554",
+            "cited_doc_ids": [
+              1049501
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 46,
+            "claim_id": 560,
+            "group_key": "doc:40096222",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=560",
+            "cited_doc_ids": [
+              40096222
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 47,
+            "claim_id": 569,
+            "group_key": "doc:23460562",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=569",
+            "cited_doc_ids": [
+              23460562
+            ],
+            "evidence_doc_ids": [
+              23460562
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 48,
+            "claim_id": 578,
+            "group_key": "doc:8764879",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=578",
+            "cited_doc_ids": [
+              8764879
+            ],
+            "evidence_doc_ids": [
+              8764879
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 49,
+            "claim_id": 587,
+            "group_key": "doc:16999023",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=587",
+            "cited_doc_ids": [
+              16999023
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 50,
+            "claim_id": 589,
+            "group_key": "doc:10984005",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=589",
+            "cited_doc_ids": [
+              10984005
+            ],
+            "evidence_doc_ids": [
+              10984005
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 51,
+            "claim_id": 593,
+            "group_key": "doc:19675911",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=593",
+            "cited_doc_ids": [
+              19675911
+            ],
+            "evidence_doc_ids": [
+              19675911
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 52,
+            "claim_id": 623,
+            "group_key": "doc:17000834",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=623",
+            "cited_doc_ids": [
+              17000834
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 53,
+            "claim_id": 628,
+            "group_key": "doc:24512064",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=628",
+            "cited_doc_ids": [
+              24512064
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 54,
+            "claim_id": 637,
+            "group_key": "doc:25649714",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=637",
+            "cited_doc_ids": [
+              25649714
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 55,
+            "claim_id": 641,
+            "group_key": "doc:5912283",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=641",
+            "cited_doc_ids": [
+              5912283,
+              31554917
+            ],
+            "evidence_doc_ids": [
+              5912283
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 56,
+            "claim_id": 649,
+            "group_key": "doc:12789595",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=649",
+            "cited_doc_ids": [
+              12789595
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 57,
+            "claim_id": 700,
+            "group_key": "doc:4350400",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=700",
+            "cited_doc_ids": [
+              4350400
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 58,
+            "claim_id": 702,
+            "group_key": "doc:4350400",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=702",
+            "cited_doc_ids": [
+              4350400
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 59,
+            "claim_id": 715,
+            "group_key": "doc:18421962",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=715",
+            "cited_doc_ids": [
+              18421962
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 60,
+            "claim_id": 716,
+            "group_key": "doc:18421962",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=716",
+            "cited_doc_ids": [
+              18421962
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 61,
+            "claim_id": 718,
+            "group_key": "doc:17587795",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=718",
+            "cited_doc_ids": [
+              17587795
+            ],
+            "evidence_doc_ids": [
+              17587795
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 62,
+            "claim_id": 723,
+            "group_key": "doc:5531479",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=723",
+            "cited_doc_ids": [
+              5531479
+            ],
+            "evidence_doc_ids": [
+              5531479
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 63,
+            "claim_id": 728,
+            "group_key": "doc:7521113",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=728",
+            "cited_doc_ids": [
+              7521113,
+              36444198
+            ],
+            "evidence_doc_ids": [
+              36444198
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 64,
+            "claim_id": 729,
+            "group_key": "doc:26851674",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=729",
+            "cited_doc_ids": [
+              26851674
+            ],
+            "evidence_doc_ids": [
+              26851674
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 65,
+            "claim_id": 742,
+            "group_key": "doc:32159283",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=742",
+            "cited_doc_ids": [
+              32159283
+            ],
+            "evidence_doc_ids": [
+              32159283
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 66,
+            "claim_id": 743,
+            "group_key": "doc:32159283",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=743",
+            "cited_doc_ids": [
+              32159283
+            ],
+            "evidence_doc_ids": [
+              32159283
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 67,
+            "claim_id": 744,
+            "group_key": "doc:8460275",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=744",
+            "cited_doc_ids": [
+              8460275
+            ],
+            "evidence_doc_ids": [
+              8460275
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 68,
+            "claim_id": 756,
+            "group_key": "doc:2831620",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=756",
+            "cited_doc_ids": [
+              2831620
+            ],
+            "evidence_doc_ids": [
+              2831620
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 69,
+            "claim_id": 759,
+            "group_key": "doc:1805641",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=759",
+            "cited_doc_ids": [
+              1805641
+            ],
+            "evidence_doc_ids": [
+              1805641
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 70,
+            "claim_id": 768,
+            "group_key": "doc:6421792",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=768",
+            "cited_doc_ids": [
+              6421792
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 71,
+            "claim_id": 781,
+            "group_key": "doc:24338780",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=781",
+            "cited_doc_ids": [
+              24338780
+            ],
+            "evidence_doc_ids": [
+              24338780
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 72,
+            "claim_id": 805,
+            "group_key": "doc:22180793",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=805",
+            "cited_doc_ids": [
+              22180793
+            ],
+            "evidence_doc_ids": [
+              22180793
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 73,
+            "claim_id": 811,
+            "group_key": "doc:19799455",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=811",
+            "cited_doc_ids": [
+              19799455
+            ],
+            "evidence_doc_ids": [
+              19799455
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 74,
+            "claim_id": 820,
+            "group_key": "doc:8646760",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=820",
+            "cited_doc_ids": [
+              8646760
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 75,
+            "claim_id": 821,
+            "group_key": "doc:8646760",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=821",
+            "cited_doc_ids": [
+              8646760
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 76,
+            "claim_id": 830,
+            "group_key": "doc:1897324",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=830",
+            "cited_doc_ids": [
+              1897324
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 77,
+            "claim_id": 831,
+            "group_key": "doc:1897324",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=831",
+            "cited_doc_ids": [
+              1897324
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 78,
+            "claim_id": 832,
+            "group_key": "doc:30303335",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=832",
+            "cited_doc_ids": [
+              30303335
+            ],
+            "evidence_doc_ids": [
+              30303335
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 79,
+            "claim_id": 839,
+            "group_key": "doc:1469751",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=839",
+            "cited_doc_ids": [
+              1469751
+            ],
+            "evidence_doc_ids": [
+              1469751
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 80,
+            "claim_id": 845,
+            "group_key": "doc:17741440",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=845",
+            "cited_doc_ids": [
+              17741440
+            ],
+            "evidence_doc_ids": [
+              17741440
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 81,
+            "claim_id": 852,
+            "group_key": "doc:13843341",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=852",
+            "cited_doc_ids": [
+              13843341
+            ],
+            "evidence_doc_ids": [
+              13843341
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 82,
+            "claim_id": 870,
+            "group_key": "doc:195689316",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=870",
+            "cited_doc_ids": [
+              195689316
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 83,
+            "claim_id": 903,
+            "group_key": "doc:10648422",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=903",
+            "cited_doc_ids": [
+              10648422
+            ],
+            "evidence_doc_ids": [
+              10648422
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 84,
+            "claim_id": 904,
+            "group_key": "doc:7370282",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=904",
+            "cited_doc_ids": [
+              7370282
+            ],
+            "evidence_doc_ids": [
+              7370282
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 85,
+            "claim_id": 911,
+            "group_key": "doc:11254556",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=911",
+            "cited_doc_ids": [
+              11254556
+            ],
+            "evidence_doc_ids": [
+              11254556
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 86,
+            "claim_id": 914,
+            "group_key": "doc:3203590",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=914",
+            "cited_doc_ids": [
+              3203590
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 87,
+            "claim_id": 921,
+            "group_key": "doc:1642727",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=921",
+            "cited_doc_ids": [
+              1642727
+            ],
+            "evidence_doc_ids": [
+              1642727
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 88,
+            "claim_id": 956,
+            "group_key": "doc:12956194",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=956",
+            "cited_doc_ids": [
+              12956194
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 89,
+            "claim_id": 957,
+            "group_key": "doc:123859",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=957",
+            "cited_doc_ids": [
+              123859
+            ],
+            "evidence_doc_ids": [
+              123859
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 90,
+            "claim_id": 960,
+            "group_key": "doc:8780599",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=960",
+            "cited_doc_ids": [
+              8780599
+            ],
+            "evidence_doc_ids": [
+              8780599
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 91,
+            "claim_id": 982,
+            "group_key": "doc:2988714",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=982",
+            "cited_doc_ids": [
+              2988714
+            ],
+            "evidence_doc_ids": [
+              2988714
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 92,
+            "claim_id": 985,
+            "group_key": "doc:6828370",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=985",
+            "cited_doc_ids": [
+              6828370
+            ],
+            "evidence_doc_ids": [
+              6828370
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 93,
+            "claim_id": 1012,
+            "group_key": "doc:9745001",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1012",
+            "cited_doc_ids": [
+              9745001
+            ],
+            "evidence_doc_ids": [
+              9745001
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 94,
+            "claim_id": 1020,
+            "group_key": "doc:9433958",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1020",
+            "cited_doc_ids": [
+              9433958
+            ],
+            "evidence_doc_ids": [
+              9433958
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 95,
+            "claim_id": 1021,
+            "group_key": "doc:9433958",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1021",
+            "cited_doc_ids": [
+              9433958
+            ],
+            "evidence_doc_ids": [
+              9433958
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 96,
+            "claim_id": 1024,
+            "group_key": "doc:5373138",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1024",
+            "cited_doc_ids": [
+              5373138
+            ],
+            "evidence_doc_ids": [
+              5373138
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 97,
+            "claim_id": 1041,
+            "group_key": "doc:16626264",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1041",
+            "cited_doc_ids": [
+              25254425,
+              16626264
+            ],
+            "evidence_doc_ids": [
+              25254425
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 98,
+            "claim_id": 1062,
+            "group_key": "doc:20381484",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1062",
+            "cited_doc_ids": [
+              20381484
+            ],
+            "evidence_doc_ids": [
+              20381484
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 99,
+            "claim_id": 1089,
+            "group_key": "doc:17628888",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1089",
+            "cited_doc_ids": [
+              17628888
+            ],
+            "evidence_doc_ids": [
+              17628888
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 100,
+            "claim_id": 1100,
+            "group_key": "doc:7662206",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1100",
+            "cited_doc_ids": [
+              7662206
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 101,
+            "claim_id": 1104,
+            "group_key": "doc:3898784",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1104",
+            "cited_doc_ids": [
+              3898784
+            ],
+            "evidence_doc_ids": [
+              3898784
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 102,
+            "claim_id": 1107,
+            "group_key": "doc:20532591",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1107",
+            "cited_doc_ids": [
+              20532591
+            ],
+            "evidence_doc_ids": [
+              20532591
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 103,
+            "claim_id": 1121,
+            "group_key": "doc:4456756",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1121",
+            "cited_doc_ids": [
+              4456756
+            ],
+            "evidence_doc_ids": [
+              4456756
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 104,
+            "claim_id": 1130,
+            "group_key": "doc:17997584",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1130",
+            "cited_doc_ids": [
+              17997584
+            ],
+            "evidence_doc_ids": [
+              17997584
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 105,
+            "claim_id": 1132,
+            "group_key": "doc:9283422",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1132",
+            "cited_doc_ids": [
+              33499189,
+              9283422
+            ],
+            "evidence_doc_ids": [
+              33499189
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 106,
+            "claim_id": 1137,
+            "group_key": "doc:33370",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1137",
+            "cited_doc_ids": [
+              33370
+            ],
+            "evidence_doc_ids": [
+              33370
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 107,
+            "claim_id": 1146,
+            "group_key": "doc:13906581",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1146",
+            "cited_doc_ids": [
+              13906581
+            ],
+            "evidence_doc_ids": [
+              13906581
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 108,
+            "claim_id": 1150,
+            "group_key": "doc:11369420",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1150",
+            "cited_doc_ids": [
+              11369420
+            ],
+            "evidence_doc_ids": [
+              11369420
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 109,
+            "claim_id": 1175,
+            "group_key": "doc:31272411",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1175",
+            "cited_doc_ids": [
+              31272411
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 110,
+            "claim_id": 1179,
+            "group_key": "doc:31272411",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1179",
+            "cited_doc_ids": [
+              31272411
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 111,
+            "claim_id": 1185,
+            "group_key": "doc:16737210",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1185",
+            "cited_doc_ids": [
+              16737210
+            ],
+            "evidence_doc_ids": [
+              16737210
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 112,
+            "claim_id": 1187,
+            "group_key": "doc:52873726",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1187",
+            "cited_doc_ids": [
+              52873726
+            ],
+            "evidence_doc_ids": [
+              52873726
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 113,
+            "claim_id": 1196,
+            "group_key": "doc:25649714",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1196",
+            "cited_doc_ids": [
+              25649714
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 114,
+            "claim_id": 1199,
+            "group_key": "doc:16760369",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1199",
+            "cited_doc_ids": [
+              16760369
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 115,
+            "claim_id": 1204,
+            "group_key": "doc:31141365",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1204",
+            "cited_doc_ids": [
+              31141365
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 116,
+            "claim_id": 1207,
+            "group_key": "doc:18909530",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1207",
+            "cited_doc_ids": [
+              18909530
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 117,
+            "claim_id": 1213,
+            "group_key": "doc:14407673",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1213",
+            "cited_doc_ids": [
+              14407673
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 118,
+            "claim_id": 1216,
+            "group_key": "doc:24142891",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1216",
+            "cited_doc_ids": [
+              24142891
+            ],
+            "evidence_doc_ids": [
+              24142891
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 119,
+            "claim_id": 1225,
+            "group_key": "doc:9650982",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1225",
+            "cited_doc_ids": [
+              9650982
+            ],
+            "evidence_doc_ids": [
+              9650982
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 120,
+            "claim_id": 1226,
+            "group_key": "doc:13777138",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1226",
+            "cited_doc_ids": [
+              13777138
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 121,
+            "claim_id": 1232,
+            "group_key": "doc:13905670",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1232",
+            "cited_doc_ids": [
+              13905670
+            ],
+            "evidence_doc_ids": [
+              13905670
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 122,
+            "claim_id": 1245,
+            "group_key": "doc:7662395",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1245",
+            "cited_doc_ids": [
+              7662395,
+              7662395
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 123,
+            "claim_id": 1259,
+            "group_key": "doc:24341590",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1259",
+            "cited_doc_ids": [
+              24341590
+            ],
+            "evidence_doc_ids": [
+              24341590
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 124,
+            "claim_id": 1266,
+            "group_key": "doc:37480103",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1266",
+            "cited_doc_ids": [
+              37480103
+            ],
+            "evidence_doc_ids": [
+              37480103
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 125,
+            "claim_id": 1270,
+            "group_key": "doc:13900610",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1270",
+            "cited_doc_ids": [
+              13900610
+            ],
+            "evidence_doc_ids": [
+              13900610
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 126,
+            "claim_id": 1271,
+            "group_key": "doc:13768432",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1271",
+            "cited_doc_ids": [
+              13768432
+            ],
+            "evidence_doc_ids": [
+              13768432
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 127,
+            "claim_id": 1272,
+            "group_key": "doc:17081238",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1272",
+            "cited_doc_ids": [
+              17081238
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 128,
+            "claim_id": 1274,
+            "group_key": "doc:4406819",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1274",
+            "cited_doc_ids": [
+              12428814,
+              27731651,
+              4406819
+            ],
+            "evidence_doc_ids": [
+              4406819
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 129,
+            "claim_id": 1278,
+            "group_key": "doc:11335781",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1278",
+            "cited_doc_ids": [
+              11335781
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 130,
+            "claim_id": 1279,
+            "group_key": "doc:11335781",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1279",
+            "cited_doc_ids": [
+              11335781
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 131,
+            "claim_id": 1280,
+            "group_key": "doc:4387784",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1280",
+            "cited_doc_ids": [
+              4387784
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 132,
+            "claim_id": 1282,
+            "group_key": "doc:23649163",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1282",
+            "cited_doc_ids": [
+              23649163
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 133,
+            "claim_id": 1290,
+            "group_key": "doc:4687948",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1290",
+            "cited_doc_ids": [
+              4687948
+            ],
+            "evidence_doc_ids": [
+              4687948
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 134,
+            "claim_id": 1298,
+            "group_key": "doc:11718220",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1298",
+            "cited_doc_ids": [
+              11718220
+            ],
+            "evidence_doc_ids": [
+              11718220
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 135,
+            "claim_id": 1303,
+            "group_key": "doc:12631697",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1303",
+            "cited_doc_ids": [
+              12631697
+            ],
+            "evidence_doc_ids": [
+              12631697
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 136,
+            "claim_id": 1319,
+            "group_key": "doc:16284655",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1319",
+            "cited_doc_ids": [
+              16284655
+            ],
+            "evidence_doc_ids": [
+              16284655
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 137,
+            "claim_id": 1320,
+            "group_key": "doc:16284655",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1320",
+            "cited_doc_ids": [
+              16284655
+            ],
+            "evidence_doc_ids": [
+              16284655
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 138,
+            "claim_id": 1332,
+            "group_key": "doc:5304891",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1332",
+            "cited_doc_ids": [
+              5304891
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 139,
+            "claim_id": 1335,
+            "group_key": "doc:27910499",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1335",
+            "cited_doc_ids": [
+              27910499
+            ],
+            "evidence_doc_ids": [
+              27910499
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 140,
+            "claim_id": 1336,
+            "group_key": "doc:27910499",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1336",
+            "cited_doc_ids": [
+              27910499
+            ],
+            "evidence_doc_ids": [
+              27910499
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 141,
+            "claim_id": 1337,
+            "group_key": "doc:20231138",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1337",
+            "cited_doc_ids": [
+              20231138
+            ],
+            "evidence_doc_ids": [
+              20231138
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 142,
+            "claim_id": 1339,
+            "group_key": "doc:15482274",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1339",
+            "cited_doc_ids": [
+              15482274
+            ],
+            "evidence_doc_ids": [
+              15482274
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 143,
+            "claim_id": 1344,
+            "group_key": "doc:9559146",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1344",
+            "cited_doc_ids": [
+              9559146
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 144,
+            "claim_id": 1352,
+            "group_key": "doc:12885341",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1352",
+            "cited_doc_ids": [
+              12885341
+            ],
+            "evidence_doc_ids": [
+              12885341
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 145,
+            "claim_id": 1363,
+            "group_key": "doc:8290953",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1363",
+            "cited_doc_ids": [
+              8290953
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 146,
+            "claim_id": 1368,
+            "group_key": "doc:2425364",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1368",
+            "cited_doc_ids": [
+              2425364
+            ],
+            "evidence_doc_ids": [
+              2425364
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 147,
+            "claim_id": 1382,
+            "group_key": "doc:17755060",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1382",
+            "cited_doc_ids": [
+              17755060
+            ],
+            "evidence_doc_ids": [
+              17755060
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 148,
+            "claim_id": 1385,
+            "group_key": "doc:306006",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1385",
+            "cited_doc_ids": [
+              306006
+            ],
+            "evidence_doc_ids": [
+              306006
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 149,
+            "claim_id": 1389,
+            "group_key": "doc:23895668",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1389",
+            "cited_doc_ids": [
+              23895668
+            ],
+            "evidence_doc_ids": [
+              23895668
+            ],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          },
+          {
+            "order": 150,
+            "claim_id": 1395,
+            "group_key": "doc:17717391",
+            "upstream_locator": "scifact/claims_dev.jsonl:claim_id=1395",
+            "cited_doc_ids": [
+              17717391
+            ],
+            "evidence_doc_ids": [],
+            "uke_internal_id": null,
+            "note": "uke_internal_id assigned at corpus import (epoch >= 4.1); maps Semantic Scholar CorpusID doc_id from corpus.jsonl"
+          }
+        ],
+        "id_mapping": {
+          "claim_id": "SciFact claims_dev.jsonl id",
+          "document_id": "corpus.jsonl doc_id (Semantic Scholar CorpusID)",
+          "uke_internal_id": "Assigned on Surreal import (epoch >= 4.1)"
+        }
+      },
+      "metrics": {
+        "primary_local": "joint_correct_label_and_evidence_set_per_claim",
+        "rules": {
+          "support_or_contradict": "Correct polarity and full gold sentence set for at least one evidence document",
+          "insufficient_evidence": "Gold evidence empty requires insufficient_data verdict and empty prediction set",
+          "wrong_polarity_or_irrelevant_rationale": "Joint outcome incorrect"
+        },
+        "official_scifact_scorer": "Publish separately when harness exists",
+        "acceptance_gate_epoch": "4.4"
+      },
+      "execution_status_4_0": {
+        "baseline_measured": false,
+        "candidate_measured": false,
+        "scope": "Frozen IDs and checksums only; no reader run."
+      }
+    },
+    "musique_full": {
+      "owners": [
+        "Stony Brook NLP / MIT (MuSiQue authors)"
+      ],
+      "upstream": {
+        "repository": "https://github.com/StonyBrookNLP/musique",
+        "evaluator": "https://github.com/StonyBrookNLP/musique/blob/main/evaluate_v1.0.py",
+        "split": "full annotated dev/test per authorized download",
+        "release_pin": null
+      },
+      "license": {
+        "verified_upstream": false,
+        "name": null,
+        "note": "Upstream LICENSE not re-verified in-repo during 4.0 freeze."
+      },
+      "sample": {
+        "target_groups": 100,
+        "achieved_groups": null,
+        "group_unit": "question_group_with_answerable_and_unanswerable_variants_intact",
+        "selection_order": "Stable group id ascending after authorized prep",
+        "id_mapping": "musique paragraph id -> imported paragraph stable id"
+      },
+      "metrics": {
+        "primary": [
+          "answer_f1",
+          "supporting_paragraph_f1"
+        ],
+        "answerable_balanced_accuracy": true,
+        "mode": "provided_paragraphs_only_primary",
+        "abstain_mapping": "ABSTAIN -> predicted_answerable=false"
+      },
+      "local_assets": {
+        "status": "unavailable_pending_prep_authorization",
+        "path": null,
+        "reason": "No musique split under tmp/epoch4-inputs at freeze time."
+      },
+      "execution_status_4_0": {
+        "baseline_measured": false,
+        "candidate_measured": false,
+        "acceptance_gate_epoch": "4.3",
+        "gate": "Supporting paragraph F1 +3pp (bootstrap LB>0); answer F1 bootstrap LB >= -2pp vs baseline"
+      }
+    },
+    "beir_trec_covid_test": {
+      "owners": [
+        "BEIR authors; TREC-COVID organizers"
+      ],
+      "upstream": {
+        "beir_repository": "https://github.com/beir-cellar/beir",
+        "dataset": "trec-covid",
+        "split": "test",
+        "qrels": "test"
+      },
+      "license": {
+        "verified_upstream": false,
+        "note": "Per-dataset terms in BEIR table; not re-fetched during 4.0 freeze."
+      },
+      "corpus": {
+        "published_archive_md5": "ce62140cb23feb9becf6270d0d1fe6d1",
+        "local_sha256": null,
+        "document_count_full": 171332,
+        "topic_count": 50
+      },
+      "sample": {
+        "query_order": "topic_id ascending",
+        "document_order": "best paragraph score desc, then doc_id asc",
+        "nested_pilots": [
+          1000,
+          10000,
+          "full"
+        ],
+        "id_mapping": "BEIR doc_id -> UKE document version id on import"
+      },
+      "metrics": {
+        "retrieval": [
+          "ndcg@10",
+          "recall@100"
+        ],
+        "scale": [
+          "import_time",
+          "db_size",
+          "peak_rss",
+          "cold_p95",
+          "warm_p95"
+        ],
+        "repetitions": 3
+      },
+      "local_assets": {
+        "status": "unavailable_pending_prep_authorization",
+        "reason": "Full corpus absent locally; timing baselines deferred to 4.5."
+      },
+      "execution_status_4_0": {
+        "baseline_measured": false,
+        "candidate_measured": false,
+        "scope": "Configuration pin only at 4.0.",
+        "reference": {
+          "status": "budget_required_no_run",
+          "release": "BEIR trec-covid/test",
+          "archive_md5": "ce62140cb23feb9becf6270d0d1fe6d1",
+          "order": "query ID ascending; document ID ascending for ties and deterministic 1k/10k nested pilot subsets",
+          "qrels": "test",
+          "retrieval": "lexical, max paragraph score per document",
+          "scale": [
+            1000,
+            10000,
+            "full"
+          ],
+          "metrics": [
+            "nDCG@10",
+            "recall@100",
+            "peak RSS",
+            "cold/warm p95"
+          ],
+          "repetitions": 3
+        }
+      }
+    }
+  },
+  "unresolved_pins": [
+    {
+      "id": "hipe_release_tag",
+      "benchmark": "hipe_2022_newspaper",
+      "status": "unset"
+    },
+    {
+      "id": "legalbench_rag_dropbox_snapshot_sha256",
+      "benchmark": "legalbench_rag",
+      "status": "unset"
+    },
+    {
+      "id": "scifact_upstream_git_tag",
+      "benchmark": "scifact_dev",
+      "status": "unset",
+      "local_substitute": {
+        "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
+        "corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62"
+      }
+    },
+    {
+      "id": "musique_split_archive_sha256",
+      "benchmark": "musique_full",
+      "status": "unset"
+    },
+    {
+      "id": "beir_trec_covid_archive_sha256",
+      "benchmark": "beir_trec_covid_test",
+      "status": "unset",
+      "published_md5_from_beir_table": "ce62140cb23feb9becf6270d0d1fe6d1"
+    }
+  ],
+  "frames_overlap_note": "Public splits may overlap FRAMES-style corpora or pretraining; epoch4 design bundles already use ContractNLI and 26 SciFact dev claims. Frozen external SciFact subset excludes those claim IDs and medicine scifact source-group document families."
+}

@@ -1,0 +1,482 @@
+[
+  {
+    "id": "H87862209b",
+    "question": "Which body chooses the Speaker according to the quoted founding text?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 60-62",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "The actual Enumeration shall be made within three Years after the first Meeting of the Congress of the United States, and within every subsequent Term of ten Years, in such Manner as they shall by Law direct. The Number of Representatives shall not exceed one for every thirty Thousand, but each State shall have at Least one Representative; and until such enumeration shall be made, the State of New Hampshire shall be entitled to chuse three, Massachusetts eight, Rhode-Island and Providence Plantations one, Connecticut five, New-York six, New Jersey four, Pennsylvania eight, Delaware one, Maryland six, Virginia ten, North Carolina five, South Carolina five, and Georgia three.\nWhen vacancies happen in the Representation from any State, the Executive Authority thereof shall issue Writs of Election to fill such Vacancies.\nThe House of Representatives shall chuse their Speaker and other Officers; and shall have the sole Power of Impeachment."
+      }
+    ]
+  },
+  {
+    "id": "H015d2cd37",
+    "question": "In the reported exchange, did the founders deliberately choose to create a nation part slave and part free?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 23109-23115",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "it, forever? In the first place, I insist that our fathers did not make\nthis nation half slave and half free, or part slave and part free. I\ninsist that they found the institution of slavery existing here. They did\nnot make it so but they left it so because they knew of no way to get rid\nof it at that time. When Judge Douglas undertakes to say that, as a matter\nof choice, the fathers of the government made this nation part slave and\npart free, he assumes what is historically a falsehood. More than that:"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 23115-23121",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "part free, he assumes what is historically a falsehood. More than that:\nwhen the fathers of the government cut off the source of slavery by the\nabolition of the slave-trade, and adopted a system of restricting it from\nthe new Territories where it had not existed, I maintain that they placed\nit where they understood, and all sensible men understood, it was in\nthe course of ultimate extinction; and when Judge Douglas asks me why it\ncannot continue as our fathers made it, I ask him why he and his friends"
+      }
+    ]
+  },
+  {
+    "id": "He258c22ca",
+    "question": "What do the provisions say about an original presidential term and the later ceiling on number of elections?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 124-126",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Article. II.\nSection. 1.\nThe executive Power shall be vested in a President of the United States of America. He shall hold his Office during the Term of four Years, and, together with the Vice President, chosen for the same Term, be elected, as follows"
+      },
+      {
+        "id": "S2",
+        "locator": "amendments.txt lines 135-140",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XXII\nPassed by Congress March 21, 1947. Ratified February 27, 1951.\nSection 1.\nNo person shall be elected to the office of the President more than twice, and no person who has held the office of President, or acted as President, for more than two years of a term to which some other person was elected President shall be elected to the office of the President more than once. But this Article shall not apply to any person holding the office of President when this Article was proposed by the Congress, and shall not prevent any person who may be holding the office of President, or acting as President, during the term within which this Article becomes operative from holding the office of President or acting as President during the remainder of such term.\nSection 2.\nThis article shall be inoperative unless it shall have been ratified as an amendment to the Constitution by the legislatures of three-fourths of the several States within seven years from the date of its submission to the States by the Congress."
+      }
+    ]
+  },
+  {
+    "id": "H2c7962bb8",
+    "question": "How many presidential ballots were actually discarded in the first election conducted under this provision?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 52-56",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XII\nPassed by Congress December 9, 1803. Ratified June 15, 1804.\nNote:\nA portion of Article II, section 1 of the Constitution was superseded by the 12th amendment.\nThe Electors shall meet in their respective states and vote by ballot for President and Vice-President, one of whom, at least, shall not be an inhabitant of the same state with themselves; they shall name in their ballots the person voted for as President, and in distinct ballots the person voted for as Vice-President, and they shall make distinct lists of all persons voted for as President, and of all persons voted for as Vice-President, and of the number of votes for each, which lists they shall sign and certify, and transmit sealed to the seat of the government of the United States, directed to the President of the Senate; -- the President of the Senate shall, in the presence of the Senate and House of Representatives, open all the certificates and the votes shall then be counted; -- The person having the greatest number of votes for President, shall be the President, if such number be a majority of the whole number of Electors appointed; and if no person have such majority, then from the persons having the highest numbers not exceeding three on the list of those voted for as President, the House of Representatives shall choose immediately, by ballot, the President. But in choosing the President, the votes shall be taken by states, the representation from each state having one vote; a quorum for this purpose shall consist of a member or members from two-thirds of the states, and a majority of all the states shall be necessary to a choice. [And if the House of Representatives shall not choose a President whenever the right of choice shall devolve upon them, before the fourth day of March next following, then the Vice-President shall act as President, as in the case of the death or other constitutional disability of the President. --]* The person having the greatest number of votes as Vice-President, shall be the Vice-President, if such number be a majority of the whole number of Electors appointed, and if no person have a majority, then from the two highest numbers on the list, the Senate shall choose the Vice-President; a quorum for the purpose shall consist of two-thirds of the whole number of Senators, and a majority of the whole number shall be necessary to a choice. But no person constitutionally ineligible to the office of President shall be eligible to that of Vice-President of the United States."
+      }
+    ]
+  },
+  {
+    "id": "H6cabb64df",
+    "question": "When was the annual meeting of Congress to start in the two texts, and when did their rules apply?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 74-78",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Section. 4.\nThe Times, Places and Manner of holding Elections for Senators and Representatives, shall be prescribed in each State by the Legislature thereof; but the Congress may at any time by Law make or alter such Regulations, except as to the Places of chusing Senators.\nThe Congress shall assemble at least once in every Year, and such Meeting shall be on\nthe first Monday in December\n, unless they shall by Law appoint a different Day."
+      },
+      {
+        "id": "S2",
+        "locator": "amendments.txt lines 111-118",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XX\nPassed by Congress March 2, 1932. Ratified January 23, 1933.\nNote:\nArticle I, section 4, of the Constitution was modified by section 2 of this amendment. In addition, a portion of the 12th amendment was superseded by section 3.\nSection 1.\nThe terms of the President and Vice President shall end at noon on the 20th day of January, and the terms of Senators and Representatives at noon on the 3d day of January, of the years in which such terms would have ended if this article had not been ratified; and the terms of their successors shall then begin.\nSection 2.\nThe Congress shall assemble at least once in every year, and such meeting shall begin at noon on the 3d day of January, unless they shall by law appoint a different day."
+      }
+    ]
+  },
+  {
+    "id": "He4beb75c3",
+    "question": "According to the two accounts reproduced in the argument, when had the Anderson assignment come into existence relative to the August election?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 4313-4321",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "effort to render my character infamous among my fellow citizens, was\nmanufactured at a certain lawyer's office in the town, printed at the\noffice of the Sangamon Journal, and found its way into the world some\ntime between two days just before the last election.\" Now turn to Mr.\nKeys' affidavit, in which you will find the following, viz.: \"I\ncertify that some time in May or the early part of June, 1837, I saw\nat Williams's corner a paper purporting to be an assignment from Joseph\nAnderson to James Adams, which assignment was signed by a mark to\nAnderson's name,\" etc. Now mark, if Keys saw the assignment on the last"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 4322-4328",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "of May or first of June, Gen. Adams tells a falsehood when he says\nit was manufactured just before the election, which was on the 7th of\nAugust; and if it was manufactured just before the election, Keys tells\na falsehood when he says he saw it on the last of May or first of\nJune. Either Keys or the General is irretrievably in for it; and in the\nGeneral's very condescending language, I say \"Let them settle it between\nthem.\""
+      }
+    ]
+  },
+  {
+    "id": "H1150c8d71",
+    "question": "Which individual drafted the exact phrasing of the Twenty-fourth Amendment's voting provision?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 148-153",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XXIV\nPassed by Congress August 27, 1962. Ratified January 23, 1964.\nSection 1.\nThe right of citizens of the United States to vote in any primary or other election for President or Vice President, for electors for President or Vice President, or for Senator or Representative in Congress, shall not be denied or abridged by the United States or any State by reason of failure to pay any poll tax or other tax.\nSection 2.\nThe Congress shall have power to enforce this article by appropriate legislation."
+      }
+    ]
+  },
+  {
+    "id": "H3eeed092e",
+    "question": "Did Texas always claim the Rio Grande as its western boundary according to the positions quoted in this speech?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 8796-8798",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "issue is equally incomprehensible. His next piece of evidence is that \"the\nRepublic of Texas always claimed this river [Rio Grande] as her western\nboundary.\" That is not true, in fact. Texas has claimed it, but she has"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 8798-8805",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "boundary.\" That is not true, in fact. Texas has claimed it, but she has\nnot always claimed it. There is at least one distinguished exception. Her\nState constitution the republic's most solemn and well-considered\nact, that which may, without impropriety, be called her last will and\ntestament, revoking all others-makes no such claim. But suppose she had\nalways claimed it. Has not Mexico always claimed the contrary? So that\nthere is but claim against claim, leaving nothing proved until we get back\nof the claims and find which has the better foundation. Though not in the"
+      }
+    ]
+  },
+  {
+    "id": "Hf6eef7dfa",
+    "question": "How do the original electoral ballots and the amended electoral ballots compare?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 125-129",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Section. 1.\nThe executive Power shall be vested in a President of the United States of America. He shall hold his Office during the Term of four Years, and, together with the Vice President, chosen for the same Term, be elected, as follows\nEach State shall appoint, in such Manner as the Legislature thereof may direct, a Number of Electors, equal to the whole Number of Senators and Representatives to which the State may be entitled in the Congress: but no Senator or Representative, or Person holding an Office of Trust or Profit under the United States, shall be appointed an Elector.\nThe Electors shall meet in their respective States, and vote by Ballot for two Persons, of whom one at least shall not be an Inhabitant of the same State with themselves. And they shall make a List of all the Persons voted for, and of the Number of Votes for each; which List they shall sign and certify, and transmit sealed to the Seat of the Government of the United States, directed to the President of the Senate. The President of the Senate shall, in the Presence of the Senate and House of Representatives, open all the Certificates, and the Votes shall then be counted. The Person having the greatest Number of Votes shall be the President, if such Number be a Majority of the whole Number of Electors appointed; and if there be more than one who have such Majority, and have an equal Number of Votes, then the House of Representatives shall immediately chuse by Ballot one of them for President; and if no Person have a Majority, then from the five highest on the List the said House shall in like Manner chuse the President. But in chusing the President, the Votes shall be taken by States, the Representation from each State having one Vote; A quorum for this Purpose shall consist of a Member or Members from two thirds of the States, and a Majority of all the States shall be necessary to a Choice. In every Case, after the Choice of the President, the Person having the greatest Number of Votes of the Electors shall be the Vice President. But if there should remain two or more who have equal Votes, the Senate shall chuse from them by Ballot the Vice President.\nThe Congress may determine the Time of chusing the Electors, and the Day on which they shall give their Votes; which Day shall be the same throughout the United States."
+      },
+      {
+        "id": "S2",
+        "locator": "amendments.txt lines 52-56",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XII\nPassed by Congress December 9, 1803. Ratified June 15, 1804.\nNote:\nA portion of Article II, section 1 of the Constitution was superseded by the 12th amendment.\nThe Electors shall meet in their respective states and vote by ballot for President and Vice-President, one of whom, at least, shall not be an inhabitant of the same state with themselves; they shall name in their ballots the person voted for as President, and in distinct ballots the person voted for as Vice-President, and they shall make distinct lists of all persons voted for as President, and of all persons voted for as Vice-President, and of the number of votes for each, which lists they shall sign and certify, and transmit sealed to the seat of the government of the United States, directed to the President of the Senate; -- the President of the Senate shall, in the presence of the Senate and House of Representatives, open all the certificates and the votes shall then be counted; -- The person having the greatest number of votes for President, shall be the President, if such number be a majority of the whole number of Electors appointed; and if no person have such majority, then from the persons having the highest numbers not exceeding three on the list of those voted for as President, the House of Representatives shall choose immediately, by ballot, the President. But in choosing the President, the votes shall be taken by states, the representation from each state having one vote; a quorum for this purpose shall consist of a member or members from two-thirds of the states, and a majority of all the states shall be necessary to a choice. [And if the House of Representatives shall not choose a President whenever the right of choice shall devolve upon them, before the fourth day of March next following, then the Vice-President shall act as President, as in the case of the death or other constitutional disability of the President. --]* The person having the greatest number of votes as Vice-President, shall be the Vice-President, if such number be a majority of the whole number of Electors appointed, and if no person have a majority, then from the two highest numbers on the list, the Senate shall choose the Vice-President; a quorum for the purpose shall consist of two-thirds of the whole number of Senators, and a majority of the whole number shall be necessary to a choice. But no person constitutionally ineligible to the office of President shall be eligible to that of Vice-President of the United States."
+      }
+    ]
+  },
+  {
+    "id": "H0f7070b57",
+    "question": "Under this constitutional text, who presides when the President is tried on impeachment?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 70-73",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "The Vice President of the United States shall be President of the Senate, but shall have no Vote, unless they be equally divided.\nThe Senate shall chuse their other Officers, and also a President pro tempore, in the Absence of the Vice President, or when he shall exercise the Office of President of the United States.\nThe Senate shall have the sole Power to try all Impeachments. When sitting for that Purpose, they shall be on Oath or Affirmation. When the President of the United States is tried, the Chief Justice shall preside: And no Person shall be convicted without the Concurrence of two thirds of the Members present.\nJudgment in Cases of Impeachment shall not extend further than to removal from Office, and disqualification to hold and enjoy any Office of honor, Trust or Profit under the United States: but the Party convicted shall nevertheless be liable and subject to Indictment, Trial, Judgment and Punishment, according to Law."
+      }
+    ]
+  },
+  {
+    "id": "H73e7df803",
+    "question": "What does the archival transcription record as the ratification date of Amendment XIX?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 107-110",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XIX\nPassed by Congress June 4, 1919. Ratified August 18, 1920.\nThe right of citizens of the United States to vote shall not be denied or abridged by the United States or by any State on account of sex.\nCongress shall have power to enforce this article by appropriate legislation."
+      }
+    ]
+  },
+  {
+    "id": "H8f43ffa12",
+    "question": "How do the two texts allocate the selection of US senators, and to which period does each apply?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 64-66",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "The Senate of the United States shall be composed of two Senators from each State,\nchosen by the Legislature\nthereof, for six Years; and each Senator shall have one Vote."
+      },
+      {
+        "id": "S2",
+        "locator": "amendments.txt lines 92-98",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XVII\nPassed by Congress May 13, 1912. Ratified April 8, 1913.\nNote:\nArticle I, section 3, of the Constitution was modified by the 17th amendment.\nThe Senate of the United States shall be composed of two Senators from each State, elected by the people thereof, for six years; and each Senator shall have one vote. The electors in each State shall have the qualifications requisite for electors of the most numerous branch of the State legislatures.\nWhen vacancies happen in the representation of any State in the Senate, the executive authority of such State shall issue writs of election to fill such vacancies: Provided, That the legislature of any State may empower the executive thereof to make temporary appointments until the people fill the vacancies by election as the legislature may direct.\nThis amendment shall not be so construed as to affect the election or term of any Senator chosen before it becomes valid as part of the Constitution."
+      }
+    ]
+  },
+  {
+    "id": "H8c10c676e",
+    "question": "What do Miller and his critic say happened to the same judgment in Sangamon Circuit Court?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 4570-4576",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "Court of Record is untrue. To one question he answers, \"Anderson brought\na suit against me before James Adams, then an acting justice of the\npeace in Sangamon County, before whom he obtained a judgment.\n\n\"Q.--Did you remove the same by injunction to the Sangamon Circuit\nCourt? Ans.--I did remove it.\"\n"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 4577-4585",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "Now mark--it is said he removed it by injunction. The word \"injunction\"\nin common language imports a command that some person or thing shall\nnot move or be removed; in law it has the same meaning. An injunction\nissuing out of chancery to a justice of the peace is a command to him to\nstop all proceedings in a named case until further orders. It is not an\norder to remove but to stop or stay something that is already moving.\nBesides this, the records of the Sangamon Circuit Court show that the\njudgment of which Miller swore was never removed into said Court by\ninjunction or otherwise."
+      }
+    ]
+  },
+  {
+    "id": "H9aceacf58",
+    "question": "What do the opposing speakers claim the quotations from the Chicago, Charleston and Galesburgh speeches show about double-dealing?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 23284-23289",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "live fifty centuries, for that matter, without having had one for either.\nI maintain that you may take Judge Douglas's quotations from my Chicago\nspeech, and from my Charleston speech, and the Galesburgh speech,--in his\nspeech of to-day,--and compare them over, and I am willing to trust them\nwith you upon his proposition that they show rascality or double-dealing.\nI deny that they do."
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 23289-23294",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "I deny that they do.\n\nThe Judge does not seem at all disposed to have peace, but I find he is\ndisposed to have a personal warfare with me. He says that my oath would\nnot be taken against the bare word of Charles H. Lanphier or Thomas L.\nHarris. Well, that is altogether a matter of opinion. It is certainly not"
+      }
+    ]
+  },
+  {
+    "id": "Hfc82dfc1a",
+    "question": "Do the two positions agree that the public demanded repeal of the Missouri Compromise?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 13295-13300",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "are now the champions of repeal. Why no necessity then for repeal? But\nstill later, when this very bill was first brought in, it contained\nno repeal. But, say they, because the people had demanded, or rather\ncommanded, the repeal, the repeal was to accompany the organization\nwhenever that should occur.\n"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 13301-13307",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "Now, I deny that the public ever demanded any such thing--ever repudiated\nthe Missouri Compromise, ever commanded its repeal. I deny it, and call\nfor the proof. It is not contended, I believe, that any such command has\never been given in express terms. It is only said that it was done in\nprinciple. The support of the Wilmot Proviso is the first fact mentioned\nto prove that the Missouri restriction was repudiated in principle, and\nthe second is the refusal to extend the Missouri line over the country"
+      }
+    ]
+  },
+  {
+    "id": "H678f9b5c5",
+    "question": "What do the two texts say about the manufacture of intoxicating liquor across the periods they describe?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 99-104",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XVIII\nPassed by Congress December 18, 1917. Ratified January 16, 1919. Repealed by amendment 21.\nSection 1.\nAfter one year from the ratification of this article the manufacture, sale, or transportation of intoxicating liquors within, the importation thereof into, or the exportation thereof from the United States and all territory subject to the jurisdiction thereof for beverage purposes is hereby prohibited.\nSection 2.\nThe Congress and the several States shall have concurrent power to enforce this article by appropriate legislation."
+      },
+      {
+        "id": "S2",
+        "locator": "amendments.txt lines 127-132",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XXI\nPassed by Congress February 20, 1933. Ratified December 5, 1933.\nSection 1.\nThe eighteenth article of amendment to the Constitution of the United States is hereby repealed.\nSection 2.\nThe transportation or importation into any State, Territory, or possession of the United States for delivery or use therein of intoxicating liquors, in violation of the laws thereof, is hereby prohibited."
+      }
+    ]
+  },
+  {
+    "id": "H6b5cb9fb1",
+    "question": "What exception does the Thirteenth Amendment text make for involuntary servitude?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 58-65",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XIII\nPassed by Congress January 31, 1865. Ratified December 6, 1865.\nNote:\nA portion of Article IV, section 2, of the Constitution was superseded by the 13th amendment.\nSection 1.\nNeither slavery nor involuntary servitude, except as a punishment for crime whereof the party shall have been duly convicted, shall exist within the United States, or any place subject to their jurisdiction.\nSection 2.\nCongress shall have power to enforce this article by appropriate legislation."
+      }
+    ]
+  },
+  {
+    "id": "Hb50f9c95f",
+    "question": "Which intention was ascribed to the Fremont campaign, and how did the speaker at Galena describe its intention?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 15599-15603",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "\nAUGUST 1, 1856.\n\nYou further charge us with being disunionists. If you mean that it is\nour aim to dissolve the Union, I for myself answer that it is untrue; for"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 15603-15610",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "our aim to dissolve the Union, I for myself answer that it is untrue; for\nthose who act with me I answer that it is untrue. Have you heard us assert\nthat as our aim? Do you really believe that such is our aim? Do you find\nit in our platform, our speeches, our conventions, or anywhere? If not,\nwithdraw the charge.\n\nBut you may say that, though it is not our aim, it will be the result\nif we succeed, and that we are therefore disunionists in fact. This is a"
+      }
+    ]
+  },
+  {
+    "id": "Hef8617e92",
+    "question": "How do the rules on apportionment of representation in these two historical versions compare?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 56-60",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Section. 2.\nThe House of Representatives shall be composed of Members chosen every second Year by the People of the several States, and the Electors in each State shall have the Qualifications requisite for Electors of the most numerous Branch of the State Legislature.\nNo Person shall be a Representative who shall not have attained to the Age of twenty five Years, and been seven Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State in which he shall be chosen.\nRepresentatives and direct Taxes shall be apportioned among the several States which may be included within this Union, according to their respective Numbers, which shall be determined by adding to the whole Number of free Persons, including those bound to Service for a Term of Years, and excluding Indians not taxed, three fifths of all other Persons.\nThe actual Enumeration shall be made within three Years after the first Meeting of the Congress of the United States, and within every subsequent Term of ten Years, in such Manner as they shall by Law direct. The Number of Representatives shall not exceed one for every thirty Thousand, but each State shall have at Least one Representative; and until such enumeration shall be made, the State of New Hampshire shall be entitled to chuse three, Massachusetts eight, Rhode-Island and Providence Plantations one, Connecticut five, New-York six, New Jersey four, Pennsylvania eight, Delaware one, Maryland six, Virginia ten, North Carolina five, South Carolina five, and Georgia three."
+      },
+      {
+        "id": "S2",
+        "locator": "amendments.txt lines 66-73",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XIV\nPassed by Congress June 13, 1866. Ratified July 9, 1868.\nNote:\nArticle I, section 2, of the Constitution was modified by section 2 of the 14th amendment.\nSection 1.\nAll persons born or naturalized in the United States, and subject to the jurisdiction thereof, are citizens of the United States and of the State wherein they reside. No State shall make or enforce any law which shall abridge the privileges or immunities of citizens of the United States; nor shall any State deprive any person of life, liberty, or property, without due process of law; nor deny to any person within its jurisdiction the equal protection of the laws.\nSection 2.\nRepresentatives shall be apportioned among the several States according to their respective numbers, counting the whole number of persons in each State, excluding Indians not taxed. But when the right to vote at any election for the choice of electors for President and Vice-President of the United States, Representatives in Congress, the Executive and Judicial officers of a State, or the members of the Legislature thereof, is denied to any of the male inhabitants of such State, being twenty-one years of age,* and citizens of the United States, or in any way abridged, except for participation in rebellion, or other crime, the basis of representation therein shall be reduced in the proportion which the number of such male citizens shall bear to the whole number of male citizens twenty-one years of age in such State."
+      }
+    ]
+  },
+  {
+    "id": "Ha074f03b5",
+    "question": "What do the texts say about the apportionment of direct taxes and taxation of income?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 110-116",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Section. 9.\nThe Migration or Importation of such Persons as any of the States now existing shall think proper to admit, shall not be prohibited by the Congress prior to the Year one thousand eight hundred and eight, but a Tax or duty may be imposed on such Importation, not exceeding ten dollars for each Person.\nThe Privilege of the Writ of Habeas Corpus shall not be suspended, unless when in Cases of Rebellion or Invasion the public Safety may require it.\nNo Bill of Attainder or ex post facto Law shall be passed.\nNo Capitation, or other direct, Tax shall be laid,\nunless in Proportion to the Census or enumeration herein before directed to be taken.\nNo Tax or Duty shall be laid on Articles exported from any State."
+      },
+      {
+        "id": "S2",
+        "locator": "amendments.txt lines 87-91",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XVI\nPassed by Congress July 2, 1909. Ratified February 3, 1913.\nNote:\nArticle I, section 9, of the Constitution was modified by amendment 16.\nThe Congress shall have power to lay and collect taxes on incomes, from whatever source derived, without apportionment among the several States, and without regard to any census or enumeration."
+      }
+    ]
+  },
+  {
+    "id": "Hc87235f3a",
+    "question": "How do the speakers' reported interpretations compare on whether the compromises of 1850 required repeal?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 13384-13386",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "But next it is said that the compromises of '50, and the ratification of\nthem by both political parties in '52, established a new principle which\nrequired the repeal of the Missouri Compromise. This again I deny. I deny"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 13386-13393",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "required the repeal of the Missouri Compromise. This again I deny. I deny\nit, and demand the proof. I have already stated fully what the compromises\nof '50 are. That particular part of those measures from which the virtual\nrepeal of the Missouri Compromise is sought to be inferred (for it is\nadmitted they contain nothing about it in express terms) is the provision\nin the Utah and New Mexico laws which permits them when they seek\nadmission into the Union as States to come in with or without slavery, as\nthey shall then see fit. Now I insist this provision was made for Utah"
+      }
+    ]
+  },
+  {
+    "id": "Hb439271c8",
+    "question": "Which named justice first issued a habeas writ under the quoted Federal Constitution?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 110-113",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Section. 9.\nThe Migration or Importation of such Persons as any of the States now existing shall think proper to admit, shall not be prohibited by the Congress prior to the Year one thousand eight hundred and eight, but a Tax or duty may be imposed on such Importation, not exceeding ten dollars for each Person.\nThe Privilege of the Writ of Habeas Corpus shall not be suspended, unless when in Cases of Rebellion or Invasion the public Safety may require it.\nNo Bill of Attainder or ex post facto Law shall be passed."
+      }
+    ]
+  },
+  {
+    "id": "Ha630bbb68",
+    "question": "How should one read the House and Senate powers in the impeachment process together?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 60-62",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "The actual Enumeration shall be made within three Years after the first Meeting of the Congress of the United States, and within every subsequent Term of ten Years, in such Manner as they shall by Law direct. The Number of Representatives shall not exceed one for every thirty Thousand, but each State shall have at Least one Representative; and until such enumeration shall be made, the State of New Hampshire shall be entitled to chuse three, Massachusetts eight, Rhode-Island and Providence Plantations one, Connecticut five, New-York six, New Jersey four, Pennsylvania eight, Delaware one, Maryland six, Virginia ten, North Carolina five, South Carolina five, and Georgia three.\nWhen vacancies happen in the Representation from any State, the Executive Authority thereof shall issue Writs of Election to fill such Vacancies.\nThe House of Representatives shall chuse their Speaker and other Officers; and shall have the sole Power of Impeachment."
+      },
+      {
+        "id": "S2",
+        "locator": "constitution.txt lines 70-73",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "The Vice President of the United States shall be President of the Senate, but shall have no Vote, unless they be equally divided.\nThe Senate shall chuse their other Officers, and also a President pro tempore, in the Absence of the Vice President, or when he shall exercise the Office of President of the United States.\nThe Senate shall have the sole Power to try all Impeachments. When sitting for that Purpose, they shall be on Oath or Affirmation. When the President of the United States is tried, the Chief Justice shall preside: And no Person shall be convicted without the Concurrence of two thirds of the Members present.\nJudgment in Cases of Impeachment shall not extend further than to removal from Office, and disqualification to hold and enjoy any Office of honor, Trust or Profit under the United States: but the Party convicted shall nevertheless be liable and subject to Indictment, Trial, Judgment and Punishment, according to Law."
+      }
+    ]
+  },
+  {
+    "id": "Hf1aea8041",
+    "question": "On what date did the first Senator elected under the revised wording take the oath of office?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 92-98",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XVII\nPassed by Congress May 13, 1912. Ratified April 8, 1913.\nNote:\nArticle I, section 3, of the Constitution was modified by the 17th amendment.\nThe Senate of the United States shall be composed of two Senators from each State, elected by the people thereof, for six years; and each Senator shall have one vote. The electors in each State shall have the qualifications requisite for electors of the most numerous branch of the State legislatures.\nWhen vacancies happen in the representation of any State in the Senate, the executive authority of such State shall issue writs of election to fill such vacancies: Provided, That the legislature of any State may empower the executive thereof to make temporary appointments until the people fill the vacancies by election as the legislature may direct.\nThis amendment shall not be so construed as to affect the election or term of any Senator chosen before it becomes valid as part of the Constitution."
+      }
+    ]
+  },
+  {
+    "id": "H512ba2e3d",
+    "question": "What positions are reported about whether Clay's existing land bill prevented a more favorable bill for the new states?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 7452-7457",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "to the Illinois farmer, who never wore, nor ever expects to wear, a\nsingle yard of British goods in his whole life. Another of their reasons\nis that by the passage and continuance of Mr. Clay's bill, we prevent\nthe passage of a bill which would give us more. This, if it were sound\nin itself, is waging destructive war with the former position; for if\nMr. Clay's bill impoverishes the treasury too much, what shall be said"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 7458-7465",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "of one that impoverishes it still more? But it is not sound in itself.\nIt is not true that Mr. Clay's bill prevents the passage of one more\nfavorable to us of the new States. Considering the strength and opposite\ninterest of the old States, the wonder is that they ever permitted one\nto pass so favorable as Mr. Clay's. The last twenty-odd years' efforts\nto reduce the price of the lands, and to pass graduation bills and\ncession bills, prove the assertion to be true; and if there were no\nexperience in support of it, the reason itself is plain. The States"
+      }
+    ]
+  },
+  {
+    "id": "Ha1fd27034",
+    "question": "Which minimum voting age appears in the supplied Twenty-sixth Amendment record?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 167-174",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XXVI\nPassed by Congress March 23, 1971. Ratified July 1, 1971.\nNote:\nAmendment 14, section 2, of the Constitution was modified by section 1 of the 26th amendment.\nSection 1.\nThe right of citizens of the United States, who are eighteen years of age or older, to vote shall not be denied or abridged by the United States or by any State on account of age.\nSection 2.\nThe Congress shall have power to enforce this article by appropriate legislation."
+      }
+    ]
+  },
+  {
+    "id": "H83c5ff6bb",
+    "question": "How do the passages about command of the armed forces and declaring war distribute the respective functions?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 99-106",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "To promote the Progress of Science and useful Arts, by securing for limited Times to Authors and Inventors the exclusive Right to their respective Writings and Discoveries;\nTo constitute Tribunals inferior to the supreme Court;\nTo define and punish Piracies and Felonies committed on the high Seas, and Offences against the Law of Nations;\nTo declare War, grant Letters of Marque and Reprisal, and make Rules concerning Captures on Land and Water;\nTo raise and support Armies, but no Appropriation of Money to that Use shall be for a longer Term than two Years;\nTo provide and maintain a Navy;\nTo make Rules for the Government and Regulation of the land and naval Forces;\nTo provide for calling forth the Militia to execute the Laws of the Union, suppress Insurrections and repel Invasions;"
+      },
+      {
+        "id": "S2",
+        "locator": "constitution.txt lines 133-136",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Before he enter on the Execution of his Office, he shall take the following Oath or Affirmation:—\"I do solemnly swear (or affirm) that I will faithfully execute the Office of President of the United States, and will to the best of my Ability, preserve, protect and defend the Constitution of the United States.\"\nSection. 2.\nThe President shall be Commander in Chief of the Army and Navy of the United States, and of the Militia of the several States, when called into the actual Service of the United States; he may require the Opinion, in writing, of the principal Officer in each of the executive Departments, upon any Subject relating to the Duties of their respective Offices, and he shall have Power to grant Reprieves and Pardons for Offences against the United States, except in Cases of Impeachment.\nHe shall have Power, by and with the Advice and Consent of the Senate, to make Treaties, provided two thirds of the Senators present concur; and he shall nominate, and by and with the Advice and Consent of the Senate, shall appoint Ambassadors, other public Ministers and Consuls, Judges of the supreme Court, and all other Officers of the United States, whose Appointments are not herein otherwise provided for, and which shall be established by Law: but the Congress may by Law vest the Appointment of such inferior Officers, as they think proper, in the President alone, in the Courts of Law, or in the Heads of Departments."
+      }
+    ]
+  },
+  {
+    "id": "H9c3fee22f",
+    "question": "How are age thresholds for elected members described in the two passages?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "constitution.txt lines 56-58",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Section. 2.\nThe House of Representatives shall be composed of Members chosen every second Year by the People of the several States, and the Electors in each State shall have the Qualifications requisite for Electors of the most numerous Branch of the State Legislature.\nNo Person shall be a Representative who shall not have attained to the Age of twenty five Years, and been seven Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State in which he shall be chosen."
+      },
+      {
+        "id": "S2",
+        "locator": "constitution.txt lines 67-69",
+        "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+        "text": "Immediately after they shall be assembled in Consequence of the first Election, they shall be divided as equally as may be into three Classes. The Seats of the Senators of the first Class shall be vacated at the Expiration of the second Year, of the second Class at the Expiration of the fourth Year, and of the third Class at the Expiration of the sixth Year, so that one third may be chosen every second Year;\nand if Vacancies happen by Resignation, or otherwise, during the Recess of the Legislature of any State, the Executive thereof may make temporary Appointments until the next Meeting of the Legislature, which shall then fill such Vacancies.\nNo Person shall be a Senator who shall not have attained to the Age of thirty Years, and been nine Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State for which he shall be chosen."
+      }
+    ]
+  },
+  {
+    "id": "H948ae86d6",
+    "question": "What was the recorded numerical vote of each ratifying state legislature on the Fifteenth Amendment?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "amendments.txt lines 81-86",
+        "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+        "text": "AMENDMENT XV\nPassed by Congress February 26, 1869. Ratified February 3, 1870.\nSection 1.\nThe right of citizens of the United States to vote shall not be denied or abridged by the United States or by any State on account of race, color, or previous condition of servitude--\nSection 2.\nThe Congress shall have power to enforce this article by appropriate legislation."
+      }
+    ]
+  },
+  {
+    "id": "He27aefdf4",
+    "question": "How did the recorded argument interpret the Illinois legislature's 1851 resolutions on repeal?",
+    "sources": [
+      {
+        "id": "S1",
+        "locator": "lincoln3.txt lines 13439-13443",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "why did they not apply the principle to that people?\n\nAgain it is claimed that by the resolutions of the Illinois Legislature,\npassed in 1851, the repeal of the Missouri Compromise was demanded. This\nI deny also. Whatever may be worked out by a criticism of the language of"
+      },
+      {
+        "id": "S2",
+        "locator": "lincoln3.txt lines 13443-13450",
+        "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt",
+        "text": "I deny also. Whatever may be worked out by a criticism of the language of\nthose resolutions, the people have never understood them as being any\nmore than an indorsement of the compromises of 1850, and a release of our\nsenators from voting for the Wilmot Proviso. The whole people are living\nwitnesses that this only was their view. Finally, it is asked, \"If we\ndid not mean to apply the Utah and New Mexico provision to all future\nterritories, what did we mean when we, in 1852, indorsed the compromises\nof 1850?\""
+      }
+    ]
+  }
+]

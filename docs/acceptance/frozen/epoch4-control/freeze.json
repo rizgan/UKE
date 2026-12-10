@@ -1,0 +1,20 @@
+{
+  "cases": 90,
+  "blind_sha256": "28ea45c3fcf367850901c2a934fa4365fa551b8dccfc1972a30640753e81b0ec",
+  "case_sha256": {
+    "epoch4-cases/history.json": "ff1ea4171c31c96ed6506c57387c2f51656baee592c0b140d3db96167b5090fb",
+    "epoch4-cases/law.json": "58516eaf4bd8ba2dd16d6a728c21dfdde2084b73fb0db6edc48cc9f3b364f1b5",
+    "epoch4-cases/medicine.json": "dd92dd025be8492968a0851cc4c70a5e722e21ca5f3f84eb64c4f39b1af35e30",
+    "epoch4-control/history.json": "fd12af5f3b0cc199aa7d5b57ed88d63546a33c12d3fc3f2ad75104cd78dd18f1",
+    "epoch4-control/law.json": "b5756e8830607903de1adca95d0c89dda1f9ddf96eedf2539e0752f6e004350a",
+    "epoch4-control/medicine.json": "5bc2479fd481abef664005bed1e9e08b8e0dd0080fa1d16027f38f4de0ff670b",
+    "epoch4-control/key.json": "40eb4effe473fd7a30691daa8a2d85b797193174baa90369bd4885cecb2a766a",
+    "epoch4-annotation-protocol.md": "909a4b9055ca577886601b5a915ee009e0a9f12503d5b0acd40de7416d207d58"
+  },
+  "subsequent_evidence_pins": {
+    "epoch4-source-locators.json": "a2089fb3710dacf261b36e77bf4acceecc905de78403a0473d715c9c6c57022e",
+    "epoch4-primary.zip": "d23a6397f3602a1f2aca444f2628955a8b717802b8cdcebe8ea2b47d97c1ff3d",
+    "epoch4-control/native-gold.json": "79af0b05818084d3fd1f905e9ec530bac9f5e9d4d5608da67917e49719c0d9b4",
+    "epoch4-control/source-groups.json": "a1c7b579a5f7033573282b16032bc36978c2c02127ed7eac8d749362fec814ac"
+  }
+}

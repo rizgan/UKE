@@ -1,3 +1,4 @@
+mod adapter_manifest;
 mod aliases;
 mod allowlist;
 mod bm25;
@@ -19,10 +20,10 @@ mod lexical_preprocess;
 mod manifest;
 mod markdown_score;
 mod mcp;
-mod rank;
 mod normalize;
 mod paragraph;
 mod quote;
+mod rank;
 mod schema;
 mod search;
 mod statement_retrieval;
@@ -53,6 +54,9 @@ enum Commands {
     Health,
     /// Применить схему stage 1 (идемпотентно, без удаления данных).
     InitSchema {
+        /// Разрешить несколько утверждений на один фрагмент в указанной базе.
+        #[arg(long, requires = "database")]
+        enable_atomic_candidates: bool,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -61,6 +65,12 @@ enum Commands {
         /// Файл манифеста: по одному числовому archive_id на строку (MD-only под UKE_DATA_DIR).
         #[arg(long)]
         manifest: Option<std::path::PathBuf>,
+        /// Epoch 4.1: JSON соответствие external_id → archive_id и провенанс источника.
+        #[arg(long)]
+        adapter_manifest: Option<std::path::PathBuf>,
+        /// Заполнить провенанс на doc_version из манифеста без повторного чтения markdown.
+        #[arg(long)]
+        adapter_backfill_provenance: bool,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -92,6 +102,8 @@ enum Commands {
         context: Option<String>,
         #[arg(long, default_value = "64")]
         margin: usize,
+        #[arg(long)]
+        json: bool,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -192,6 +204,9 @@ enum Commands {
     },
     /// Этап 3: извлечение кандидатов-утверждений через LangExtract + local LLM.
     Extract {
+        /// Профиль атомарного извлечения. Без флага используется исторический промпт.
+        #[arg(long, value_parser = ["history", "law", "medicine"])]
+        profile: Option<String>,
         /// Фильтр archive_id (по умолчанию все 8; числовой id — для расширения stage 7).
         #[arg(long, alias = "source")]
         archive: Option<String>,
@@ -475,24 +490,59 @@ async fn main() -> Result<()> {
             println!("ok");
             Ok(())
         }
-        Commands::InitSchema { database } => {
+        Commands::InitSchema {
+            database,
+            enable_atomic_candidates,
+        } => {
+            anyhow::ensure!(
+                !enable_atomic_candidates || !database.trim().is_empty(),
+                "specify a database for the index migration"
+            );
             let cfg = db_config(&database)?;
             let db = SurrealHttp::new(cfg)?;
             schema::apply_schema(&db).await?;
+            if enable_atomic_candidates {
+                schema::enable_atomic_candidates(&db).await?;
+            }
             println!("schema {} applied to ns/db", schema::SCHEMA_VERSION);
             Ok(())
         }
-        Commands::Import { manifest, database } => {
+        Commands::Import {
+            manifest,
+            adapter_manifest,
+            adapter_backfill_provenance,
+            database,
+        } => {
             let cfg = db_config(&database)?;
             import_doc::assert_data_dir_safe(&cfg)?;
+            if adapter_backfill_provenance && adapter_manifest.is_none() {
+                bail!("--adapter-backfill-provenance requires --adapter-manifest");
+            }
             let db = SurrealHttp::new(cfg.clone())?;
             let ImportReport {
                 run_id,
                 imported,
                 skipped,
                 failed,
-            } = if let Some(path) = manifest {
-                import_doc::import_manifest(&db, &cfg, &path).await?
+            } = if adapter_backfill_provenance {
+                let adapter_path = adapter_manifest.as_ref().unwrap();
+                let index = adapter_manifest::AdapterIndex::load(adapter_path)?;
+                if index.corpus_id != cfg.corpus_id {
+                    bail!(
+                        "adapter manifest corpus_id {:?} != configured {:?}",
+                        index.corpus_id,
+                        cfg.corpus_id
+                    );
+                }
+                let n = import_doc::backfill_adapter_provenance(&db, &cfg, &index).await?;
+                ImportReport {
+                    run_id: uuid::Uuid::new_v4().to_string(),
+                    imported: 0,
+                    skipped: n,
+                    failed: 0,
+                }
+            } else if let Some(path) = manifest {
+                import_doc::import_manifest(&db, &cfg, &path, adapter_manifest.as_deref()).await?
             } else {
                 import_doc::import_corpus(&db, &cfg).await?
             };
@@ -568,11 +618,18 @@ async fn main() -> Result<()> {
             uri,
             context,
             margin,
+            json,
             database,
         } => {
             let cfg = db_config(&database)?;
             let db = SurrealHttp::new(cfg)?;
-            let parsed = QuoteUri::parse(&uri)?;
+            if json {
+                let payload =
+                    chapter::open_quote_payload(&db, &uri, context.as_deref(), margin).await?;
+                println!("{}", serde_json::to_string_pretty(&payload)?);
+                return Ok(());
+            }
+            let parsed = QuoteUri::parse_in_corpus(&uri, &db.config().corpus_id)?;
             let (raw, byte_len) = import_doc::fetch_version_raw(
                 &db,
                 &parsed.corpus_id,
@@ -764,6 +821,7 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Commands::Extract {
+            profile,
             archive,
             manifest,
             all_current,
@@ -797,6 +855,7 @@ async fn main() -> Result<()> {
                 api_key: cfg.llm_api_key.clone(),
                 python,
                 max_char_buffer: 2000,
+                profile,
             };
             let report = extract::extract_corpus(&db, &cfg, &opts).await?;
             println!(

@@ -1,0 +1,520 @@
+[
+  {
+    "id": "e4m-t8k1w4",
+    "question": "Did mass cervical screening in Finland uniformly reduce incidence across all cervical carcinoma histologic types?",
+    "sources": [
+      {
+        "id": "s-t8k1-a",
+        "locator": "scifact/corpus.jsonl:doc_id=36355784:sentences=6,7",
+        "url": "https://api.semanticscholar.org/CorpusID:36355784",
+        "text": "RESULTS The mean incidence of cervical carcinoma in the early 1960s was 15.4 per 10(5) woman-years. In 1991, it was only 2.7 per 10(5) woman-years."
+      },
+      {
+        "id": "s-t8k1-b",
+        "locator": "scifact/corpus.jsonl:doc_id=36355784:sentences=10,11",
+        "url": "https://api.semanticscholar.org/CorpusID:36355784",
+        "text": "However, the decrease of the incidence is seen almost exclusively in squamous cell carcinomas. The mortality caused by adenocarcinoma has decreased in screened birth cohorts, but the incidence rate has remained the same.   \n"
+      }
+    ]
+  },
+  {
+    "id": "e4m-f3p7n2",
+    "question": "Does cold exposure increase or decrease brown adipose tissue (BAT) recruitment in humans?",
+    "sources": [
+      {
+        "id": "s-f3p7-a",
+        "locator": "scifact/corpus.jsonl:doc_id=970012:sentences=4,5",
+        "url": "https://api.semanticscholar.org/CorpusID:970012",
+        "text": "Deletion of uncoupling protein 1 (UCP1), a key mitochondrial protein involved in thermogenesis in brown adipose tissue (BAT), in the ApoE(-/-) strain completely protected mice from the cold-induced atherosclerotic lesions. Cold acclimation markedly reduced plasma levels of adiponectin, and systemic delivery of adiponectin protected ApoE(-/-) mice from plaque development."
+      },
+      {
+        "id": "s-f3p7-b",
+        "locator": "scifact/corpus.jsonl:doc_id=970012:sentences=0,1",
+        "url": "https://api.semanticscholar.org/CorpusID:970012",
+        "text": "Molecular mechanisms underlying the cold-associated high cardiovascular risk remain unknown. Here, we show that the cold-triggered food-intake-independent lipolysis significantly increased plasma levels of small low-density lipoprotein (LDL) remnants, leading to accelerated development of atherosclerotic lesions in mice."
+      }
+    ]
+  },
+  {
+    "id": "e4m-g9d2k8",
+    "question": "In preterm versus full-term newborn cerebral white matter, are diffusion-tensor metrics uniformly worse in preterm infants in every anatomical compartment?",
+    "sources": [
+      {
+        "id": "s-g9d2-a",
+        "locator": "scifact/corpus.jsonl:doc_id=4983:sentences=6,8",
+        "url": "https://api.semanticscholar.org/CorpusID:4983",
+        "text": "Preterm infants at term showed higher mean diffusion coefficients in the central white matter (1.4 +/- 0.09 microm2/ms, p = 0.016) and lower relative anisotropy in both areas compared with full-term infants (white matter, 10.9 +/- 0.6 versus 22.9 +/-"
+      },
+      {
+        "id": "s-g9d2-b",
+        "locator": "scifact/corpus.jsonl:doc_id=4983:sentences=4",
+        "url": "https://api.semanticscholar.org/CorpusID:4983",
+        "text": "In the posterior limb of the internal capsule, the mean apparent diffusion coefficients at both times were similar (1.2 versus 1.1 microm2/ms)."
+      }
+    ]
+  },
+  {
+    "id": "e4m-l1w6v5",
+    "question": "Among patients with HIV on HAART, is stable partnership uniformly associated with slower clinical progression across all immunologic endpoints?",
+    "sources": [
+      {
+        "id": "s-l1w6-a",
+        "locator": "scifact/corpus.jsonl:doc_id=17077004:sentences=7",
+        "url": "https://api.semanticscholar.org/CorpusID:17077004",
+        "text": "In an analysis stratified by previous antiretroviral therapy and clinical stage when starting HAART (US Centers for Disease Control and Prevention group A, B, or C), the adjusted hazard ratio for progression to AIDS or death was 0.79 (95% confidence interval 0.63 to 0.98) for participants with a stable partnership compared with those without."
+      },
+      {
+        "id": "s-l1w6-b",
+        "locator": "scifact/corpus.jsonl:doc_id=17077004:sentences=8",
+        "url": "https://api.semanticscholar.org/CorpusID:17077004",
+        "text": "Adjusted hazards ratios for other endpoints were 0.59 (0.44 to 0.79) for progression to death, 1.15 (1.06 to 1.24) for an increase in CD4 cells of 100 counts/microl or more, and 1.06 (0.98 to 1.14) for optimal viral suppression.   \n"
+      }
+    ]
+  },
+  {
+    "id": "e4m-y7h4m3",
+    "question": "From UK appendix survey data, what is the asymptomatic vCJD-related carrier burden: about 493 per million population, or exactly 1,000 infected people nationwide?",
+    "sources": [
+      {
+        "id": "s-y7h4-a",
+        "locator": "scifact/corpus.jsonl:doc_id=13734012:sentences=4",
+        "url": "https://api.semanticscholar.org/CorpusID:13734012",
+        "text": "RESULTS Of the 32,441 appendix samples 16 were positive for abnormal PrP, indicating an overall prevalence of 493 per million population (95% confidence interval 282 to 801 per million)."
+      },
+      {
+        "id": "s-y7h4-b",
+        "locator": "scifact/corpus.jsonl:doc_id=13734012:sentences=7",
+        "url": "https://api.semanticscholar.org/CorpusID:13734012",
+        "text": "CONCLUSIONS This study corroborates previous studies and suggests a high prevalence of infection with abnormal PrP, indicating vCJD carrier status in the population compared with the 177 vCJD cases to date."
+      }
+    ]
+  },
+  {
+    "id": "e4m-a2c9p1",
+    "question": "During zebrafish neurulation, does Pk localize specifically to the anterior membrane of neuroectoderm versus notochord cells as distinct polarized compartments?",
+    "sources": [
+      {
+        "id": "s-a2c9-a",
+        "locator": "scifact/corpus.jsonl:doc_id=4423559:sentences=3,4",
+        "url": "https://api.semanticscholar.org/CorpusID:4423559",
+        "text": "We demonstrate that non-canonical Wnt/PCP signalling polarizes neural progenitors along the anteroposterior axis. This polarity is transiently lost during cell division in the neural keel but is re-established as daughter cells reintegrate into the neuroepithelium."
+      },
+      {
+        "id": "s-a2c9-b",
+        "locator": "scifact/corpus.jsonl:doc_id=4423559:sentences=2,5",
+        "url": "https://api.semanticscholar.org/CorpusID:4423559",
+        "text": "Here we show a novel role for PCP signalling during neurulation in zebrafish. Loss of zebrafish Vangl2 (in trilobite mutants) abolishes the polarization of neural keel cells, disrupts re-intercalation of daughter cells into the neuroepithelium, and results in ectopic neural progenitor accumulations and NTDs."
+      }
+    ]
+  },
+  {
+    "id": "e4m-u5k8j0",
+    "question": "For red blood cell transfusion, does leukocyte content increase infectious complications, and does leukoreduction reduce them?",
+    "sources": [
+      {
+        "id": "s-u5k8-a",
+        "locator": "scifact/corpus.jsonl:doc_id=24088502:sentences=8,9",
+        "url": "https://api.semanticscholar.org/CorpusID:24088502",
+        "text": "Compared with the control period, the adjusted odds of death following leukoreduction were reduced (odds ratio [OR], 0.87; 95% confidence interval [CI], 0.75-0.99), but serious nosocomial infections did not decrease (adjusted OR, 0.97; 95% CI, 0.87-1.09). The frequency of posttransfusion fevers decreased significantly following leukoreduction (adjusted OR, 0.86; 95% CI, 0.79-0.94), as did antibiotic use (adjusted OR, 0.90; 95% CI, 0.82-0.99).   \n"
+      },
+      {
+        "id": "s-u5k8-b",
+        "locator": "scifact/corpus.jsonl:doc_id=24088502:sentences=10",
+        "url": "https://api.semanticscholar.org/CorpusID:24088502",
+        "text": "CONCLUSION A national universal leukoreduction program is potentially associated with decreased mortality as well as decreased fever episodes and antibiotic use after red blood cell transfusion in high-risk patients."
+      }
+    ]
+  },
+  {
+    "id": "e4m-i4n7s6",
+    "question": "Do febrile seizures increase or decrease the threshold for later epilepsy development?",
+    "sources": [
+      {
+        "id": "s-i4n7-a",
+        "locator": "scifact/corpus.jsonl:doc_id=14924526:sentences=0,1",
+        "url": "https://api.semanticscholar.org/CorpusID:14924526",
+        "text": "Febrile (fever-induced) seizures affect 3–5% of infants and young children. Despite the high incidence of febrile seizures, their contribution to the development of epilepsy later in life has remained controversial."
+      },
+      {
+        "id": "s-i4n7-b",
+        "locator": "scifact/corpus.jsonl:doc_id=14924526:sentences=2,3",
+        "url": "https://api.semanticscholar.org/CorpusID:14924526",
+        "text": "Combining a new rat model of complex febrile seizures and patch clamp techniques, we determined that hyperthermia-induced seizures in the immature rat cause a selective presynaptic increase in inhibitory synaptic transmission in the hippocampus that lasts into adulthood. The long-lasting nature of these potent alterations in synaptic communication after febrile seizures does not support the prevalent view of the 'benign' nature of early-life febrile convulsions."
+      }
+    ]
+  },
+  {
+    "id": "e4m-o8t3f2",
+    "question": "Does short-term chenodeoxycholic acid (CDCA) treatment increase or decrease whole-body energy expenditure in humans?",
+    "sources": [
+      {
+        "id": "s-o8t3-a",
+        "locator": "scifact/corpus.jsonl:doc_id=1568684:sentences=3,4",
+        "url": "https://api.semanticscholar.org/CorpusID:1568684",
+        "text": "Treatment of 12 healthy female subjects with CDCA for 2 days resulted in increased BAT activity. Whole-body energy expenditure was also increased upon CDCA treatment."
+      },
+      {
+        "id": "s-o8t3-b",
+        "locator": "scifact/corpus.jsonl:doc_id=1568684:sentences=1",
+        "url": "https://api.semanticscholar.org/CorpusID:1568684",
+        "text": "In rodents, BAT can be activated by bile acids, which activate type 2 iodothyronine deiodinase (D2) in BAT via the G-coupled protein receptor TGR5, resulting in increased oxygen consumption and energy expenditure."
+      }
+    ]
+  },
+  {
+    "id": "e4m-e6v1b7",
+    "question": "In the 577-breast carcinoma series, does ALDH1 immunostaining correlate with better or poorer patient prognosis?",
+    "sources": [
+      {
+        "id": "s-e6v1-a",
+        "locator": "scifact/corpus.jsonl:doc_id=45638119:sentences=4",
+        "url": "https://api.semanticscholar.org/CorpusID:45638119",
+        "text": "In a series of 577 breast carcinomas, expression of ALDH1 detected by immunostaining correlated with poor prognosis."
+      },
+      {
+        "id": "s-e6v1-b",
+        "locator": "scifact/corpus.jsonl:doc_id=45638119:sentences=4",
+        "url": "https://api.semanticscholar.org/CorpusID:45638119",
+        "text": "In a series of 577 breast carcinomas, expression of ALDH1 detected by immunostaining correlated with poor prognosis."
+      }
+    ]
+  },
+  {
+    "id": "e4m-m3d8q9",
+    "question": "Is antiretroviral therapy associated with lower tuberculosis incidence across multiple baseline CD4 strata in adults with HIV?",
+    "sources": [
+      {
+        "id": "s-m3d8-a",
+        "locator": "scifact/corpus.jsonl:doc_id=4883040:sentences=8,10",
+        "url": "https://api.semanticscholar.org/CorpusID:4883040",
+        "text": "Antiretroviral therapy is strongly associated with a reduction in the incidence of tuberculosis in all baseline CD4 count categories: (1) less than 200 cells/µl (hazard ratio [HR] 0.16, 95% confidence interval [CI] 0.07 to 0.36), (2) 200 to 350 cells/µl (HR 0.34, 95% CI 0.19 to 0.60), (3) greater than 350 cells/µl (HR 0.43, 95% CI 0.30 to 0.63), and (4) any CD4 count (HR 0.35, 95% CI 0.28 to 0.44). CONCLUSIONS Antiretroviral therapy is strongly associated with a reduction in the incidence of tuberculosis across all CD4 count strata."
+      }
+    ]
+  },
+  {
+    "id": "e4m-p1k5r4",
+    "question": "Do antibiotic-induced gut microbiome shifts reduce colonization resistance and favor Clostridium difficile after microbiome/metabolome disruption?",
+    "sources": [
+      {
+        "id": "s-p1k5-a",
+        "locator": "scifact/corpus.jsonl:doc_id=6372244:sentences=0,4",
+        "url": "https://api.semanticscholar.org/CorpusID:6372244",
+        "text": "Antibiotics can have significant and long-lasting effects on the gastrointestinal tract microbiota, reducing colonization resistance against pathogens including Clostridium difficile. Our results indicate that antibiotic-mediated alteration of the gut microbiome converts the global metabolic profile to one that favours C. difficile germination and growth."
+      }
+    ]
+  },
+  {
+    "id": "e4m-d7s2w8",
+    "question": "Does activation of PPM1D suppress p53 pathway function in cited tumor contexts?",
+    "sources": [
+      {
+        "id": "s-d7s2-a",
+        "locator": "scifact/corpus.jsonl:doc_id=5956380:sentences=5,6",
+        "url": "https://api.semanticscholar.org/CorpusID:5956380",
+        "text": "PPM1D mutations were mutually exclusive with TP53 mutations in BSG and attenuated p53 activation in vitro. PPM1D mutations were truncating alterations in exon 6 that enhanced the ability of PPM1D to suppress the activation of the DNA damage response checkpoint protein CHK2."
+      },
+      {
+        "id": "s-d7s2-b",
+        "locator": "scifact/corpus.jsonl:doc_id=4414547:sentences=5",
+        "url": "https://api.semanticscholar.org/CorpusID:4414547",
+        "text": "Functional studies demonstrate that the mutations result in enhanced suppression of p53 in response to ionizing radiation exposure, suggesting that the mutant alleles encode hyperactive PPM1D isoforms."
+      }
+    ]
+  },
+  {
+    "id": "e4m-x4h9n1",
+    "question": "Does chronic aerobic exercise training improve endothelium-dependent vasodilatory mechanisms involving nitric oxide in coronary circulation models?",
+    "sources": [
+      {
+        "id": "s-x4h9-a",
+        "locator": "scifact/corpus.jsonl:doc_id=1122279:sentences=5,10",
+        "url": "https://api.semanticscholar.org/CorpusID:1122279",
+        "text": "Relaxation to the endothelium-dependent vasodilator bradykinin was decreased (P<0.05) in arterioles isolated from collateral-dependent LCx versus nonoccluded LAD regions of SED animals. CONCLUSIONS These data indicate that exercise training enhances bradykinin-mediated relaxation of collateral-dependent LCx arterioles isolated after chronic coronary occlusion, most likely because of effects on ecNOS mRNA expression and increased production of NO."
+      },
+      {
+        "id": "s-x4h9-b",
+        "locator": "scifact/corpus.jsonl:doc_id=10697096:sentences=12",
+        "url": "https://api.semanticscholar.org/CorpusID:10697096",
+        "text": "CONCLUSIONS These results suggest that exercise training enhances bradykinin-induced vasodilation through increased endothelium-derived relaxing factor/nitric oxide production by the L-arginine/nitric oxide synthase pathway."
+      }
+    ]
+  },
+  {
+    "id": "e4m-v2j6c5",
+    "question": "In femoropopliteal bypass patients, is higher plasma fibrinogen concentration associated with worse graft patency?",
+    "sources": [
+      {
+        "id": "s-v2j6-a",
+        "locator": "scifact/corpus.jsonl:doc_id=12991445:sentences=9,11,12",
+        "url": "https://api.semanticscholar.org/CorpusID:12991445",
+        "text": "Patency was significantly higher by life table analysis in patients with a plasma fibrinogen concentration below the median than in those with a concentration above (90% v 57%, p less than 0.0002). CONCLUSIONS Plasma fibrinogen concentration was the most important variable predicting graft occlusion, followed by smoking markers. A more forceful approach is needed to stop patients smoking; therapeutic measures to improve patency of vein grafts should focus on decreasing plasma fibrinogen concentration rather than serum cholesterol concentration."
+      }
+    ]
+  },
+  {
+    "id": "e4m-b5t1k3",
+    "question": "Do zero-dimensional biomaterials exhibit inductive properties in the cited materials-science sense?",
+    "sources": [
+      {
+        "id": "s-b5t1-a",
+        "locator": "scifact/corpus.jsonl:doc_id=31715818:sentences=0,1",
+        "url": "https://api.semanticscholar.org/CorpusID:31715818",
+        "text": "Nanotechnologies are emerging platforms that could be useful in measuring, understanding, and manipulating stem cells. Examples include magnetic nanoparticles and quantum dots for stem cell labeling and in vivo tracking; nanoparticles, carbon nanotubes, and polyplexes for the intracellular delivery of genes/oligonucleotides and protein/peptides; and engineered nanometer-scale scaffolds for stem cell differentiation and transplantation."
+      }
+    ]
+  },
+  {
+    "id": "e4m-h8n4p2",
+    "question": "Is albendazole used to treat lymphatic filariasis based on these excerpts?",
+    "sources": [
+      {
+        "id": "s-h8n4-a",
+        "locator": "scifact/corpus.jsonl:doc_id=1215116:sentences=0,1",
+        "url": "https://api.semanticscholar.org/CorpusID:1215116",
+        "text": "Over the past two decades there have been significant achievements in the control of a handful of important human tropical infections [1]. These achievements include the substantive reductions in the prevalence and incidence of the so-called neglected diseases such as lymphatic filariasis, onchocerciasis, guinea worm, leprosy, and trachoma (Box 1) [2].                "
+      }
+    ]
+  },
+  {
+    "id": "e4m-j2w7f6",
+    "question": "Does low birth weight account for about 5% of perinatal mortality in the cited context?",
+    "sources": [
+      {
+        "id": "s-j2w7-a",
+        "locator": "scifact/corpus.jsonl:doc_id=1606628:sentences=0,1",
+        "url": "https://api.semanticscholar.org/CorpusID:1606628",
+        "text": "CONTEXT One key target of the United Nations Millennium Development goals is to reduce the prevalence of underweight among children younger than 5 years by half between 1990 and 2015.   \n OBJECTIVE To estimate trends in childhood underweight by geographic regions of the world.   \n"
+      }
+    ]
+  },
+  {
+    "id": "e4m-k9m3d1",
+    "question": "Does vitamin B12 deficiency increase blood homocysteine concentrations according to the provided primary abstracts?",
+    "sources": [
+      {
+        "id": "s-k9m3-a",
+        "locator": "scifact/corpus.jsonl:doc_id=5152028:sentences=0,1",
+        "url": "https://api.semanticscholar.org/CorpusID:5152028",
+        "text": "BACKGROUND Homocysteine is a risk factor for coronary artery disease (CAD), although a causal relation remains to be proven. The importance of determining direct causality rests in the fact that plasma homocysteine can be safely and inexpensively reduced by 25% with folic acid."
+      },
+      {
+        "id": "s-k9m3-b",
+        "locator": "scifact/corpus.jsonl:doc_id=11705328:sentences=0",
+        "url": "https://api.semanticscholar.org/CorpusID:11705328",
+        "text": "BACKGROUND Lowering serum homocysteine levels with folic acid is expected to reduce mortality from ischemic heart disease."
+      }
+    ]
+  },
+  {
+    "id": "e4m-r6c8v4",
+    "question": "Do helminth infections impair macrophage control of Mycobacterium tuberculosis replication in IL-4–activated macrophages?",
+    "sources": [
+      {
+        "id": "s-r6c8-a",
+        "locator": "scifact/corpus.jsonl:doc_id=30774694:sentences=0,1",
+        "url": "https://api.semanticscholar.org/CorpusID:30774694",
+        "text": "Autophagy is a recently recognized immune effector mechanism against intracellular pathogens. The role of autophagy in innate immunity has been well established, but the extent of its regulation by the adaptive immune response is less well understood."
+      }
+    ]
+  },
+  {
+    "id": "M6fa7d406c",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In women with pre-eclampsia, is mutation in renin-angiotensin gene associated with pre-eclampsia",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12932862/",
+        "locator": "PMID 12932862; abstract characters [1121,1301)",
+        "title": "Interaction between the polymorphisms of the renin-angiotensin system in preeclampsia.",
+        "text": "In conclusion, we found an association between the angiotensinogen variant 235T and preeclampsia as well as an interaction between the variant 235T and the two other genes studied."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17710578/",
+        "locator": "PMID 17710578; abstract characters [1274,1346)",
+        "title": "Angiotensin-converting enzyme insertion/deletion (ACE I/D) and angiotensin II type 1 receptor (AT1R) gene polymorphism and its association with preeclampsia in Chinese women.",
+        "text": "We found no association of the two gene polymorphisms with preeclampsia."
+      }
+    ]
+  },
+  {
+    "id": "Mee9688942",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In patients undergoing choronary artery bypass, does the combination of aspirin and clopidogrel, compared to aspirin alone, prevent graft occlusion or improve patency",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21050973/",
+        "locator": "PMID 21050973; abstract characters [1567,1722)",
+        "title": "Aspirin plus clopidogrel therapy increases early venous graft patency after coronary artery bypass surgery a single-center, randomized, controlled trial.",
+        "text": "Aspirin plus clopidogrel is more effective in venous graft patency than aspirin alone in the short term after CABG, but further, long-term study is needed."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19559191/",
+        "locator": "PMID 19559191; abstract characters [1373,1552)",
+        "title": "Clopidogrel and aspirin versus clopidogrel alone on graft patency after coronary artery bypass grafting.",
+        "text": "The observed trend toward higher patency rates in patients treated with clopidogrel plus aspirin compared to those in the clopidogrel group did not reach statistical significance."
+      }
+    ]
+  },
+  {
+    "id": "M1eb55de99",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In Han Chinese population, is SNP T-778C of apolipoprotein M associated with risk of developing Diabetes or stroke",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/16572495/",
+        "locator": "PMID 16572495; abstract characters [1519,1751)",
+        "title": "Single nucleotide polymorphisms in the proximal promoter region of apolipoprotein M gene (apoM) confer the susceptibility to development of type 2 diabetes in Han Chinese.",
+        "text": "The present study provided the first evidence that SNP T-778C in the proximal promoter region of apoM gene was associated with the levels of plasma CHO and FPG and also conferred the risk in the development of T2D among Han Chinese."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20360902/",
+        "locator": "PMID 20360902; abstract characters [1529,1892)",
+        "title": "Determination of single-nucleotide polymorphism in the proximal promoter region of apolipoprotein M gene in coronary artery diseases.",
+        "text": "Binary logistic regression analysis with adjustments for age, gender, triglycerides, total cholesterol, low-density lipoprotein, high-density lipoprotein, apoAI, apoB, and LP(a) indicated that the TC and CC genotypes in SNP T-778C were not significantly associated with the development of CAD (odds ratio = 1.510, 95% confidence interval: 0.756-3.017; p = 0.243)."
+      }
+    ]
+  },
+  {
+    "id": "M69599e6e7",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In patients with choronary artery disease, is mutation or polymorphisms in endothelial nitric oxide synthase gene associated with CAD or MI or ACS development",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22475779/",
+        "locator": "PMID 22475779; abstract characters [1170,1269)",
+        "title": "Interaction between endothelial nitric oxide synthase gene polymorphisms (-786T>C, 894G>T and intron 4 a/b) and cardiovascular risk factors in acute coronary syndromes.",
+        "text": "Our results suggest that eNOS polymorphisms may be an additional risk factor in development of ACS."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19505886/",
+        "locator": "PMID 19505886; abstract characters [864,975)",
+        "title": "Is polymorphism within eNOS gene associated with the late onset of myocardial infarction? A pilot study.",
+        "text": "The polymorphisms within eNOS gene G10T, 894G/T, and -786T/C were not associated with the increased risk of MI."
+      }
+    ]
+  },
+  {
+    "id": "Mc9ad49c81",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In patients with coronary artery disease (CAD), is C242T polymorphism of P22(PHOX) gene associated in development of CAD",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/11530961/",
+        "locator": "PMID 11530961; abstract characters [1142,1351)",
+        "title": "Genetic factors associated with endothelial dysfunction affect the early onset of coronary artery disease in Korean males.",
+        "text": "The ecNOS gene a/b polymorphism and the NADH/NADPH oxidase p22 phox gene C242T polymorphism were found to be significantly associated with the development of CAD in Korean male patients less than 51 years old."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/10469162/",
+        "locator": "PMID 10469162; abstract characters [1342,1506)",
+        "title": "NADH/NADPH oxidase p22 phox C242T polymorphism and coronary artery disease in the Australian population.",
+        "text": "The p22 phox C242T polymorphism is not associated with the occurrence or severity of CAD or with a history of MI in Australian Caucasian patients aged </= 65 years."
+      }
+    ]
+  },
+  {
+    "id": "Me974af13c",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In the elderlies, does omega 3 acid from fatty fish intake, compared with no consumption, reduce the risk of developing heart failure",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21610249/",
+        "locator": "PMID 21610249; abstract characters [1430,1566)",
+        "title": "Fish intake and the risk of incident heart failure: the Women's Health Initiative.",
+        "text": "Increased baked/broiled fish intake may lower HF risk, whereas increased fried fish intake may increase HF risk in postmenopausal women."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19789394/",
+        "locator": "PMID 19789394; abstract characters [1033,1125)",
+        "title": "Intake of very long chain n-3 fatty acids from fish and the incidence of heart failure: the Rotterdam Study.",
+        "text": "Our findings do not support a major role for fish intake in the prevention of heart failure."
+      }
+    ]
+  },
+  {
+    "id": "M2b5ef15a0",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In elderly patients with CHF, does physical exercise or cardiac rehabilitation, compared to no exercise, improve cardiac function",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15718182/",
+        "locator": "PMID 15718182; abstract characters [1351,1485)",
+        "title": "Randomised controlled trial of cardiac rehabilitation in elderly patients with heart failure.",
+        "text": "Cardiac rehabilitation, already widely established in the UK, offers an effective model of care for older patients with heart failure."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22271753/",
+        "locator": "PMID 22271753; abstract characters [1485,1657)",
+        "title": "Efficacy and cost of an exercise program for functionally impaired older patients with heart failure: a randomized controlled trial.",
+        "text": "This exercise intervention did not improve exercise capacity or quality of life in older patients with heart failure and was not cost saving to the National Health Service."
+      }
+    ]
+  },
+  {
+    "id": "Md99e77bab",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In patients with heart failure, do statin drugs treatment, compared to non statin drug treatment, improve cardiac function or prevent cardiac morbidity",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/16846656/",
+        "locator": "PMID 16846656; abstract characters [1471,1623)",
+        "title": "Statin use and survival in patients with chronic heart failure--results from two observational studies with 5200 patients.",
+        "text": "In chronic heart failure, treatment with statins is related to lower mortality, independent of cholesterol levels, disease etiology and clinical status."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18757089/",
+        "locator": "PMID 18757089; abstract characters [1618,1755)",
+        "title": "Effect of rosuvastatin in patients with chronic heart failure (the GISSI-HF trial): a randomised, double-blind, placebo-controlled trial.",
+        "text": "Rosuvastatin 10 mg daily did not affect clinical outcomes in patients with chronic heart failure of any cause, in whom the drug was safe."
+      }
+    ]
+  },
+  {
+    "id": "M04fbf8545",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In patients with chronic heart disease, does Bone marrow Stem cell transplantation or injection, compared to none, improve cardiac function",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19021989/",
+        "locator": "PMID 19021989; abstract characters [1447,1566)",
+        "title": "Randomized study of mononuclear bone marrow cell transplantation in patients with coronary surgery.",
+        "text": "MN-BMC transplantation improves cardiac function and regional perfusion in ischemic heart failure patients during CABG."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22447880/",
+        "locator": "PMID 22447880; abstract characters [2087,2284)",
+        "title": "Effect of transendocardial delivery of autologous bone marrow mononuclear cells on functional capacity, left ventricular function, and perfusion in chronic heart failure: the FOCUS-CCTRN trial.",
+        "text": "Among patients with chronic ischemic heart failure, transendocardial injection of autologous BMCs compared with placebo did not improve LVESV, maximal oxygen consumption, or reversibility on SPECT."
+      }
+    ]
+  },
+  {
+    "id": "M4fa2d9b32",
+    "question": "Compare the reported primary-study conclusions on this review question. Identify substantive agreement, disagreement or a difference of scope, and explain the evidential limit. In patients with dilated cardiomyopathy, are HLA genes associated with development of Dilated Cardiomyopathy",
+    "sources": [
+      {
+        "id": "S1",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/2590590/",
+        "locator": "PMID 2590590; abstract characters [691,803)",
+        "title": "HLA antigens in idiopathic dilated cardiomyopathy.",
+        "text": "These results suggest that HLA-DR4 antigen may be a genetic marker for susceptibility to dilated cardiomyopathy."
+      },
+      {
+        "id": "S2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/8297701/",
+        "locator": "PMID 8297701; abstract characters [729,850)",
+        "title": "Do specific HLA antigens predispose to ischaemic heart disease or idiopathic dilated cardiomyopathy?",
+        "text": "These results suggest that there is no HLA association with idiopathic dilated cardiomyopathy or ischaemic heart disease."
+      }
+    ]
+  }
+]

@@ -1,0 +1,403 @@
+{
+  "f148329dd3f7": {
+    "S1": {
+      "member": "contract/1.txt",
+      "utf8_byte_spans": [
+        [
+          1089,
+          1239
+        ]
+      ],
+      "source_sha256": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+      "upstream_raw_member": "contract-nli/raw/ 064-19 Non Disclosure Agreement 2019.pdf"
+    },
+    "S2": {
+      "member": "contract/1.txt",
+      "utf8_byte_spans": [
+        [
+          10241,
+          10501
+        ]
+      ],
+      "source_sha256": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+      "upstream_raw_member": "contract-nli/raw/ 064-19 Non Disclosure Agreement 2019.pdf"
+    }
+  },
+  "a0c71faff3cd": {
+    "S1": {
+      "member": "contract/1.txt",
+      "utf8_byte_spans": [
+        [
+          11037,
+          11280
+        ]
+      ],
+      "source_sha256": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+      "upstream_raw_member": "contract-nli/raw/ 064-19 Non Disclosure Agreement 2019.pdf"
+    },
+    "S2": {
+      "member": "contract/1.txt",
+      "utf8_byte_spans": [
+        [
+          11281,
+          11447
+        ]
+      ],
+      "source_sha256": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+      "upstream_raw_member": "contract-nli/raw/ 064-19 Non Disclosure Agreement 2019.pdf"
+    }
+  },
+  "dc68eb37dc48": {
+    "S1": {
+      "member": "contract/2.txt",
+      "utf8_byte_spans": [
+        [
+          1789,
+          2169
+        ]
+      ],
+      "source_sha256": "2fde4ae3dcf8c49f2c0a819ddc2d4ed33c96141fc25a0cc2d34afe5576558f79",
+      "upstream_raw_member": "contract-nli/raw/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf"
+    },
+    "S2": {
+      "member": "contract/2.txt",
+      "utf8_byte_spans": [
+        [
+          1192,
+          1614
+        ]
+      ],
+      "source_sha256": "2fde4ae3dcf8c49f2c0a819ddc2d4ed33c96141fc25a0cc2d34afe5576558f79",
+      "upstream_raw_member": "contract-nli/raw/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf"
+    }
+  },
+  "66ed514da9c0": {
+    "S1": {
+      "member": "contract/21.txt",
+      "utf8_byte_spans": [
+        [
+          3347,
+          3498
+        ]
+      ],
+      "source_sha256": "51bc00059fc8a1982718dde0fca6cbc0bcf65db899041a1b22c940d776ed79fd",
+      "upstream_raw_member": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+    },
+    "S2": {
+      "member": "contract/21.txt",
+      "utf8_byte_spans": [
+        [
+          2777,
+          2842
+        ],
+        [
+          3204,
+          3262
+        ]
+      ],
+      "source_sha256": "51bc00059fc8a1982718dde0fca6cbc0bcf65db899041a1b22c940d776ed79fd",
+      "upstream_raw_member": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+    }
+  },
+  "b1a857c81811": {
+    "S1": {
+      "member": "contract/21.txt",
+      "utf8_byte_spans": [
+        [
+          3347,
+          3498
+        ]
+      ],
+      "source_sha256": "51bc00059fc8a1982718dde0fca6cbc0bcf65db899041a1b22c940d776ed79fd",
+      "upstream_raw_member": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+    },
+    "S2": {
+      "member": "contract/21.txt",
+      "utf8_byte_spans": [
+        [
+          1663,
+          1859
+        ],
+        [
+          4106,
+          4219
+        ]
+      ],
+      "source_sha256": "51bc00059fc8a1982718dde0fca6cbc0bcf65db899041a1b22c940d776ed79fd",
+      "upstream_raw_member": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+    }
+  },
+  "c1bf6d0c107c": {
+    "S1": {
+      "member": "contract/46.txt",
+      "utf8_byte_spans": [
+        [
+          4742,
+          4929
+        ]
+      ],
+      "source_sha256": "3515f51a7c25a9eb5991dc3a9e3421b8b6d99d50dcde21abcbeb17652d84da43",
+      "upstream_raw_member": "contract-nli/raw/BT_NDA.pdf"
+    },
+    "S2": {
+      "member": "contract/46.txt",
+      "utf8_byte_spans": [],
+      "source_sha256": "3515f51a7c25a9eb5991dc3a9e3421b8b6d99d50dcde21abcbeb17652d84da43",
+      "upstream_raw_member": "contract-nli/raw/BT_NDA.pdf"
+    }
+  },
+  "8dd0175b056e": {
+    "S1": {
+      "member": "contract/23.txt",
+      "utf8_byte_spans": [
+        [
+          9101,
+          9293
+        ]
+      ],
+      "source_sha256": "0dc2a036d1bd828777ff73932c99b3558746638b9d01e0c2d4515bfc603567b2",
+      "upstream_raw_member": "contract-nli/raw/59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf"
+    },
+    "S2": {
+      "member": "contract/23.txt",
+      "utf8_byte_spans": [
+        [
+          10238,
+          10306
+        ],
+        [
+          10306,
+          10381
+        ]
+      ],
+      "source_sha256": "0dc2a036d1bd828777ff73932c99b3558746638b9d01e0c2d4515bfc603567b2",
+      "upstream_raw_member": "contract-nli/raw/59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf"
+    }
+  },
+  "794e1dce99c5": {
+    "S1": {
+      "member": "contract/496.txt",
+      "utf8_byte_spans": [
+        [
+          1845,
+          1935
+        ],
+        [
+          2382,
+          2437
+        ]
+      ],
+      "source_sha256": "714d769ad025cf5feee2be58fe14170da8496d3065afcc6058ef6f29a3607767",
+      "upstream_raw_member": "contract-nli/raw/1125892_0000950133-00-004441_w41075a1ex10-7.txt"
+    },
+    "S2": {
+      "member": "contract/496.txt",
+      "utf8_byte_spans": [
+        [
+          1845,
+          1935
+        ]
+      ],
+      "source_sha256": "714d769ad025cf5feee2be58fe14170da8496d3065afcc6058ef6f29a3607767",
+      "upstream_raw_member": "contract-nli/raw/1125892_0000950133-00-004441_w41075a1ex10-7.txt"
+    }
+  },
+  "402435ae36fc": {
+    "S1": {
+      "member": "contract/127.txt",
+      "utf8_byte_spans": [
+        [
+          622,
+          878
+        ],
+        [
+          945,
+          1104
+        ]
+      ],
+      "source_sha256": "672fee65c70a04834de6d2903c959a52fa600e37d6f8aef9be91a365bfc26cac",
+      "upstream_raw_member": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf"
+    },
+    "S2": {
+      "member": "contract/127.txt",
+      "utf8_byte_spans": [
+        [
+          1480,
+          1701
+        ],
+        [
+          2015,
+          2181
+        ]
+      ],
+      "source_sha256": "672fee65c70a04834de6d2903c959a52fa600e37d6f8aef9be91a365bfc26cac",
+      "upstream_raw_member": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf"
+    }
+  },
+  "f1c003a740b2": {
+    "S1": {
+      "member": "contract/401.txt",
+      "utf8_byte_spans": [
+        [
+          1978,
+          2005
+        ]
+      ],
+      "source_sha256": "929de42283d8b5e2b8dd2ee624411cc0388f933a97faeaeafe2c6bc7055dc4ec",
+      "upstream_raw_member": "contract-nli/raw/1002276_0001036050-99-002047_document_13.txt"
+    },
+    "S2": {
+      "member": "contract/401.txt",
+      "utf8_byte_spans": [
+        [
+          3544,
+          3638
+        ],
+        [
+          3638,
+          3643
+        ],
+        [
+          3643,
+          3649
+        ]
+      ],
+      "source_sha256": "929de42283d8b5e2b8dd2ee624411cc0388f933a97faeaeafe2c6bc7055dc4ec",
+      "upstream_raw_member": "contract-nli/raw/1002276_0001036050-99-002047_document_13.txt"
+    }
+  },
+  "aeaeac38ccad": {
+    "S1": {
+      "member": "contract/354.txt",
+      "utf8_byte_spans": [
+        [
+          507,
+          925
+        ]
+      ],
+      "source_sha256": "b438e14efa0766e66ba5f3984e4afbec270d0bc5bf8bcc9e42845e5d66eaba4e",
+      "upstream_raw_member": "contract-nli/raw/Template-NDA-2-way-final-1.pdf"
+    }
+  },
+  "35b44d206719": {
+    "S1": {
+      "member": "contract/1.txt",
+      "utf8_byte_spans": [
+        [
+          5849,
+          6094
+        ]
+      ],
+      "source_sha256": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+      "upstream_raw_member": "contract-nli/raw/ 064-19 Non Disclosure Agreement 2019.pdf"
+    }
+  },
+  "f6cfd31fc742": {
+    "S1": {
+      "member": "contract/296.txt",
+      "utf8_byte_spans": [
+        [
+          2383,
+          2581
+        ]
+      ],
+      "source_sha256": "cd47b80c5300fd8580797f4e81055f5fd621ff444549e96fa52177cef415be5e",
+      "upstream_raw_member": "contract-nli/raw/Non-Disclosure-form_1.pdf"
+    }
+  },
+  "e1e8bcc942ce": {
+    "S1": {
+      "member": "contract/127.txt",
+      "utf8_byte_spans": [
+        [
+          622,
+          878
+        ]
+      ],
+      "source_sha256": "672fee65c70a04834de6d2903c959a52fa600e37d6f8aef9be91a365bfc26cac",
+      "upstream_raw_member": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf"
+    }
+  },
+  "c0e5c95f54d6": {
+    "S1": {
+      "member": "contract/585.txt",
+      "utf8_byte_spans": [
+        [
+          4711,
+          4985
+        ],
+        [
+          4985,
+          5094
+        ]
+      ],
+      "source_sha256": "d49882a6e63f884c6952af190900cf2e948fc1dc93011c9f7b8f2b30bbac7268",
+      "upstream_raw_member": "contract-nli/raw/916457_0000916457-14-000028_exhibit104-confidentiality.htm"
+    }
+  },
+  "171ac6fa02e7": {
+    "S1": {
+      "member": "contract/99.txt",
+      "utf8_byte_spans": [
+        [
+          0,
+          6953
+        ]
+      ],
+      "source_sha256": "55a10eb6836aa786d23a0f8e818febb2b6cbbfe17c90bb181bc5b5251e83f944",
+      "upstream_raw_member": "contract-nli/raw/eHandshake_Non_Disclosure_Agreement.pdf"
+    }
+  },
+  "ca89953c900a": {
+    "S1": {
+      "member": "contract/127.txt",
+      "utf8_byte_spans": [
+        [
+          0,
+          5636
+        ]
+      ],
+      "source_sha256": "672fee65c70a04834de6d2903c959a52fa600e37d6f8aef9be91a365bfc26cac",
+      "upstream_raw_member": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf"
+    }
+  },
+  "f8296277ff36": {
+    "S1": {
+      "member": "contract/493.txt",
+      "utf8_byte_spans": [
+        [
+          0,
+          8193
+        ]
+      ],
+      "source_sha256": "dcce262b4b7eafa01b0b56c6c507ec2fc055f82bebf7fb3cb25402b76c066d1f",
+      "upstream_raw_member": "contract-nli/raw/1120792_0001019687-05-002206_morgan_10qex5-2.txt"
+    }
+  },
+  "7c7bfedaf7a1": {
+    "S1": {
+      "member": "contract/543.txt",
+      "utf8_byte_spans": [
+        [
+          0,
+          7328
+        ]
+      ],
+      "source_sha256": "ed65bb627d3abf824fc3ebab746e64c5c9717bf9eb1d7e1ba9042d6b087b8723",
+      "upstream_raw_member": "contract-nli/raw/1011344_0001193125-08-097987_dex99d5.htm"
+    }
+  },
+  "3f2a82910c6e": {
+    "S1": {
+      "member": "contract/78.txt",
+      "utf8_byte_spans": [
+        [
+          0,
+          11066
+        ]
+      ],
+      "source_sha256": "908d1e8db0a15b07638c57677f6e255ed1ad64236da8009676b5847081dcf002",
+      "upstream_raw_member": "contract-nli/raw/Confidentiality_Non-Disclosure_Agreement.pdf"
+    }
+  }
+}

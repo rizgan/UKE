@@ -1,0 +1,454 @@
+{
+  "transport": "closed_trace_replay",
+  "transport_certified": false,
+  "question": "Which football player got 15 or more assists in La Liga during the 2010-2011 season and also played for Arsenal at one point in his career?",
+  "answer": "Mesut Özil (18 La Liga assists for Real Madrid in 2010–11; later played for Arsenal).",
+  "issued_passages": [
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 58,
+      "title": "# Mesut Özil",
+      "passage": "Werder Bremen\r\n- DFB-Pokal : 2008–09 ; runner-up: 2009–10\r\n- UEFA Cup runner-up: 2008–09\r\nReal Madrid\r\n- La Liga : 2011–12\r\n- Copa del Rey : 2010–11 ; runner-up: 2012–13\r\n- Supercopa de España : 2012\r\nArsenal\r\n- FA Cup : 2013–14 , 2014–15 , 2016–17\r\n- FA Community Shield : 2015\r\n- EFL Cup runner-up: 2017–18\r\n- UEFA Europa League runner-up: 2018–19\r\nGermany U21\r\n- UEFA European Under-21 Championship : 2009\r\nGermany\r\n- FIFA World Cup : 2014 ; third place: 2010\r\nIndividual\r\n- kicker Bundesliga Team of the Season: 2008–09\r\n- kicker Attacking Midfielder of the Year: 2010\r\n- Bundesliga top assists p"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 34,
+      "title": "# Dani Alves",
+      "passage": "Bahia\r\n- Copa do Nordeste : 2002\r\nSevilla\r\n- Copa del Rey : 2006–07\r\n- Supercopa de España : 2007\r\n- UEFA Cup : 2005–06 , 2006–07\r\n- UEFA Super Cup : 2006\r\nBarcelona\r\n- La Liga : 2008–09 , 2009–10 , 2010–11 , 2012–13 , 2014–15 , 2015–16\r\n- Copa del Rey : 2008–09 , 2011–12 , 2014–15 , 2015–16\r\n- Supercopa de España : 2009 , 2010 , 2011 , 2013\r\n- UEFA Champions League : 2008–09 , 2010–11 , 2014–15\r\n- UEFA Super Cup : 2009 , 2011 , 2015\r\n- FIFA Club World Cup : 2009 , 2011 , 2015\r\nJuventus\r\n- Serie A : 2016–17\r\n- Coppa Italia : 2016–17\r\nParis Saint-Germain\r\n- Ligue 1 : 2017–18 , 2018–19\r\n- Coupe "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 2,
+      "title": "# 2010–11 La Liga",
+      "passage": "The 2010–11 La Liga (known as the Liga BBVA for sponsorship reasons) was the 80th season of La Liga since its establishment. The campaign began on 28 August 2010, and concluded on 21 May 2011. A total of 20 teams contested the league, 17 of which already partook in the 2009–10 season , and three of which were promoted from the Segunda División . In addition, a new match ball – the Nike Total 90 Tracer – served as the official ball for all matches.\r\nDefending champions Barcelona secured a third consecutive and overall 21st La Liga title following a 1–1 draw with Levante on 11 May 2011. The resu"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 61,
+      "title": "# Lionel Messi",
+      "passage": "Club | Season | League | National cup | Continental | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals\r\nBarcelona C | 2003–04 | Tercera División | 10 | 5 | — | — | — | 10 | 5\r\nBarcelona B | 2003–04 | Segunda División B | 5 | 0 | — | — | — | 5 | 0\r\n2004–05 | Segunda División B | 17 | 6 | — | — | — | 17 | 6\r\nTotal | 22 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 22 | 6\r\nBarcelona | 2004–05 | La Liga | 7 | 1 | 1 | 0 | 1 | 0 | — | 9 | 1\r\n2005–06 | La Liga | 17 | 6 | 2 | 1 | 6 | 1 | 0 | 0 | 25 | 8\r\n2006–07 | La Liga | 26 | 14 | 2 | 2 | 5 | 1 | 3 | 0 | 36 | 17\r\n20"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 31,
+      "title": "# Dani Alves",
+      "passage": "On 16 November 2023, Alves won a tax fraud case against him which was related to alleged improper reporting to Spain tax authorities concerning his image rights earnings during the 2009–10 and 2010–11 seasons while he was a Barcelona player after appealing to a Spanish high court . He also received a €3.2 million ($3.4 million) payout from money that was confiscated from him.\r\n## Career statistics\r\n### Club\r\nClub | Season | League | National cup | League cup | Continental | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals\r\nBahia "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 17,
+      "title": "# 2010–11 La Liga",
+      "passage": "Roberto Soldado 4 | Valencia | Getafe | 4–2 (A) | 2 April 2011 | [8]\r\nDiego Costa | Atlético Madrid | Osasuna | 3–2 (A) | 3 April 2011 | [9]\r\nGonzalo Higuaín | Real Madrid | Valencia | 6–3 (A) | 23 April 2011 | [10]\r\nCristiano Ronaldo 4 | Real Madrid | Sevilla | 6–2 (A) | 7 May 2011 | [11]\r\nCristiano Ronaldo | Real Madrid | Getafe | 3–0 (H) | 10 May 2011 | [12]\r\nEmmanuel Adebayor | Real Madrid | Almeria | 8–1 (H) | 21 May 2011 | [13] Archived 3 June 2011 at the Wayback Machine\r\nSergio Agüero | Atlético Madrid | Mallorca | 4–2 (A) | 21 May 2011 | [14] Archived 3 June 2011 at the Wayback Machine"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 64,
+      "title": "# Lionel Messi",
+      "passage": "- FIFA World Cup Silver Boot : 2022 , 2026\r\n- FIFA Club World Cup Golden Ball : 2009 , 2011\r\n- FIFA World Youth Championship Golden Ball : 2005\r\n- FIFA World Youth Championship Golden Boot : 2005\r\n- UEFA Club Footballer of the Year : 2008–09\r\n- UEFA Men's Player of the Year Award : 2010–11 , 2014–15\r\n- UEFA Champions League top scorer : 2008–09 , 2009–10 , 2010–11 , 2011–12 , 2014–15 , 2018–19\r\n- European Golden Shoe : 2009–10, 2011–12, 2012–13, 2016–17, 2017–18, 2018–19\r\n- Copa América Golden Ball : 2015 , 2021\r\n- Copa América Golden Boot : 2021\r\n- La Liga Best Player : 2008–09 , 2009–10 , 20"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 9,
+      "title": "# Mesut Özil",
+      "passage": "He finished the season with 25 assists, the highest for any player in any major European competition that season. Özil's performances for Real Madrid during his first season were praised by media, fans and players.\r\n#### 2011–12: La Liga win\r\nÖzil began wearing the number 10 shirt for Real Madrid in 2011–12 , and continued to be used in an advanced playmaking role under manager José Mourinho . On 14 August 2011, Özil scored his first goal against Barcelona in El Clásico in the first leg of the 2011 Supercopa de España . On 17 August 2011, he was sent off in the last minute of the second leg of"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900040",
+      "para": 19,
+      "title": "# Eagle Awards",
+      "passage": "Laura DePuy Martin won this award six straight times from 2000 to 2008.\r\n- 2000 Laura DePuy\r\n- 2002 Laura DePuy\r\n- 2004 Laura Martin\r\n- 2006 Laura Martin\r\n- 2007 Laura Martin\r\n- 2008 Laura Martin\r\n- 2010 Ben Templesmith\r\n- 2011 Dave Stewart\r\n- 2012 Dave Stewart\r\n- 2014 Matt Hollingsworth\r\n#### Favourite Letterer\r\n- 2006 Todd Klein\r\n- 2007 Chris Eliopoulos\r\n- 2008 Dave Gibbons\r\n- 2010 Todd Klein\r\n- 2011 Richard Starkings\r\n- 2012 Richard Starkings/ Comicraft\r\n- 2014 Annie Parkhouse\r\n#### Favourite Comics Editor\r\n2000 AD 's Tharg the Mighty won this award four times (with three of those awards go"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 32,
+      "title": "# Dani Alves",
+      "passage": "2011–12 | La Liga | 33 | 2 | 5 | 1 | — | 10 | 0 | 4 | 0 | 52 | 3\r\n2012–13 | La Liga | 30 | 0 | 6 | 0 | — | 10 | 1 | 1 | 0 | 47 | 1\r\n2013–14 | La Liga | 27 | 2 | 5 | 0 | — | 8 | 2 | 2 | 0 | 42 | 4\r\n2014–15 | La Liga | 30 | 0 | 5 | 0 | — | 11 | 0 | — | 46 | 0\r\n2015–16 | La Liga | 29 | 0 | 6 | 1 | — | 8 | 0 | 5 | 0 | 48 | 1\r\nTotal | 247 | 14 | 43 | 2 | — | 82 | 5 | 19 | 0 | 391 | 21\r\nJuventus | 2016–17 | Serie A | 19 | 2 | 2 | 1 | — | 12 | 3 | 0 | 0 | 33 | 6\r\nParis Saint-Germain | 2017–18 | Ligue 1 | 25 | 1 | 4 | 0 | 3 | 1 | 8 | 2 | 1 | 1 | 41 | 5\r\n2018–19 | Ligue 1 | 23 | 1 | 4 | 2 | 2 | 0 | 3 |"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 63,
+      "title": "# Lionel Messi",
+      "passage": "2020 | 4 | 1 | — | 4 | 1\r\n2021 | 16 | 9 | — | 16 | 9\r\n2022 | 10 | 8 | 4 | 10 | 14 | 18\r\n2023 | 5 | 3 | 3 | 5 | 8 | 8\r\n2024 | 9 | 4 | 2 | 2 | 11 | 6\r\n2025 | 3 | 2 | 2 | 1 | 5 | 3\r\n2026 | 8 | 8 | 4 | 3 | 12 | 11\r\nTotal | 146 | 71 | 62 | 55 | 208 | 126\r\nCareer total | 167 | 84 | 64 | 58 | 231 | 142\r\n## Honours\r\nBarcelona\r\n- La Liga : 2004–05 , 2005–06 , 2008–09 , 2009–10 , 2010–11 , 2012–13 , 2014–15 , 2015–16 , 2017–18 , 2018–19\r\n- Copa del Rey : 2008–09 , 2011–12 , 2014–15 , 2015–16 , 2016–17 , 2017–18 , 2020–21\r\n- Supercopa de España : 2006 , 2009 , 2010 , 2011 , 2013 , 2016 , 2018\r\n- UEFA Cha"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 54,
+      "title": "# Mesut Özil",
+      "passage": "Özil is involved in several business ventures. He is the boss of his own M10 streetwear firm and esports team. Additionally, he has his own chain of coffee shops, a sports clinic and he jointly runs a Unity Health supplements laboratory with former Arsenal teammate Mathieu Flamini . He also owns shares in Mexican football club Necaxa as part of an ownership deal which includes other shareholders like actress Eva Longoria and model Kate Upton .\r\n## Career statistics\r\n### Club\r\nClub | Season | League | National cup | League cup | Europe | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | A"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 58,
+      "title": "# Mesut Özil",
+      "passage": "Werder Bremen\r\n- DFB-Pokal : 2008–09 ; runner-up: 2009–10\r\n- UEFA Cup runner-up: 2008–09\r\nReal Madrid\r\n- La Liga : 2011–12\r\n- Copa del Rey : 2010–11 ; runner-up: 2012–13\r\n- Supercopa de España : 2012\r\nArsenal\r\n- FA Cup : 2013–14 , 2014–15 , 2016–17\r\n- FA Community Shield : 2015\r\n- EFL Cup runner-up: 2017–18\r\n- UEFA Europa League runner-up: 2018–19\r\nGermany U21\r\n- UEFA European Under-21 Championship : 2009\r\nGermany\r\n- FIFA World Cup : 2014 ; third place: 2010\r\nIndividual\r\n- kicker Bundesliga Team of the Season: 2008–09\r\n- kicker Attacking Midfielder of the Year: 2010\r\n- Bundesliga top assists p"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 61,
+      "title": "# Lionel Messi",
+      "passage": "Club | Season | League | National cup | Continental | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals\r\nBarcelona C | 2003–04 | Tercera División | 10 | 5 | — | — | — | 10 | 5\r\nBarcelona B | 2003–04 | Segunda División B | 5 | 0 | — | — | — | 5 | 0\r\n2004–05 | Segunda División B | 17 | 6 | — | — | — | 17 | 6\r\nTotal | 22 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 22 | 6\r\nBarcelona | 2004–05 | La Liga | 7 | 1 | 1 | 0 | 1 | 0 | — | 9 | 1\r\n2005–06 | La Liga | 17 | 6 | 2 | 1 | 6 | 1 | 0 | 0 | 25 | 8\r\n2006–07 | La Liga | 26 | 14 | 2 | 2 | 5 | 1 | 3 | 0 | 36 | 17\r\n20"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 32,
+      "title": "# Dani Alves",
+      "passage": "2011–12 | La Liga | 33 | 2 | 5 | 1 | — | 10 | 0 | 4 | 0 | 52 | 3\r\n2012–13 | La Liga | 30 | 0 | 6 | 0 | — | 10 | 1 | 1 | 0 | 47 | 1\r\n2013–14 | La Liga | 27 | 2 | 5 | 0 | — | 8 | 2 | 2 | 0 | 42 | 4\r\n2014–15 | La Liga | 30 | 0 | 5 | 0 | — | 11 | 0 | — | 46 | 0\r\n2015–16 | La Liga | 29 | 0 | 6 | 1 | — | 8 | 0 | 5 | 0 | 48 | 1\r\nTotal | 247 | 14 | 43 | 2 | — | 82 | 5 | 19 | 0 | 391 | 21\r\nJuventus | 2016–17 | Serie A | 19 | 2 | 2 | 1 | — | 12 | 3 | 0 | 0 | 33 | 6\r\nParis Saint-Germain | 2017–18 | Ligue 1 | 25 | 1 | 4 | 0 | 3 | 1 | 8 | 2 | 1 | 1 | 41 | 5\r\n2018–19 | Ligue 1 | 23 | 1 | 4 | 2 | 2 | 0 | 3 |"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 34,
+      "title": "# Dani Alves",
+      "passage": "Bahia\r\n- Copa do Nordeste : 2002\r\nSevilla\r\n- Copa del Rey : 2006–07\r\n- Supercopa de España : 2007\r\n- UEFA Cup : 2005–06 , 2006–07\r\n- UEFA Super Cup : 2006\r\nBarcelona\r\n- La Liga : 2008–09 , 2009–10 , 2010–11 , 2012–13 , 2014–15 , 2015–16\r\n- Copa del Rey : 2008–09 , 2011–12 , 2014–15 , 2015–16\r\n- Supercopa de España : 2009 , 2010 , 2011 , 2013\r\n- UEFA Champions League : 2008–09 , 2010–11 , 2014–15\r\n- UEFA Super Cup : 2009 , 2011 , 2015\r\n- FIFA Club World Cup : 2009 , 2011 , 2015\r\nJuventus\r\n- Serie A : 2016–17\r\n- Coppa Italia : 2016–17\r\nParis Saint-Germain\r\n- Ligue 1 : 2017–18 , 2018–19\r\n- Coupe "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 12,
+      "title": "# 2010–11 La Liga",
+      "passage": "10 | Salomón Rondón | Málaga | 14\r\nRank | Player | Club | Goals | Penalties\r\n1 | Cristiano Ronaldo | Real Madrid | 41 | 8\r\n2 | Lionel Messi | Barcelona | 31 | 4\r\n3 | Sergio Agüero | Atlético Madrid | 20 | 1\r\nÁlvaro Negredo | Sevilla | 3\r\n5 | Fernando Llorente | Athletic Bilbao | 18 | 0\r\nGiuseppe Rossi | Villarreal | 4\r\nRoberto Soldado | Valencia | 1\r\nDavid Villa | Barcelona | 0\r\n9 | Karim Benzema | Real Madrid | 15 | 0\r\n10 | Salomón Rondón | Málaga | 14 | 0\r\n### Top assists\r\nRank | Player | Club | Assists\r\n1 | Mesut Özil | Real Madrid | 18\r\n1 | Lionel Messi | Barcelona | 18\r\n3 | Dani Alves | B"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 3,
+      "title": "# Lionel Messi",
+      "passage": "Messi is the most decorated player in the history of professional football, having won 47 team trophies across more than 1,200 career appearances . He has scored over 930 senior career goals and provided over 420 assists for club and country, making him the second-highest goalscorer and the highest assist provider in the history of football. He was ranked as the world's highest-paid athlete by Forbes in 2019 and 2022. In 2020, he became the second footballer to surpass $1 billion in career earnings.\r\nIn 2004, Messi made his professional debut for the La Liga club Barcelona at age 17. He was aw"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 10,
+      "title": "# Mesut Özil",
+      "passage": "He finished atop the La Liga assists chart, with 17 assists. On 2 May 2012, he helped Real Madrid to clinch a record 32nd La Liga title as he assisted Real's first goal and scored the second goal against Athletic Bilbao , which Real Madrid won 3–0. Eleven days later, Özil scored two goals in the final game of the regular season against Mallorca, once again consolidating his excellent performance with the club. The win made Real the first club in the Spanish top flight to ever reach 100 points in a single season. His performances for Real Madrid and the Germany national team led to a nomination"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900044",
+      "para": 3,
+      "title": "# Emmy Rossum",
+      "passage": "Upon singing \" Happy Birthday \" in all 12 keys, Rossum was welcomed to join the Metropolitan Opera Children's Chorus by chorus director Elena Doria at age seven. Over the course of five years she sang onstage with the chorus and performed with singers such as Plácido Domingo and Luciano Pavarotti . For anywhere from $5 to $10 a night, Rossum sang in six languages in 20 operas, including La bohème , Turandot , a Carnegie Hall presentation of La damnation de Faust , and A Midsummer Night's Dream . She also worked under the direction of Franco Zeffirelli in Carmen .\r\nAn increasing interest in pur"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900075",
+      "para": 2,
+      "title": "# List of operas by Antonio Vivaldi",
+      "passage": "6 | 700 | Arsilda, regina di Ponto | Domenico Lalli | 27 or 28 October 1716 | Venice, Teatro Sant'Angelo\r\n7 | 719 | L'incoronazione di Dario | Adriano Morselli | 23 January 1717 | Venice, Teatro Sant'Angelo\r\n8 | 737 | Tieteberga | Antonio Maria Lucchini | 16 October 1717 | Venice, Teatro San Moisè\r\n9 | Anh 58 | Il vinto trionfante del vincitore | Antonio Marchi | Autumn 1717 | Venice, Teatro Sant'Angelo | pasticcio, possibly with some music by Vivaldi\r\n10 | 701 | Artabano, re dei Parti | Antonio Marchi | Carnival 1718 | Venice, Teatro San Moisè | 1 aria preserved, reworking of La costanza trio"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 2,
+      "title": "# 2010–11 La Liga",
+      "passage": "The 2010–11 La Liga (known as the Liga BBVA for sponsorship reasons) was the 80th season of La Liga since its establishment. The campaign began on 28 August 2010, and concluded on 21 May 2011. A total of 20 teams contested the league, 17 of which already partook in the 2009–10 season , and three of which were promoted from the Segunda División . In addition, a new match ball – the Nike Total 90 Tracer – served as the official ball for all matches.\r\nDefending champions Barcelona secured a third consecutive and overall 21st La Liga title following a 1–1 draw with Levante on 11 May 2011. The resu"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 19,
+      "title": "# Lionel Messi",
+      "passage": "Barcelona hired coach Luis Enrique before the 2014–15 season , and continued to aid Messi in the attack by signing Uruguayan forward Luis Suárez , who had won the European Golden Shoe with Liverpool the previous year. Luis Enrique's system featured quick transitions from defence to attack, led by the forwards Messi, Suárez and Neymar. The attacking trio, which colloquially became known as MSN , broke goalscoring records. With Messi in the right wing position, Suárez in the middle, and Neymar in the left wing position, the trio were able to create a \"symbiotic\" relationship in which Suárez was "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900041",
+      "para": 1,
+      "title": "# Eiffel Tower",
+      "passage": "Eiffel Tower\r\nTour Eiffel ( French )\r\nSeen from the Champ de Mars , 2009\r\nRecord height\r\nTallest in the world from 1889 to 1930 [I]\r\nPreceded by | Washington Monument\r\nSurpassed by | Chrysler Building\r\nGeneral information\r\nType | Observation tower Broadcasting tower\r\nLocation | 7th arrondissement of Paris , France\r\nCoordinates | 48°51′29.6′′N 2°17′40.2′′E ﻿ / ﻿ 48.858222°N 2.294500°E ﻿ / 48.858222; 2.294500\r\nConstruction started | 28 January 1887 ( 1887-01-28 )\r\nCompleted | 31 March 1889 ( 1889-03-31 )\r\nOpening | 15 May 1889 ( 1889-05-15 )\r\nOwner | City of Paris , France\r\nOperator | Société d'"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 58,
+      "title": "# Mesut Özil",
+      "passage": "Werder Bremen\r\n- DFB-Pokal : 2008–09 ; runner-up: 2009–10\r\n- UEFA Cup runner-up: 2008–09\r\nReal Madrid\r\n- La Liga : 2011–12\r\n- Copa del Rey : 2010–11 ; runner-up: 2012–13\r\n- Supercopa de España : 2012\r\nArsenal\r\n- FA Cup : 2013–14 , 2014–15 , 2016–17\r\n- FA Community Shield : 2015\r\n- EFL Cup runner-up: 2017–18\r\n- UEFA Europa League runner-up: 2018–19\r\nGermany U21\r\n- UEFA European Under-21 Championship : 2009\r\nGermany\r\n- FIFA World Cup : 2014 ; third place: 2010\r\nIndividual\r\n- kicker Bundesliga Team of the Season: 2008–09\r\n- kicker Attacking Midfielder of the Year: 2010\r\n- Bundesliga top assists p"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 61,
+      "title": "# Lionel Messi",
+      "passage": "Club | Season | League | National cup | Continental | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals\r\nBarcelona C | 2003–04 | Tercera División | 10 | 5 | — | — | — | 10 | 5\r\nBarcelona B | 2003–04 | Segunda División B | 5 | 0 | — | — | — | 5 | 0\r\n2004–05 | Segunda División B | 17 | 6 | — | — | — | 17 | 6\r\nTotal | 22 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 22 | 6\r\nBarcelona | 2004–05 | La Liga | 7 | 1 | 1 | 0 | 1 | 0 | — | 9 | 1\r\n2005–06 | La Liga | 17 | 6 | 2 | 1 | 6 | 1 | 0 | 0 | 25 | 8\r\n2006–07 | La Liga | 26 | 14 | 2 | 2 | 5 | 1 | 3 | 0 | 36 | 17\r\n20"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 31,
+      "title": "# Dani Alves",
+      "passage": "On 16 November 2023, Alves won a tax fraud case against him which was related to alleged improper reporting to Spain tax authorities concerning his image rights earnings during the 2009–10 and 2010–11 seasons while he was a Barcelona player after appealing to a Spanish high court . He also received a €3.2 million ($3.4 million) payout from money that was confiscated from him.\r\n## Career statistics\r\n### Club\r\nClub | Season | League | National cup | League cup | Continental | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals\r\nBahia "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 10,
+      "title": "# Mesut Özil",
+      "passage": "He finished atop the La Liga assists chart, with 17 assists. On 2 May 2012, he helped Real Madrid to clinch a record 32nd La Liga title as he assisted Real's first goal and scored the second goal against Athletic Bilbao , which Real Madrid won 3–0. Eleven days later, Özil scored two goals in the final game of the regular season against Mallorca, once again consolidating his excellent performance with the club. The win made Real the first club in the Spanish top flight to ever reach 100 points in a single season. His performances for Real Madrid and the Germany national team led to a nomination"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 2,
+      "title": "# 2010–11 La Liga",
+      "passage": "The 2010–11 La Liga (known as the Liga BBVA for sponsorship reasons) was the 80th season of La Liga since its establishment. The campaign began on 28 August 2010, and concluded on 21 May 2011. A total of 20 teams contested the league, 17 of which already partook in the 2009–10 season , and three of which were promoted from the Segunda División . In addition, a new match ball – the Nike Total 90 Tracer – served as the official ball for all matches.\r\nDefending champions Barcelona secured a third consecutive and overall 21st La Liga title following a 1–1 draw with Levante on 11 May 2011. The resu"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 32,
+      "title": "# Dani Alves",
+      "passage": "2011–12 | La Liga | 33 | 2 | 5 | 1 | — | 10 | 0 | 4 | 0 | 52 | 3\r\n2012–13 | La Liga | 30 | 0 | 6 | 0 | — | 10 | 1 | 1 | 0 | 47 | 1\r\n2013–14 | La Liga | 27 | 2 | 5 | 0 | — | 8 | 2 | 2 | 0 | 42 | 4\r\n2014–15 | La Liga | 30 | 0 | 5 | 0 | — | 11 | 0 | — | 46 | 0\r\n2015–16 | La Liga | 29 | 0 | 6 | 1 | — | 8 | 0 | 5 | 0 | 48 | 1\r\nTotal | 247 | 14 | 43 | 2 | — | 82 | 5 | 19 | 0 | 391 | 21\r\nJuventus | 2016–17 | Serie A | 19 | 2 | 2 | 1 | — | 12 | 3 | 0 | 0 | 33 | 6\r\nParis Saint-Germain | 2017–18 | Ligue 1 | 25 | 1 | 4 | 0 | 3 | 1 | 8 | 2 | 1 | 1 | 41 | 5\r\n2018–19 | Ligue 1 | 23 | 1 | 4 | 2 | 2 | 0 | 3 |"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 21,
+      "title": "# Lionel Messi",
+      "passage": "Messi signed a new deal with Barcelona on 25 November 2017, keeping him with the club through 2021. The 2017–18 season saw Barcelona winning La Liga and the Copa del Rey once again. Messi again finished the season as the top scorer in La Liga, with 34 goals, and won his fifth European Golden Shoe award. With the departure of captain Andrés Iniesta in May 2018, Messi was named the team's new captain for the 2018–19 season . He lifted his first trophy as Barcelona's captain, the Supercopa de España , following a 2–1 victory over Sevilla. He also helped Barcelona clinch the La Liga title . With 3"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 20,
+      "title": "# Mesut Özil",
+      "passage": "Özil followed up this goal with two assists for Alexis Sánchez in a 2–1 win against Reading in the 2014–15 FA Cup semi-final on 18 April. Özil started in the 2015 FA Cup Final as Arsenal beat Aston Villa 4–0 on 30 May, concluding his second season at Arsenal with five goals and nine assists, in 33 appearances across all competitions, and back-to-back FA Cups.\r\n#### 2015–16: Premier League assist leader\r\nAfter scoring during a pre-season game against Lyon , Özil received praise from his manager, with Wenger calling for him to have his best season yet in Arsenal colours. On 2 August 2015, Özil s"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 17,
+      "title": "# Lionel Messi",
+      "passage": "For the start of the 2012–13 season , Barcelona had virtually secured their La Liga title by the start of 2013. A double scored against Real Betis saw Messi becoming Barcelona's all-time top scorer in La Liga, and surpassed Gerd Müller 's record of most goals scored in a calendar year; Messi scored a record 91 goals in all competitions for Barcelona and Argentina throughout 2012. Messi again won the FIFA Ballon d'Or , becoming the first player in history to win the Ballon d'Or four times. He signed a new contract committing himself to the club through 2018, and wore the captain's armband for t"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 3,
+      "title": "# 2010–11 La Liga",
+      "passage": "Real Valladolid , CD Tenerife and Xerez CD were relegated to the Segunda División after finishing the 2009–10 season in the bottom three places. Tenerife and Xerez made their immediate return to the second level after just one year in the Spanish top flight, while Valladolid ended a three-year tenure in La Liga.\r\nThe relegated teams were replaced by 2009–10 Segunda División champions Real Sociedad from San Sebastián , runners-up Hércules CF from Alicante and Levante UD from Valencia . Hércules returned to the highest Spanish football league for the first time after 13 years, while Real Socieda"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 34,
+      "title": "# Dani Alves",
+      "passage": "Bahia\r\n- Copa do Nordeste : 2002\r\nSevilla\r\n- Copa del Rey : 2006–07\r\n- Supercopa de España : 2007\r\n- UEFA Cup : 2005–06 , 2006–07\r\n- UEFA Super Cup : 2006\r\nBarcelona\r\n- La Liga : 2008–09 , 2009–10 , 2010–11 , 2012–13 , 2014–15 , 2015–16\r\n- Copa del Rey : 2008–09 , 2011–12 , 2014–15 , 2015–16\r\n- Supercopa de España : 2009 , 2010 , 2011 , 2013\r\n- UEFA Champions League : 2008–09 , 2010–11 , 2014–15\r\n- UEFA Super Cup : 2009 , 2011 , 2015\r\n- FIFA Club World Cup : 2009 , 2011 , 2015\r\nJuventus\r\n- Serie A : 2016–17\r\n- Coppa Italia : 2016–17\r\nParis Saint-Germain\r\n- Ligue 1 : 2017–18 , 2018–19\r\n- Coupe "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900075",
+      "para": 3,
+      "title": "# List of operas by Antonio Vivaldi",
+      "passage": "17 | 720 | Gl’inganni per vendetta | Giovanni Palazzi or Domenico Lalli | 1720 | Vicenza, Teatro delle Grazie | reworking of Armida al campo d’Egitto (RV 699)\r\n18 | 739 | La verità in cimento | Giovanni Palazzi | 26 October (?) 1720 | Venice, Teatro Sant'Angelo\r\n19 | 715 | Filippo re di Macedonia | Domenico Lalli | 27 December 1720 | Venice, Teatro Sant'Angelo | pasticcio\r\n20 | 734 | La Silvia | Enrico Bissari | 28 August 1721 | Milan , Reggio Ducale\r\n21 | 710 | Ercole su'l Termodonte | Antonio Salvi | January 1723 | Rome , Teatro Capranica\r\n22 | 717 | Giustino | Nicolò Beregan / Pietro Pariat"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 16,
+      "title": "# Lionel Messi",
+      "passage": "During the 2010–11 season , Barcelona won the Supercopa de España , the Champions League , and a third consecutive La Liga title . Messi's club performances in 2010 earned him his second consecutive Ballon d'Or . He was the top scorer in the Champions League for the third consecutive year, and the league's top scorer and assist provider. He became Barcelona's all-time single-season top scorer with 53 goals. During the 2011–12 season , Barcelona won both the Spanish and European Super Cup trophies, as well as the FIFA Club World Cup . Messi won the Golden Ball for the second time and the Ballon"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 6,
+      "title": "# Mesut Özil",
+      "passage": "In the 2009–10 season, Özil took over the playmaker role formerly occupied by Brazilian midfielder Diego , and was named the best player of the first half of the 2009–10 Bundesliga season. On 1 May 2010, the 33rd match day, Özil played his 100th Bundesliga game, scoring the 1–0 lead in a 2–0 win against his former club Schalke. Özil went on and led Werder Bremen to become third in the league and again to the DFB-Pokal final, however this time it was lost against Bayern Munich by 0–4. In his second season , Bremen finished a respectable third, with Özil contributing 9 goals and 17 assists in 31"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 6,
+      "title": "# 2010–11 La Liga",
+      "passage": "Zaragoza | Javier Aguirre | Gabi | Adidas | Proniño | None | Aragón TV | None\r\n^ Barcelona makes a donation to UNICEF in order to display the charity's logo on the club's kit.\r\n### Managerial changes\r\nTeam | Outgoing manager | Manner of departure | Date of vacancy | Position in table | Replaced by | Date of appointment\r\nMallorca | Gregorio Manzano | End of contract | 19 May 2010 | Pre-season | Michael Laudrup | 2 July 2010\r\nReal Madrid | Manuel Pellegrini | Sacked | 26 May 2010 | José Mourinho | 28 May 2010\r\nMálaga | Juan Muñiz | 16 June 2010 | Jesualdo Ferreira | 17 June 2010\r\nSevilla | Anton"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 17,
+      "title": "# Dani Alves",
+      "passage": "On 23 July 2022, Alves signed a one-year contract with Liga MX club UNAM . For the 2022–23 Torneo Clausura , Alves decided to change his shirt number from 33 to 77. On 20 January 2023, following his arrest for sexual assault allegation, UNAM decided to end Alves' contract with the club.\r\n## International career\r\n### Early career and 2007 Copa América title\r\nAlves made his Brazil debut as a substitute in an unofficial friendly match against Kuwaiti club Al-Kuwait Selection on 7 October 2006. Three days later, he earned his first international cap in a friendly against Ecuador . He was included "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900093",
+      "para": 9,
+      "title": "# Morgan Rielly",
+      "passage": "Rielly at the 2016 World Cup of Hockey\r\nMedal record\r\nMen's ice hockey\r\nRepresenting Canada\r\nWorld Championships\r\n2016 Russia\r\nIvan Hlinka Memorial Tournament\r\n2011 Czech Republic/Slovakia\r\nRepresenting Canada Pacific\r\nWorld U-17 Hockey Challenge\r\n2011 Canada\r\nRielly represents Canada internationally. He started out in regional and age-group competitions. When he was representing Team Pacific at the 2011 World U-17 Hockey Challenge , Rielly scored two goals in five games and helped his team capture a bronze medal. Later that year, Rielly was part of Canada's gold medal-winning squad at the 201"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900040",
+      "para": 19,
+      "title": "# Eagle Awards",
+      "passage": "Laura DePuy Martin won this award six straight times from 2000 to 2008.\r\n- 2000 Laura DePuy\r\n- 2002 Laura DePuy\r\n- 2004 Laura Martin\r\n- 2006 Laura Martin\r\n- 2007 Laura Martin\r\n- 2008 Laura Martin\r\n- 2010 Ben Templesmith\r\n- 2011 Dave Stewart\r\n- 2012 Dave Stewart\r\n- 2014 Matt Hollingsworth\r\n#### Favourite Letterer\r\n- 2006 Todd Klein\r\n- 2007 Chris Eliopoulos\r\n- 2008 Dave Gibbons\r\n- 2010 Todd Klein\r\n- 2011 Richard Starkings\r\n- 2012 Richard Starkings/ Comicraft\r\n- 2014 Annie Parkhouse\r\n#### Favourite Comics Editor\r\n2000 AD 's Tharg the Mighty won this award four times (with three of those awards go"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900030",
+      "para": 22,
+      "title": "# Charles III",
+      "passage": "At the funeral of Pope John Paul II in 2005, Charles caused controversy when he shook hands with Zimbabwean president Robert Mugabe , who had been seated next to him. Charles's office subsequently released a statement saying that he could not avoid shaking Mugabe's hand and that he \"finds the current Zimbabwean regime abhorrent\".\r\nCharles represented the Queen at the opening ceremony of the 2010 Commonwealth Games in Delhi, India. In November 2010 he and Camilla were indirectly involved in student protests when their car was attacked by protesters. In November 2013 he represented the Queen for"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900105",
+      "para": 2,
+      "title": "# Peyton Manning",
+      "passage": "2× Super Bowl champion ( XLI , 50 ) Super Bowl MVP ( XLI ) 5× NFL Most Valuable Player (2003, 2004, 2008, 2009, 2013) 2× NFL Offensive Player of the Year (2004, 2013) NFL Comeback Player of the Year (2012) Walter Payton NFL Man of the Year (2005) 7× First-team All-Pro ( 2003 – 2005 , 2008 , 2009 , 2012 , 2013 ) 3× Second-team All-Pro ( 1999 , 2000 , 2006 ) 14× Pro Bowl ( 1999 , 2000 , 2002 – 2010 , 2012 – 2014 ) 3× NFL passing yards leader (2000, 2003, 2013) 4× NFL passing touchdowns leader (2000, 2004, 2006, 2013) 3× NFL passer rating leader (2004–2006) 2× NFL completion percentage leader (20"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900117",
+      "para": 20,
+      "title": "# Rupert Grint",
+      "passage": "Year | Title | Role\r\n2007 | Harry Potter and the Order of the Phoenix | Ron Weasley (voice)\r\n2009 | Harry Potter and the Half-Blood Prince\r\n2010 | Harry Potter and the Deathly Hallows – Part 1\r\n2011 | Harry Potter and the Deathly Hallows – Part 2\r\n### Music\r\nYear | Title | Format | Notes\r\n2011 | \" Lego House \" | Music Video | Song by English singer-songwriter Ed Sheeran\r\n2012 | \" Over the Rainbow \" | Song | Into the White Soundtrack\r\n2014 | \"Struck by Lightning\" | Postman Pat: The Movie Soundtrack\r\n2021 | \"The Sky Cries\" | Music Video | Song by Saleka\r\n2025 | \" A Little More \" | Music Video | "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900029",
+      "para": 4,
+      "title": "# Casey Donovan (singer)",
+      "passage": "In 2008, independently released the extended play Eye 2 Eye .\r\nWhile starring in the successful concept show, Women of Soul , Donovan was approached by director Rhoda Roberts for the theatrical production of Giorgio Battistelli 's opera Miracle in Brisbane , which was performed at the Brisbane Festival in October 2009.\r\nDonovan returned to music with the release of her single \"Big, Beautiful & Sexy\" written with songwriter Beau Golden, released in August 2010. A Facebook named for the song grew to over 10,000 fans shortly after release. Prior to the song's release, Donovan herself lost over 20"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900137",
+      "para": 36,
+      "title": "# Toronto Maple Leafs",
+      "passage": "On November 29, 2008, the Maple Leafs hired Brian Burke as their 13th non-interim, and the first American, general manager in team history. The acquisition ended the second Cliff Fletcher era and settled persistent rumours that Burke was coming to Toronto. On June 26, 2009, Burke made his first appearance as the Leafs GM at the 2009 NHL entry draft , selecting London Knights forward Nazem Kadri with the seventh overall pick. On September 18, 2009, Burke traded Toronto's first- and second-round 2010 , as well as its 2011 first-round picks, to the Boston Bruins in exchange for forward Phil Kesse"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900043",
+      "para": 12,
+      "title": "# Emma Watson",
+      "passage": "Watson appeared in a music video for One Night Only , after meeting lead singer George Craig at the 2010 Winter/Summer Burberry advertising campaign. The video, \" Say You Don't Want It \", was screened on Channel 4 on 26 June 2010 and released on 16 August. In her first post- Potter film, Watson appeared in My Week with Marilyn (2011) as Lucy, a wardrobe assistant who briefly dates protagonist Colin Clark, portrayed by Eddie Redmayne .\r\nIn May 2010, Watson was reported to be in talks to star in Stephen Chbosky 's The Perks of Being a Wallflower , based on the 1999 novel of the same name . Filmi"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 58,
+      "title": "# Mesut Özil",
+      "passage": "Werder Bremen\r\n- DFB-Pokal : 2008–09 ; runner-up: 2009–10\r\n- UEFA Cup runner-up: 2008–09\r\nReal Madrid\r\n- La Liga : 2011–12\r\n- Copa del Rey : 2010–11 ; runner-up: 2012–13\r\n- Supercopa de España : 2012\r\nArsenal\r\n- FA Cup : 2013–14 , 2014–15 , 2016–17\r\n- FA Community Shield : 2015\r\n- EFL Cup runner-up: 2017–18\r\n- UEFA Europa League runner-up: 2018–19\r\nGermany U21\r\n- UEFA European Under-21 Championship : 2009\r\nGermany\r\n- FIFA World Cup : 2014 ; third place: 2010\r\nIndividual\r\n- kicker Bundesliga Team of the Season: 2008–09\r\n- kicker Attacking Midfielder of the Year: 2010\r\n- Bundesliga top assists p"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 17,
+      "title": "# Lionel Messi",
+      "passage": "For the start of the 2012–13 season , Barcelona had virtually secured their La Liga title by the start of 2013. A double scored against Real Betis saw Messi becoming Barcelona's all-time top scorer in La Liga, and surpassed Gerd Müller 's record of most goals scored in a calendar year; Messi scored a record 91 goals in all competitions for Barcelona and Argentina throughout 2012. Messi again won the FIFA Ballon d'Or , becoming the first player in history to win the Ballon d'Or four times. He signed a new contract committing himself to the club through 2018, and wore the captain's armband for t"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 31,
+      "title": "# Dani Alves",
+      "passage": "On 16 November 2023, Alves won a tax fraud case against him which was related to alleged improper reporting to Spain tax authorities concerning his image rights earnings during the 2009–10 and 2010–11 seasons while he was a Barcelona player after appealing to a Spanish high court . He also received a €3.2 million ($3.4 million) payout from money that was confiscated from him.\r\n## Career statistics\r\n### Club\r\nClub | Season | League | National cup | League cup | Continental | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals\r\nBahia "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 2,
+      "title": "# 2010–11 La Liga",
+      "passage": "The 2010–11 La Liga (known as the Liga BBVA for sponsorship reasons) was the 80th season of La Liga since its establishment. The campaign began on 28 August 2010, and concluded on 21 May 2011. A total of 20 teams contested the league, 17 of which already partook in the 2009–10 season , and three of which were promoted from the Segunda División . In addition, a new match ball – the Nike Total 90 Tracer – served as the official ball for all matches.\r\nDefending champions Barcelona secured a third consecutive and overall 21st La Liga title following a 1–1 draw with Levante on 11 May 2011. The resu"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900091",
+      "para": 10,
+      "title": "# Mesut Özil",
+      "passage": "He finished atop the La Liga assists chart, with 17 assists. On 2 May 2012, he helped Real Madrid to clinch a record 32nd La Liga title as he assisted Real's first goal and scored the second goal against Athletic Bilbao , which Real Madrid won 3–0. Eleven days later, Özil scored two goals in the final game of the regular season against Mallorca, once again consolidating his excellent performance with the club. The win made Real the first club in the Spanish top flight to ever reach 100 points in a single season. His performances for Real Madrid and the Germany national team led to a nomination"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 61,
+      "title": "# Lionel Messi",
+      "passage": "Club | Season | League | National cup | Continental | Other | Total\r\nDivision | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals | Apps | Goals\r\nBarcelona C | 2003–04 | Tercera División | 10 | 5 | — | — | — | 10 | 5\r\nBarcelona B | 2003–04 | Segunda División B | 5 | 0 | — | — | — | 5 | 0\r\n2004–05 | Segunda División B | 17 | 6 | — | — | — | 17 | 6\r\nTotal | 22 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 22 | 6\r\nBarcelona | 2004–05 | La Liga | 7 | 1 | 1 | 0 | 1 | 0 | — | 9 | 1\r\n2005–06 | La Liga | 17 | 6 | 2 | 1 | 6 | 1 | 0 | 0 | 25 | 8\r\n2006–07 | La Liga | 26 | 14 | 2 | 2 | 5 | 1 | 3 | 0 | 36 | 17\r\n20"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 34,
+      "title": "# Dani Alves",
+      "passage": "Bahia\r\n- Copa do Nordeste : 2002\r\nSevilla\r\n- Copa del Rey : 2006–07\r\n- Supercopa de España : 2007\r\n- UEFA Cup : 2005–06 , 2006–07\r\n- UEFA Super Cup : 2006\r\nBarcelona\r\n- La Liga : 2008–09 , 2009–10 , 2010–11 , 2012–13 , 2014–15 , 2015–16\r\n- Copa del Rey : 2008–09 , 2011–12 , 2014–15 , 2015–16\r\n- Supercopa de España : 2009 , 2010 , 2011 , 2013\r\n- UEFA Champions League : 2008–09 , 2010–11 , 2014–15\r\n- UEFA Super Cup : 2009 , 2011 , 2015\r\n- FIFA Club World Cup : 2009 , 2011 , 2015\r\nJuventus\r\n- Serie A : 2016–17\r\n- Coppa Italia : 2016–17\r\nParis Saint-Germain\r\n- Ligue 1 : 2017–18 , 2018–19\r\n- Coupe "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900104",
+      "para": 11,
+      "title": "# Paul Morphy",
+      "passage": "Seeking new opponents, Morphy crossed the English Channel to France. At Paris's Café de la Régence , the center of French chess, Morphy soundly defeated resident chess professional Daniel Harrwitz . While there, he also defeated eight opponents in blindfolded simultaneous exhibitions.\r\nIn Paris, Morphy suffered from a bout of gastroenteritis . In accordance with the medical wisdom of the time, he was treated with leeches , resulting in his losing a significant amount of blood. Although too weak to stand up unaided, Morphy insisted on going ahead with a match against the visiting German master "
+    },
+    {
+      "source": "search_hit",
+      "doc": "900007",
+      "para": 17,
+      "title": "# 2010–11 La Liga",
+      "passage": "Roberto Soldado 4 | Valencia | Getafe | 4–2 (A) | 2 April 2011 | [8]\r\nDiego Costa | Atlético Madrid | Osasuna | 3–2 (A) | 3 April 2011 | [9]\r\nGonzalo Higuaín | Real Madrid | Valencia | 6–3 (A) | 23 April 2011 | [10]\r\nCristiano Ronaldo 4 | Real Madrid | Sevilla | 6–2 (A) | 7 May 2011 | [11]\r\nCristiano Ronaldo | Real Madrid | Getafe | 3–0 (H) | 10 May 2011 | [12]\r\nEmmanuel Adebayor | Real Madrid | Almeria | 8–1 (H) | 21 May 2011 | [13] Archived 3 June 2011 at the Wayback Machine\r\nSergio Agüero | Atlético Madrid | Mallorca | 4–2 (A) | 21 May 2011 | [14] Archived 3 June 2011 at the Wayback Machine"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900015",
+      "para": 16,
+      "title": "# Art Institute of Chicago",
+      "passage": "- Georges-Pierre Seurat , Sunday Afternoon on the Island of La Grande Jatte 1884–1886\r\n- Vincent van Gogh , Self-portrait , 1887\r\n- Vincent van Gogh , Bedroom in Arles , 1888\r\n- Claude Monet , Wheatstacks (End of Summer) , 1890–1891\r\n- Paul Cézanne , The Basket of Apples , c. 1890s\r\n- Henri de Toulouse-Lautrec , At the Moulin Rouge , 1892\r\n- Paul Gauguin , Why are you angry? (No te aha oe Riri) , 1896\r\n- Winslow Homer , After the Hurricane , 1899\r\n- Odilon Redon , Sita , 1903\r\n- Pablo Picasso, 1904, Woman with a Helmet of Hair , gouache on tan wood pulp board\r\n- Edgar Degas , Woman at Her Toil"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900068",
+      "para": 22,
+      "title": "# Lionel Messi",
+      "passage": "Messi won his sixth Ballon d'Or , but the subsequent 2019–20 season saw Barcelona go trophyless for the first time since 2007–08. Following a disappointing season, Messi expressed to the club his desire to leave, but ultimately decided to fulfill the final year of his contract. In 2021, he led Barcelona to victory in the Copa del Rey . His last two seasons with Barcelona saw him lead La Liga in goal scoring, giving him a record-breaking total of eight Pichichi trophies. With 30 goals in the 2020–21 La Liga campaign and a triumph with Argentina at the 2021 Copa América , where he was jointly na"
+    },
+    {
+      "source": "search_hit",
+      "doc": "900037",
+      "para": 32,
+      "title": "# Dani Alves",
+      "passage": "2011–12 | La Liga | 33 | 2 | 5 | 1 | — | 10 | 0 | 4 | 0 | 52 | 3\r\n2012–13 | La Liga | 30 | 0 | 6 | 0 | — | 10 | 1 | 1 | 0 | 47 | 1\r\n2013–14 | La Liga | 27 | 2 | 5 | 0 | — | 8 | 2 | 2 | 0 | 42 | 4\r\n2014–15 | La Liga | 30 | 0 | 5 | 0 | — | 11 | 0 | — | 46 | 0\r\n2015–16 | La Liga | 29 | 0 | 6 | 1 | — | 8 | 0 | 5 | 0 | 48 | 1\r\nTotal | 247 | 14 | 43 | 2 | — | 82 | 5 | 19 | 0 | 391 | 21\r\nJuventus | 2016–17 | Serie A | 19 | 2 | 2 | 1 | — | 12 | 3 | 0 | 0 | 33 | 6\r\nParis Saint-Germain | 2017–18 | Ligue 1 | 25 | 1 | 4 | 0 | 3 | 1 | 8 | 2 | 1 | 1 | 41 | 5\r\n2018–19 | Ligue 1 | 23 | 1 | 4 | 2 | 2 | 0 | 3 |"
+    }
+  ],
+  "allowance_verdicts": [
+    {
+      "step": 0,
+      "final": false,
+      "round": "0",
+      "ok": true,
+      "offered_sha256": "bf3ef961ec673cf4644e0c6188f6cefee87d15a05ba96d0462527c1969a4cc5e",
+      "expected_sha256": "bf3ef961ec673cf4644e0c6188f6cefee87d15a05ba96d0462527c1969a4cc5e",
+      "detail": null
+    },
+    {
+      "step": 1,
+      "final": false,
+      "round": "1",
+      "ok": true,
+      "offered_sha256": "96ab3b4170ad2f43f8fd496395e22c732e1e6eb08da3448611391b9536bcd5fa",
+      "expected_sha256": "96ab3b4170ad2f43f8fd496395e22c732e1e6eb08da3448611391b9536bcd5fa",
+      "detail": null
+    }
+  ],
+  "note": "Scoring is manual; see docs/acceptance/frames-closed-bench-requirements.md",
+  "evidence": {
+    "trace_qdir": "tmp/count_live/first/14",
+    "allowance_rounds": 2,
+    "issued_passage_rows": 60
+  }
+}

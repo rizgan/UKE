@@ -1,0 +1,325 @@
+{
+  "schema": "uke.epoch4.baseline.v1",
+  "stage": "4.0",
+  "frozen_at": "2026-12-06T16:17:54+00:00",
+  "product_snapshot_id": "f36abe612ab7b96e8057108136a947650e65119ce5aafae8b737f62b550b7651",
+  "product": {
+    "source_sha256": {
+      "Cargo.lock": "2ab945993bfcfbba74726ed3d07fb22e38a4aa73d2a208bc20713123a599181c",
+      "Cargo.toml": "3fd9ebfdc94b950b2ad38f1d80e32835773a6e203fd93568fadaa894c7a8434b",
+      "python/requirements-lock.txt": "cdf33c8d1cdd7c8654732cded044f947ab8347a76753f2d9efdb409c67620f51",
+      "python/requirements.txt": "d4c108332da286283e5540f240b5c2148d8e195660e1ac795da78205bf1cb534",
+      "python/uke_extract/__init__.py": "80cef103d0765dda77b0e075dc2dae503040c01da1745d111604dbf1e5d77aa6",
+      "python/uke_extract/__main__.py": "f49662ed382606a2d55399b427d80920bf3f237cb870f51980bef299ded51a10",
+      "python/uke_extract/extract_worker.py": "9e1fcc6b8c052a313d47f0712974364844d08ef10b27df51be5b80f7532ea98b",
+      "python/uke_extract/grounding.py": "eee1abccf8be0ef012b716310519af5c818f8702c8550ba6b57bb4e62f03eb4b",
+      "python/uke_extract/prompt.py": "e23200063dd8f9166ab86cb41a8bed032051bae6cc37377d373ee66e8d886e9f",
+      "python/uke_mcp/__init__.py": "c558819238fcea13faf435f24372800098559a4b47a011504c9e71ae0f0a64cb",
+      "python/uke_mcp/__main__.py": "d1815d2a0f7064242c6ee8fd483644146a6387da19ff4f94481ddb04fd47a582",
+      "python/uke_reader/__init__.py": "e45d1789a1006a05ce9d2b67797cdfcc6f9b3b01f5413db0ad2d2b521b76f7e6",
+      "python/uke_reader/__main__.py": "874c278462bd1459dca4d99e4373c8c2ee49f03c0990d8949174030ce86878a8",
+      "python/uke_reader/closed_evidence.py": "89af9dc41d0e4d9ec722928c04882c357d5f567bbcc0bcb960b2f5790711ba29",
+      "python/uke_reader/codex_cli.py": "a4af2b4cf58c941cde0bc52dcce81796736863326e774d581c346260279ff3a7",
+      "python/uke_reader/context_allowance.py": "3c337151a44ee0e634cf1fdb596f967d5fc6939bfac9f0737412c2de4dd075bd",
+      "python/uke_reader/controlled_infer.py": "c3fc07af94558b7af0c157b92334227b381a13be2b508f4e04753e607a1a1e53",
+      "python/uke_reader/frames_epoch2.py": "50eff2bb8c45b7055169efba225fff8d15b19b25111d085c6d14671defda01a7",
+      "python/uke_reader/frames_offline.py": "7c8a44dcf3b6a4b92deba75113c495aee4f0eadf4f1bbae9b04ad8ba1636dc99",
+      "python/uke_reader/frames_openrouter.py": "8c5e9f84fb9e32b53ea37ce4800c8410ded95abe2552e4b95cb5fed192751dfb",
+      "python/uke_reader/history_compact.py": "aab0dfc9d70bf4ab39c120935d0f2ab5cb5f2138defe9f49f97c007856a13216",
+      "python/uke_reader/metering.py": "f7a6bfd22f34cde5313abb98a9a1939ed2898f2b28f0b8308f814dec2a8b5672",
+      "python/uke_reader/openrouter.py": "3c5723da585d4124209a863f896d9ec184e47589e859e667200bd51462616a5b",
+      "python/uke_reader/research_gate.py": "0b1629895cee0cdfef3818b88b71ba1ba9de48620c3dc445cd1ae28ef19d4871",
+      "python/uke_reader/runtime_events.py": "fafe9040688e8b74dbe9954490f82a7f33ecec5a47cfe6316cf8291c32379201",
+      "python/uke_wikipedia/__init__.py": "c444e5337c1b1d7a3f14dbf8224b25b5c5acc0bfa1692e9174b3246f453957c8",
+      "python/uke_wikipedia/__main__.py": "6ec8c9c87528af3798ac5affc682a63b7ff828654baf7ee5897ed97913be55ac",
+      "python/uke_wikipedia/markdown.py": "78746c90c5fdf09666347009605e108101b37429c6b2bb12fafb54a2d5a1fa36",
+      "src/aliases.rs": "2fddb3c52b46afbeb6b728b42276993a0a71f6a8a0dc97ce481fbe61a74d9880",
+      "src/allowlist.rs": "7a2a3a47934a4811f7971e9e93db976ebb4d40631ac0c14865d1b4bafd1c9a42",
+      "src/bm25.rs": "bbd02bebf11ca90b7ff3155149d2389987ec3b19996e7ee6b35664814f2e9caa",
+      "src/candidates.rs": "797a5167ec2bffce92d45dddb3c1f3c16aeebf448f1debdc5b6a1194bdd7c398",
+      "src/chapter.rs": "21fc75cdf2c486dfa7e5f41e58a3398341ce2e23865cbea71a682e33b88eb5ff",
+      "src/config.rs": "07e15a35b6c86f9e3d9388900280a5cb51af9a606a64f18bd26a89d312b6d9d8",
+      "src/embed_client.rs": "51a7a85f9bffc0c8d35256b734af5b12506525bbd9bbfb3c04795b29c6ca24b9",
+      "src/embed_index.rs": "4358ce63e57927a846ad167768de526a8407e1c2482a11765afac8128cd3b900",
+      "src/embed_math.rs": "8801f492b8a2aad74eff409a436cb302a131df337d59946a180fa8811ec0e9b1",
+      "src/entities.rs": "4e0e40ef409f3199bc6ab2800cfa570e2482e9aa46ce5e18f13a7575afea037f",
+      "src/eval_offline.rs": "f424751864c9c9af03e49f0ffa236f5ee3e9204925af0ed63965554159a65358",
+      "src/evidence.rs": "149809ec545a7ddfee0ab50fb9dc4f826fa6531881bf33077417358e478fc59b",
+      "src/extract.rs": "2317e78268e6c3e0629eb7dfdae03dbc91b98f3989b1a21170d8125edc002f29",
+      "src/hash.rs": "a1788314f3d05f900a35ae06ebdf8395a627596823688c6d674d67b8f4d817ff",
+      "src/hybrid_search.rs": "fb13fd3dcc8b2cbf3798d05bebcf20e54178b30cd71605651c941c0290e54f52",
+      "src/import_doc.rs": "eaf1d3881b8b9dd3538ad99d67e33344f6e0a57e7d00566cfea089c7df4eae07",
+      "src/lexical_match.rs": "59724b420917d6319345e15c322ee2643bbc8d77b66b3f1fd950e3b3f6de3b4f",
+      "src/lexical_preprocess.rs": "5b8c3b5b5ece5d42010ea637f17898c5762c579e61b8a53d70b6144c700da99e",
+      "src/main.rs": "58e96005a50dbd10bad036e2e04c157b8c65c7fc6ea0ef25830d99f2214b8061",
+      "src/manifest.rs": "93c7e69d8de3b7b4845939126580887b5307b279b60c07f6bf645cbc6aa5ef6c",
+      "src/markdown_score.rs": "b00aa91c71ecf1093492d38888686ef1a93c11cae0f6657ea0de58133e335f5a",
+      "src/mcp.rs": "bd1bc74d506e640ec0f9c25b048e23a7dd2c34e9e3dc41017e6447b067203e39",
+      "src/mcp_e2e.rs": "3a9c799d68c41d52f53a4287e790416aaf272031efd0f552294a7ed34d85d02c",
+      "src/normalize.rs": "b2278ec1f0feb453ffe4b6391bceb0f9f491d7dd7776d83c4ffdb3d3836a81b5",
+      "src/paragraph.rs": "b348b440588f0797b7cb2bf43ff09cbc89d7822b52b746e44a3af30e76e47c21",
+      "src/quote.rs": "b102ba76b1302853ed729d20b3011742f5bcc9ee7395fdffbf7783a6d681cec3",
+      "src/rank.rs": "0c8dd487b2523342536f0b3de75e6d5387448bac0258a9c048625ed16d281426",
+      "src/schema.rs": "ddd079fa4358cc1cf06361e8bd90dd54ca25b5ff2fef2dce4bc499baf5c47217",
+      "src/search.rs": "a89962665dbe51f60335792d3d876f1617131ee982080589c6e37cd13816a8fe",
+      "src/statement_retrieval.rs": "b01aeb5ce5135575e69870f683621e40fd143530cfd3e834f6787a4634b79a49",
+      "src/surreal.rs": "b66e5ca7581f399e722f5745dcda720a98e1fe776175bbcaa0654d7473232b8c",
+      "aliases.toml": "fee183c173ba61f242fcfbe711bfcb4370a8c42064d2fa546009021048483c2d",
+      "gazetteer.toml": "2a6e35fa5f6bc7641b2986db12a56fa7c91145ed74087f4e7b12c7baf732ab70",
+      "evidence/events.toml": "34ac74ab73621a1fc1c59872822c8f45aac0c7bc56c36b3b27cd4e0336d123c3",
+      "evidence/source_links.toml": "266e2260ecedc7475832650bcac523d6b312dbb7e991ba83a89cd0e8aa73679f"
+    },
+    "dependency_sha256": {
+      "Cargo.lock": "2ab945993bfcfbba74726ed3d07fb22e38a4aa73d2a208bc20713123a599181c",
+      "python/requirements-lock.txt": "cdf33c8d1cdd7c8654732cded044f947ab8347a76753f2d9efdb409c67620f51",
+      "python/requirements.txt": "d4c108332da286283e5540f240b5c2148d8e195660e1ac795da78205bf1cb534"
+    },
+    "binary": {
+      "path": "target/release/uke.exe",
+      "sha256": "8b99bd90b86f2acae9c8b0a99516c177eef6da9534fbfb4198af94f8a2a18d98"
+    },
+    "reader_system_prompt_sha256": "b0336a4bf1461df8218f546791efd93b138c48bae7418641ca96b386d29f311c",
+    "default_route": {
+      "entrypoint": "python -m uke_reader",
+      "transport_default": "codex",
+      "model_default": "gpt-6-luna",
+      "research_mode_default": "open",
+      "closed_stops_before_inference": true,
+      "openrouter_requires_explicit_transport_and_credentials": true,
+      "uke_cli_search": {
+        "mode": "lexical",
+        "lang": "all",
+        "limit": 12
+      }
+    },
+    "non_secret_config_defaults": {
+      "UKE_SURREAL_URL": "http://127.0.0.1:28741",
+      "UKE_SURREAL_NS": "uke",
+      "UKE_SURREAL_DB": "pilot",
+      "UKE_CORPUS_ID": "sinjar-pilot-8",
+      "UKE_DATA_DIR": "tmp",
+      "UKE_LLM_BASE_URL": "http://127.0.0.1:28742/v1",
+      "UKE_LLM_MODEL": "uke-extract",
+      "note": "Secrets and .env files are intentionally excluded from this freeze."
+    },
+    "frozen_artifacts": {
+      "epoch1_reader_init_manifest": {
+        "path": "docs/acceptance/frozen/epoch1-uke_reader-init.manifest.json",
+        "sha256": "b905db36626b00abc97e77cc1bc8e6531849a3ec9f4feae9877b6adf0a5b4f27"
+      },
+      "epoch1_reader_init_bin": {
+        "path": "docs/acceptance/frozen/epoch1-uke_reader-init.bin",
+        "sha256": "897c78d5055076af4eca059b76a26a144fc6730deef66237eebd7bdffdcca7b9"
+      },
+      "epoch4_mcp_smoke": {
+        "path": "docs/acceptance/frozen/epoch4-mcp-smoke.json",
+        "sha256": "f1b354e3a742bb8d91e134bb9bc5d307f20b8caf7823f2746677c43c6201b40e"
+      },
+      "epoch4-product-corpora": {
+        "path": "docs/acceptance/frozen/epoch4-product-corpora.json",
+        "sha256": "3be56dbd9e5a3a41a7e082a11e5aa3137c7088af46abeb9e1a3580b0512b6dad"
+      },
+      "epoch4-cli-smoke": {
+        "path": "docs/acceptance/frozen/epoch4-cli-smoke.json",
+        "sha256": "8abe06279e515f99992318112f99bcc8e2e8fc3fabd955c2fccd51b3fe93342b"
+      },
+      "s7-eval-test": {
+        "path": "tmp/acceptance/s7-eval-test.json",
+        "sha256": "4b064a59f189b35dd807c9e328e29864cad399ba97b0e48d8ca1fde289a5a9a8"
+      },
+      "s7-lexical-final": {
+        "path": "tmp/acceptance/s7-lexical-final.json",
+        "sha256": "956a9c3addd8e4f9aefbfe71e00865aaa6e9582e59ec52f68d19a8c952b2432b"
+      },
+      "heldout": {
+        "path": "tmp/acceptance/heldout.json",
+        "sha256": "8eef2582230d835ce99adcefe63bb35e952c1f242e9f551c1c3e54fa863fbb78"
+      },
+      "archived_current_documents": {
+        "path": "docs/acceptance/frozen/epoch4-product-corpora.zip",
+        "sha256": "d964c2765e0958f640a70b6076617e1ecc5c4d2631f28d4075e4febba48505da"
+      },
+      "product_search": {
+        "path": "docs/acceptance/frozen/epoch4-product-search.json",
+        "sha256": "cb32751d03d4c8ad88bf50e4a6682c779cdaa99b2a59095d3fec5ed4deb0b3c8"
+      }
+    },
+    "corpus_byte_pins": {
+      "tmp/hippo/first/graph.json": "2d8cb6f301d464c0c13560fa10e5689335a3969a81955219c330c4dc03a9a687",
+      "tmp/table_trial/first/build.json": "dd8e4105723562664e099ef9e7f04d16497d7d0f30a2becf401080c778e897d0",
+      "tmp/count_live/first/comparison.json": "a41a529f80984c9a16741b23cb0230a7212a1ea652119af8f26ba24fc768bbcb",
+      "tmp/hippo/holdout/graph.json": "d3cd77a59bfe476efb5d520b9f18b071b6b01f59c534298633929ea49f59c772",
+      "tmp/table_trial/holdout/build.json": "74346598494b47681a681258560b2d589fbe57b013e1ed08bedf24e8a5de9352",
+      "tmp/count_live/holdout/comparison.json": "df762086c3dd139cf4bf2882f4e26b3e3d56c931cd495a106991af95bad09b17",
+      "tmp/frames-epoch3-live/frozen/inputs.json": "0059814a4aaaefccd1a75b20219a93a67dc5d62a57e45ad5f4f6623814167a9a"
+    },
+    "restore": {
+      "git_commit": "ce2533ab670f22f7797885a48358707c60dee69b",
+      "overlay": "docs/acceptance/frozen/epoch4-product-delta.zip",
+      "overlay_sha256": "e34b8b0ea1450ba4672eb6de2754f5a6a03f3714ebd00cad25fc1f2034410c65",
+      "instruction": "Read base file bytes from Git blobs at git_commit and overlay listed zip members, including the measured binary."
+    }
+  },
+  "historical_fr_frames_arm_a": {
+    "label": "Epoch 3 optimized UKE (arm A, blind adjudicated)",
+    "archive": {
+      "path": "docs/acceptance/frozen/frames-epoch3-results.zip",
+      "sha256": "b1cd4b5a786cda05e82a3fc04875af448e01e2ee8d3528fc950d0189838e4391"
+    },
+    "zip_artifact_sha256": {
+      "final/results.json": "2dd0f4aa6d318c3379b047f536d084ff67c2022cff32e00091087d92e7aacc26",
+      "experiment/protocol.json": "c2ca507458a83f8bb162a2cc65bb3ce659e803131517f0e51234245779281349"
+    },
+    "schedule": {
+      "question_count": 100,
+      "protocol_zip_path": "experiment/protocol.json"
+    },
+    "protocol_parameters": {
+      "model": "qwen/qwen3.8-flash",
+      "provider": "alibaba",
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 8192,
+      "research_rounds": 8,
+      "workers": 6,
+      "token_limit": 20000000,
+      "cost_limit_usd": "4",
+      "per_call_reserve_tokens": 991808,
+      "per_call_reserve_usd": "0.20057344",
+      "mode": "Open Research via OpenRouter (historical bench)"
+    },
+    "blind_score_a": {
+      "correct": 93,
+      "questions": 100,
+      "reconstruct_from": "zip key + judge1/2 + adjudication only"
+    },
+    "diagnostic_failures": [
+      {
+        "slot": "first-26",
+        "sample": "first",
+        "qid": 26,
+        "blind_code": "c023",
+        "category": "length_truncation",
+        "answer_json_zip_path": "experiment/first-26/A/answer.json",
+        "answer_json_sha256": "0796aa7020edbc6a2b9bb60b616d5aa41c6af4973ec2f201781c627103c7652b"
+      },
+      {
+        "slot": "holdout-1",
+        "sample": "holdout",
+        "qid": 1,
+        "blind_code": "c120",
+        "category": "length_truncation",
+        "answer_json_zip_path": "experiment/holdout-1/A/answer.json",
+        "answer_json_sha256": "29a31eed51976cc38db6bad300b178ea46e9139d7ec5fb145e912429f89ded35"
+      },
+      {
+        "slot": "holdout-222",
+        "sample": "holdout",
+        "qid": 222,
+        "blind_code": "c095",
+        "category": "wrong_territory",
+        "answer_json_zip_path": "experiment/holdout-222/A/answer.json",
+        "answer_json_sha256": "c5d522d624b4161e735324e88e8b4c5a72fa3b84293a646a4a021f52b5bdbea7"
+      },
+      {
+        "slot": "holdout-294",
+        "sample": "holdout",
+        "qid": 294,
+        "blind_code": "c146",
+        "category": "wrong_denominator",
+        "answer_json_zip_path": "experiment/holdout-294/A/answer.json",
+        "answer_json_sha256": "952056c3b49e98bdd03c0dd9d254e7633768bd4a8cf8c6c963344f7fc0cbb3b2"
+      },
+      {
+        "slot": "holdout-203",
+        "sample": "holdout",
+        "qid": 203,
+        "blind_code": "f025",
+        "category": "wrong_hometown",
+        "answer_json_zip_path": "experiment/holdout-203/A/answer.json",
+        "answer_json_sha256": "f0dfd4b5d8a86925f5ef0ad301a6c09a85f4e8ecb52b0fb0cd73360ec7d0a7b4"
+      },
+      {
+        "slot": "holdout-376",
+        "sample": "holdout",
+        "qid": 376,
+        "blind_code": "f033",
+        "category": "transport_error",
+        "answer_json_zip_path": "experiment/holdout-376/A/answer.json",
+        "answer_json_sha256": "afab72faf7b9fa3c3e9abd0ab15692376ff73cdc61205e68c8b2d2dc9659fd33"
+      },
+      {
+        "slot": "first-580",
+        "sample": "first",
+        "qid": 580,
+        "blind_code": "f088",
+        "category": "abstain",
+        "answer_json_zip_path": "experiment/first-580/A/answer.json",
+        "answer_json_sha256": "7d243e0702ff9632afade8210130bf3dc831927f17a0f0820b16646f823e4393"
+      }
+    ]
+  },
+  "pilot_baselines": {
+    "history_legal_medicine_profiles": {
+      "status": "machine_validation_only",
+      "cases_per_profile": 30,
+      "judges": [
+        "Codex",
+        "Cursor"
+      ],
+      "human_validation": "not scheduled"
+    },
+    "beir_trec_covid_full": {
+      "status": "budget_required_no_run",
+      "release": "BEIR trec-covid/test",
+      "archive_md5": "ce62140cb23feb9becf6270d0d1fe6d1",
+      "order": "query ID ascending; document ID ascending for ties and deterministic 1k/10k nested pilot subsets",
+      "qrels": "test",
+      "retrieval": "lexical, max paragraph score per document",
+      "scale": [
+        1000,
+        10000,
+        "full"
+      ],
+      "metrics": [
+        "nDCG@10",
+        "recall@100",
+        "peak RSS",
+        "cold/warm p95"
+      ],
+      "repetitions": 3
+    },
+    "sinjar_300_retrieval": {
+      "legacy_ru": {
+        "questions": 5,
+        "found": 8,
+        "targets": 11
+      },
+      "legacy_ar": {
+        "questions": 5,
+        "found": 8,
+        "targets": 11
+      },
+      "heldout_answerable_ru": {
+        "questions": 22,
+        "found": 3,
+        "targets": 23
+      },
+      "heldout_answerable_ar": {
+        "questions": 22,
+        "found": 16,
+        "targets": 23
+      },
+      "insufficient_ru": {
+        "questions": 3,
+        "found": 0,
+        "targets": 0
+      },
+      "insufficient_ar": {
+        "questions": 3,
+        "found": 0,
+        "targets": 0
+      }
+    }
+  }
+}

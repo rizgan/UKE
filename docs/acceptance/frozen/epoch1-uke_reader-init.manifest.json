@@ -1,0 +1,6 @@
+{
+  "path": "epoch1-uke_reader-init.bin",
+  "content_sha256": "897c78d5055076af4eca059b76a26a144fc6730deef66237eebd7bdffdcca7b9",
+  "byte_length": 3407,
+  "note": "Authoritative Epoch 1 reader snapshot bytes; verifier hashes this file directly (no git blob oracle)."
+}

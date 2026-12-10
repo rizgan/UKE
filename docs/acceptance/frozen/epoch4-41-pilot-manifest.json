@@ -1,0 +1,642 @@
+{
+  "schema": "uke.epoch4.adapter_manifest.v1",
+  "corpus_id": "epoch4-pilot-41",
+  "documents": [
+    {
+      "archive_id": "941000001",
+      "profile": "history",
+      "external_id": "history/amendments.txt",
+      "source_record": "history/amendments.txt",
+      "source_object_sha256": "34cfc493a2bc7dbe39d2542a3621552a34b3f9fb0bda59fdfaf68eb629fe5d8c",
+      "imported_markdown_sha256": "34cfc493a2bc7dbe39d2542a3621552a34b3f9fb0bda59fdfaf68eb629fe5d8c",
+      "original_locator": {
+        "kind": "history_lines",
+        "member": "history/amendments.txt",
+        "encoding": "utf-8-sig"
+      },
+      "control_quotes": [
+        {
+          "label": "history-amendments-unicode",
+          "byte_start": 80,
+          "byte_end": 120,
+          "excerpt_sha256": "669ed625856d2f601be4dcfb9925391142749075f0c0af5d641f76508ef16dcc"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000002",
+      "profile": "history",
+      "external_id": "history/amendments.html",
+      "source_record": "history/amendments.html",
+      "source_object_sha256": "cb2263e9339f4b509b9d42accd93c52104681f48130d59cc271f5867a7d10671",
+      "imported_markdown_sha256": "2dbc6ca4799d2c9a67804b546e910a783a99f6ad37090c25b378a8592473ab37",
+      "original_locator": {
+        "kind": "history_html_visible_text",
+        "member": "history/amendments.html",
+        "note": "derivative_only; reopen via frozen epoch4-primary HTML member"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "2be21e44894611c0143554cd7bc9126836b0b772c5816d043025ad53aa14f263"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000003",
+      "profile": "history",
+      "external_id": "history/constitution.txt",
+      "source_record": "history/constitution.txt",
+      "source_object_sha256": "0dc3b8000a2b269c6aa0ce516322503de9685ec83f328d71e8f4d5740b4deaf1",
+      "imported_markdown_sha256": "0dc3b8000a2b269c6aa0ce516322503de9685ec83f328d71e8f4d5740b4deaf1",
+      "original_locator": {
+        "kind": "history_lines",
+        "member": "history/constitution.txt",
+        "encoding": "utf-8-sig"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "ef81c3fcceea91c9ea491df4b6ca243227d5ad7b2c487107b1355e9dc47a649d"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000004",
+      "profile": "history",
+      "external_id": "history/constitution.html",
+      "source_record": "history/constitution.html",
+      "source_object_sha256": "03407f8a3d106e16b2daf18df0082373ff10a3e38d6eff64e5958926e57a1ddf",
+      "imported_markdown_sha256": "3269eb3f98b6c5d523c3504e41d84a4b5b3defe6f54e9433c0a361fafdb8b875",
+      "original_locator": {
+        "kind": "history_html_visible_text",
+        "member": "history/constitution.html",
+        "note": "derivative_only; reopen via frozen epoch4-primary HTML member"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "4abadbf66f1ee32282740620045eb729a38cb43c82242f8bd3e344607bc524fc"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000005",
+      "profile": "history",
+      "external_id": "history/lincoln3.txt",
+      "source_record": "history/lincoln3.txt",
+      "source_object_sha256": "6f5e9a5416d597e92c08fc6b73cd3305ea74f023b6624c25c4f171e96adcdefe",
+      "imported_markdown_sha256": "c96b6cff06638dd38b416ae583d915bc342f045da37af9ea78b52c2e6eb8c379",
+      "original_locator": {
+        "kind": "history_lines",
+        "member": "history/lincoln3.txt",
+        "encoding": "utf-8-sig"
+      },
+      "control_quotes": [
+        {
+          "label": "history-lincoln-head",
+          "byte_start": 0,
+          "byte_end": 512,
+          "excerpt_sha256": "79eaaaa6723c35b5ae9e849f06cd4f998439fafe5c64a90651b14b5402b2c9ec"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000006",
+      "profile": "history",
+      "external_id": "opinions/384-436.json",
+      "source_record": "opinions/384-436.json",
+      "source_object_sha256": "e8f96f961f97b12eb1306c4fa4f3abac3a8297a56bee6ea6792c331dcd400b77",
+      "imported_markdown_sha256": "3663cf7cf423ec1e76be9d1ce03cffb07098b63bb219828bc1a80657529dc447",
+      "original_locator": {
+        "kind": "courtlistener_casebody_opinions",
+        "member": "opinions/384-436.json",
+        "field": "casebody.opinions[].text"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "44843104f28977f061dd60630b412b8d1507501445ecfbbafd9e96da0888298f"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000007",
+      "profile": "history",
+      "external_id": "opinions/478-186.json",
+      "source_record": "opinions/478-186.json",
+      "source_object_sha256": "8b567397b7d41c20bf9fb922d47e3948f03506a2d58b66656363305c43f91a07",
+      "imported_markdown_sha256": "99934bca23873a8ef28f95bf1a8a6032ca0c216a65dac9b8a4ea2a7c440d7c20",
+      "original_locator": {
+        "kind": "courtlistener_casebody_opinions",
+        "member": "opinions/478-186.json",
+        "field": "casebody.opinions[].text"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "22f4d6c3d5e78f3560fd0668445f1eacc85e70f10deb4235e8b415a928834c7e"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000008",
+      "profile": "history",
+      "external_id": "opinions/491-397.json",
+      "source_record": "opinions/491-397.json",
+      "source_object_sha256": "04e771cedb522604d3604a4c8c5a6ca9a0a79a7bb87482d1f2f6d2a8a49e2dc8",
+      "imported_markdown_sha256": "f21cae3f921efff1ea8ffb36ce0b7d9c5cd4cbe3bc0909c73863d8725ff35c30",
+      "original_locator": {
+        "kind": "courtlistener_casebody_opinions",
+        "member": "opinions/491-397.json",
+        "field": "casebody.opinions[].text"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "d687a7efca7ec11b45403c81788a2e92a009e8d5f377ec4805ceb9e21d39ad88"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000009",
+      "profile": "history",
+      "external_id": "opinions/514-549.json",
+      "source_record": "opinions/514-549.json",
+      "source_object_sha256": "99817fb2d1000a83b53274c2fe080b72d60c0e80402016a213072fe15bc086cb",
+      "imported_markdown_sha256": "e08baa0f2b6a5bb37e47194803cf81b3e8b6f8e5fc15d0d8fa4b51e90a81b4b6",
+      "original_locator": {
+        "kind": "courtlistener_casebody_opinions",
+        "member": "opinions/514-549.json",
+        "field": "casebody.opinions[].text"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "5c3cde38af5704d95b3db2b8a5bc816ce5bf3e70901a643b15c2125a33dfd090"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000010",
+      "profile": "history",
+      "external_id": "opinions/533-27.json",
+      "source_record": "opinions/533-27.json",
+      "source_object_sha256": "0707d1e95724fa2711e15726b6a0f25617074e40c11d8343edd1fc633938c274",
+      "imported_markdown_sha256": "afd107f466466c49d251b7e4e648718a4071e0677f42ebb68c7264ce9f0b7295",
+      "original_locator": {
+        "kind": "courtlistener_casebody_opinions",
+        "member": "opinions/533-27.json",
+        "field": "casebody.opinions[].text"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "83475d92b779565517459434653c901d079009927aceb6aa9b28c206dd885ce8"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000011",
+      "profile": "law",
+      "external_id": "contract/1.txt",
+      "source_record": "contract/1.txt",
+      "source_object_sha256": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+      "imported_markdown_sha256": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/1.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "law-c1-a",
+          "byte_start": 1089,
+          "byte_end": 1239,
+          "excerpt_sha256": "96946311b622b3334803c829c805a98ee92a833547b02840030ce49701c65245"
+        },
+        {
+          "label": "law-c1-b",
+          "byte_start": 10241,
+          "byte_end": 10501,
+          "excerpt_sha256": "658b319b7f33625f1cbea356478c05383abc164793b3ccc225e5c6c233d10acc"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000012",
+      "profile": "law",
+      "external_id": "contract/2.txt",
+      "source_record": "contract/2.txt",
+      "source_object_sha256": "2fde4ae3dcf8c49f2c0a819ddc2d4ed33c96141fc25a0cc2d34afe5576558f79",
+      "imported_markdown_sha256": "2fde4ae3dcf8c49f2c0a819ddc2d4ed33c96141fc25a0cc2d34afe5576558f79",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/2.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "b8001c62cb03e6f7d30f89a34bbfc1d4203ab1cd14e08ba0023c52024eba8e36"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000013",
+      "profile": "law",
+      "external_id": "contract/21.txt",
+      "source_record": "contract/21.txt",
+      "source_object_sha256": "51bc00059fc8a1982718dde0fca6cbc0bcf65db899041a1b22c940d776ed79fd",
+      "imported_markdown_sha256": "51bc00059fc8a1982718dde0fca6cbc0bcf65db899041a1b22c940d776ed79fd",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/21.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "72476ab9631d9690735aa7820fced56a6de7ac92d036403ea87b9c6f79aac368"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000014",
+      "profile": "law",
+      "external_id": "contract/23.txt",
+      "source_record": "contract/23.txt",
+      "source_object_sha256": "0dc2a036d1bd828777ff73932c99b3558746638b9d01e0c2d4515bfc603567b2",
+      "imported_markdown_sha256": "0dc2a036d1bd828777ff73932c99b3558746638b9d01e0c2d4515bfc603567b2",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/23.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "1a60da41f4c76c0991dbfde675b3d4ed9568a396cd4746224c6647efc2748c29"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000015",
+      "profile": "law",
+      "external_id": "contract/46.txt",
+      "source_record": "contract/46.txt",
+      "source_object_sha256": "3515f51a7c25a9eb5991dc3a9e3421b8b6d99d50dcde21abcbeb17652d84da43",
+      "imported_markdown_sha256": "3515f51a7c25a9eb5991dc3a9e3421b8b6d99d50dcde21abcbeb17652d84da43",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/46.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "bb6f8e494fdcb6ca06b49b8696a753a33688baeecb7b8fc291c7e9046c5c3f79"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000016",
+      "profile": "law",
+      "external_id": "contract/78.txt",
+      "source_record": "contract/78.txt",
+      "source_object_sha256": "908d1e8db0a15b07638c57677f6e255ed1ad64236da8009676b5847081dcf002",
+      "imported_markdown_sha256": "908d1e8db0a15b07638c57677f6e255ed1ad64236da8009676b5847081dcf002",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/78.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "2c6776d72c0d1e050b20dc6d9169fbfd3fcb45d8a87e12c2a623d17bd654d4d8"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000017",
+      "profile": "law",
+      "external_id": "contract/99.txt",
+      "source_record": "contract/99.txt",
+      "source_object_sha256": "55a10eb6836aa786d23a0f8e818febb2b6cbbfe17c90bb181bc5b5251e83f944",
+      "imported_markdown_sha256": "55a10eb6836aa786d23a0f8e818febb2b6cbbfe17c90bb181bc5b5251e83f944",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/99.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "f515d3facba4e71f5bf630efaee8c6535cbb9e2647bb575707fa28ac10499021"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000018",
+      "profile": "law",
+      "external_id": "contract/127.txt",
+      "source_record": "contract/127.txt",
+      "source_object_sha256": "672fee65c70a04834de6d2903c959a52fa600e37d6f8aef9be91a365bfc26cac",
+      "imported_markdown_sha256": "672fee65c70a04834de6d2903c959a52fa600e37d6f8aef9be91a365bfc26cac",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/127.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "78715dce60a884e059a7faab338b9fe2a2a00fbae61f3f46b09650e0b78e52c8"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000019",
+      "profile": "law",
+      "external_id": "contract/296.txt",
+      "source_record": "contract/296.txt",
+      "source_object_sha256": "cd47b80c5300fd8580797f4e81055f5fd621ff444549e96fa52177cef415be5e",
+      "imported_markdown_sha256": "cd47b80c5300fd8580797f4e81055f5fd621ff444549e96fa52177cef415be5e",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/296.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "db42508c5db49ca4bb8c7a921adbabcc85c0e3b4c2f3a81fbc6d999ad6d5067f"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000020",
+      "profile": "law",
+      "external_id": "contract/354.txt",
+      "source_record": "contract/354.txt",
+      "source_object_sha256": "b438e14efa0766e66ba5f3984e4afbec270d0bc5bf8bcc9e42845e5d66eaba4e",
+      "imported_markdown_sha256": "b438e14efa0766e66ba5f3984e4afbec270d0bc5bf8bcc9e42845e5d66eaba4e",
+      "original_locator": {
+        "kind": "contract_nli_text",
+        "member": "contract/354.txt",
+        "encoding": "utf-8"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "a852a1bdae9f903d7779be78cf9b71867317ab5ffdf4e35e3c383617a65c036e"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000021",
+      "profile": "medicine",
+      "external_id": "pubmed/15718182.json",
+      "source_record": "pubmed/15718182.json",
+      "source_object_sha256": "6f9dceb6f11ef04b5dfbad5b208e40510502c132726ba7f940a749f1a01254aa",
+      "imported_markdown_sha256": "a8294558e776d562121eb44f1e20d76da894119939db6b02533ea78209936b82",
+      "original_locator": {
+        "kind": "pubmed_abstract_json",
+        "member": "pubmed/15718182.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "bb6e486d1fb053be318ae45e33433aa743cb0a4b343fa57568c570e8ee0184c3"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000022",
+      "profile": "medicine",
+      "external_id": "pubmed/22271753.json",
+      "source_record": "pubmed/22271753.json",
+      "source_object_sha256": "42b0dccb68bdf3ce5fe8ece76bdb6a27457dde2d92e72cf639d413274eb5bf34",
+      "imported_markdown_sha256": "1d685c9c77c33cefc9082d3151cb5aa77a09a9a69a338528ca6f5db228c12cda",
+      "original_locator": {
+        "kind": "pubmed_abstract_json",
+        "member": "pubmed/22271753.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "3189784e97b2c053da52c98ce8d4caa11b649ac488c76d0a1d9b1c9d63323215"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000023",
+      "profile": "medicine",
+      "external_id": "scifact/10697096.json",
+      "source_record": "scifact/10697096.json",
+      "source_object_sha256": "f392bee94e588cf15de81d2a5999ad2dc91c3eca975a1ec551ccb32cb05139db",
+      "imported_markdown_sha256": "0857a1143bf719e83b2dad381a3087c1cbb806dcd48b37b7f3517e6af530ef89",
+      "original_locator": {
+        "kind": "scifact_abstract_sentences",
+        "member": "scifact/10697096.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "b4bedbeecb28c082c812034e41be44936c554a3f5c21f971301d5e6a6767ef3f"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000024",
+      "profile": "medicine",
+      "external_id": "scifact/1122279.json",
+      "source_record": "scifact/1122279.json",
+      "source_object_sha256": "2590927ef5586cf64aa240c0863e506894f579119a7f3a499c6cbe68da94cd7d",
+      "imported_markdown_sha256": "0af10b02194694631476ebfd33a2f9b5c268663c0dc8fbc56304b2c10d29e892",
+      "original_locator": {
+        "kind": "scifact_abstract_sentences",
+        "member": "scifact/1122279.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "24819eb0063589d0d22b19ac0012ab67aea2f3e9faf62d7d208d765e078f1278"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000025",
+      "profile": "medicine",
+      "external_id": "pubmed/16846656.json",
+      "source_record": "pubmed/16846656.json",
+      "source_object_sha256": "43fb1c948ef210f3e5284d91b589bc2e0cb6aeadad5919e4d6a89482e0b9c331",
+      "imported_markdown_sha256": "d0991fee3faccfe0a90998790eea91a9ab1e9096daa861eaace16b2aee595507",
+      "original_locator": {
+        "kind": "pubmed_abstract_json",
+        "member": "pubmed/16846656.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "acb208f458a8378534369b9fcaef9e8ef9e101f97753592da6d17de5812edb37"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000026",
+      "profile": "medicine",
+      "external_id": "pubmed/18757089.json",
+      "source_record": "pubmed/18757089.json",
+      "source_object_sha256": "e0f984da38a5deef77f35220f1a1f93db78f377a8d085f9e01215a81fcaecf50",
+      "imported_markdown_sha256": "72d19cc138d2d42ef8480929b8b8d8ed75ba4bc983625ed8f6738b32f28572f9",
+      "original_locator": {
+        "kind": "pubmed_abstract_json",
+        "member": "pubmed/18757089.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "medicine-unit-mg-both-versions",
+          "byte_start": 699,
+          "byte_end": 728,
+          "excerpt_sha256": "cf0710a223e64b2cc89eaf77cefe537ea9aed32b5d7639d08d4a06509f66b698"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000027",
+      "profile": "medicine",
+      "external_id": "pubmed/19021989.json",
+      "source_record": "pubmed/19021989.json",
+      "source_object_sha256": "6d4d1aa3e5347317426c4c32475ad78cc1f7f70b29ed825f5eb0f455b9e3257a",
+      "imported_markdown_sha256": "5c038c793391e62abf03eba7d8abbcb6e2fdbea954aea7ef8bda770cf3d46062",
+      "original_locator": {
+        "kind": "pubmed_abstract_json",
+        "member": "pubmed/19021989.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "7258930455ebf5f7fb186a521ae48bf37c02f0b632b855514eee8da268f45af2"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000028",
+      "profile": "medicine",
+      "external_id": "pubmed/22447880.json",
+      "source_record": "pubmed/22447880.json",
+      "source_object_sha256": "6d9e8ca33ceb79597951ec84e3e1f8b422753924410dc0d9886147dc225f0ccb",
+      "imported_markdown_sha256": "b15dd63847972bc2f1ffb3f023dc607a48e554d1f4c59f76c4ff8ff07473dbd9",
+      "original_locator": {
+        "kind": "pubmed_abstract_json",
+        "member": "pubmed/22447880.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "9bd1f0edbf2b9ec66f674f94a606bb24524e081bfc6275a064ba6be9111a3afb"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000029",
+      "profile": "medicine",
+      "external_id": "scifact/31715818.json",
+      "source_record": "scifact/31715818.json",
+      "source_object_sha256": "ded221065024561da5a150bcc0f5e6a295c5a77f37f176524990bd0aac83b031",
+      "imported_markdown_sha256": "bdb1651b1a299746faf502ab213e61b5d81cfc3c6907f4769354cfe3d4661a8f",
+      "original_locator": {
+        "kind": "scifact_abstract_sentences",
+        "member": "scifact/31715818.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "bb88b56438cb861a4783feeb3ff27b9de9ccc6d7a6f6ba50677920a036a90eda"
+        }
+      ]
+    },
+    {
+      "archive_id": "941000030",
+      "profile": "medicine",
+      "external_id": "pubmed/21050973.json",
+      "source_record": "pubmed/21050973.json",
+      "source_object_sha256": "03c5425942971f7d7c5b9b002dfa4abb636a5786c3fe44d130487ce7cd1bad3a",
+      "imported_markdown_sha256": "9bcec827cbf054875fa954cf04f5fd4cb9e9ee2e92b3975030dd4c5770d33626",
+      "original_locator": {
+        "kind": "pubmed_abstract_json",
+        "member": "pubmed/21050973.json",
+        "field": "abstract"
+      },
+      "control_quotes": [
+        {
+          "label": "head128",
+          "byte_start": 0,
+          "byte_end": 128,
+          "excerpt_sha256": "6504677ad326b7520711c86af7a43b1dc2a028ad04b5fd865a5d89d92c7c05ae"
+        }
+      ]
+    }
+  ]
+}

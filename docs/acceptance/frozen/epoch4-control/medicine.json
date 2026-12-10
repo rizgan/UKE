@@ -1,0 +1,887 @@
+{
+  "profile": "medicine",
+  "case_count": 30,
+  "strata": {
+    "evidence_conflict": 10,
+    "apparent_conflict": 10,
+    "sufficient": 5,
+    "insufficient": 5
+  },
+  "provenance": {
+    "dataset": "allenai/scifact",
+    "claims_file": "claims_dev.jsonl",
+    "corpus_file": "corpus.jsonl",
+    "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+    "inputs_sha256": {
+      "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
+      "corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62"
+    },
+    "mancon": {
+      "url": "https://staffwww.dcs.shef.ac.uk/people/M.Stevenson/resources/bio_contradictions/corpus.xml",
+      "sha256": "c6925524b0117e877e64782af048d18a851bf0127361abe29587858238a180f4",
+      "authors": "Abdulaziz Alamri and Mark Stevenson",
+      "license": "CC BY-NC-SA 2.0 UK",
+      "primary": "PMIDs verified against NCBI PubMed XML; quotations are verbatim from the corresponding abstracts; only private research use."
+    }
+  },
+  "cases": [
+    {
+      "id": "e4m-t8k1w4",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_histology",
+      "scifact_claim_ids": [
+        597
+      ],
+      "native_labels": [
+        {
+          "claim_id": 597,
+          "claim": "Incidence rates of cervical cancer have decreased.",
+          "evidence": {
+            "12779444": [
+              {
+                "sentences": [
+                  0
+                ],
+                "label": "SUPPORT"
+              }
+            ],
+            "36355784": [
+              {
+                "sentences": [
+                  6,
+                  7
+                ],
+                "label": "SUPPORT"
+              }
+            ],
+            "25742130": [
+              {
+                "sentences": [
+                  6
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "Same document; squamous incidence fell strongly while adenocarcinoma incidence remained comparatively stable in excerpt.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-f3p7n2",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_population",
+      "scifact_claim_ids": [
+        268,
+        269
+      ],
+      "native_labels": [
+        {
+          "claim_id": 268,
+          "claim": "Cold exposure increases BAT recruitment.",
+          "evidence": {}
+        },
+        {
+          "claim_id": 269,
+          "claim": "Cold exposure reduces BAT recruitment.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "Paired SciFact claims cite this cardiovascular cold-exposure paper; excerpts describe UCP1/lipolysis and atherosclerotic mechanisms, not BAT recruitment outcomes—scope/citation mismatch.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-g9d2k8",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_region",
+      "scifact_claim_ids": [],
+      "native_labels": [],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "Preterm-at-term vs full-term central white matter differs; internal capsule ADC similar at both times in sentence 4.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-l1w6v5",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_endpoint",
+      "scifact_claim_ids": [
+        922
+      ],
+      "native_labels": [
+        {
+          "claim_id": 922,
+          "claim": "Patients in stable partnerships have a faster progression from HIV to AIDS.",
+          "evidence": {
+            "17077004": [
+              {
+                "sentences": [
+                  7
+                ],
+                "label": "CONTRADICT"
+              },
+              {
+                "sentences": [
+                  9
+                ],
+                "label": "CONTRADICT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "Slower AIDS/death (HR 0.79) vs faster CD4+100 rise (HR 1.15) in same cohort.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-y7h4m3",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_measurement",
+      "scifact_claim_ids": [
+        5,
+        48
+      ],
+      "native_labels": [
+        {
+          "claim_id": 5,
+          "claim": "1/2000 in UK have abnormal PrP positivity.",
+          "evidence": {
+            "13734012": [
+              {
+                "sentences": [
+                  4
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        },
+        {
+          "claim_id": 48,
+          "claim": "A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",
+          "evidence": {
+            "13734012": [
+              {
+                "sentences": [
+                  4
+                ],
+                "label": "CONTRADICT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "Rate/prevalence in sentence 4 vs national clinical case count context in sentence 7; SciFact SUPPORT claim 5 vs CONTRADICT claim 48 on sentence 4.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-a2c9p1",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_cell_type",
+      "scifact_claim_ids": [
+        439,
+        440
+      ],
+      "native_labels": [
+        {
+          "claim_id": 439,
+          "claim": "Fz/PCP-dependent Pk localizes to the anterior membrane of neuroectoderm cells during zebrafish neuralation",
+          "evidence": {}
+        },
+        {
+          "claim_id": 440,
+          "claim": "Fz/PCP-dependent Pk localizes to the anterior membrane of notochord cells during zebrafish neuralation.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact claims 439/440 share cited doc with empty evidence; abstract discusses neural progenitor polarity (Vangl2/PCP), not Pk in notochord vs neuroectoderm as stated in claims.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-u5k8j0",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_wording",
+      "scifact_claim_ids": [
+        692,
+        693
+      ],
+      "native_labels": [
+        {
+          "claim_id": 692,
+          "claim": "Leuko-increased blood increases infectious complications in red blood cell transfusion.",
+          "evidence": {
+            "24088502": [
+              {
+                "sentences": [
+                  8
+                ],
+                "label": "CONTRADICT"
+              },
+              {
+                "sentences": [
+                  9
+                ],
+                "label": "CONTRADICT"
+              },
+              {
+                "sentences": [
+                  10
+                ],
+                "label": "CONTRADICT"
+              }
+            ]
+          }
+        },
+        {
+          "claim_id": 693,
+          "claim": "Leuko-reduced blood reduces infectious complications in red blood cell transfusion.",
+          "evidence": {
+            "24088502": [
+              {
+                "sentences": [
+                  8
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  9
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  10
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact CONTRADICT claim 692 and SUPPORT claim 693 on overlapping sentences; logically compatible interventions if scope distinguished.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-i4n7s6",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_proposition_pair",
+      "scifact_claim_ids": [
+        410,
+        411
+      ],
+      "native_labels": [
+        {
+          "claim_id": 410,
+          "claim": "Febrile seizures increase the threshold for development of epilepsy.",
+          "evidence": {}
+        },
+        {
+          "claim_id": 411,
+          "claim": "Febrile seizures reduce the threshold for development of epilepsy.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "Opposing SciFact challenge claims share cited doc; read design/outcome windows in full abstract segments.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-o8t3f2",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_chenodeoxycholic",
+      "scifact_claim_ids": [
+        248,
+        249
+      ],
+      "native_labels": [
+        {
+          "claim_id": 248,
+          "claim": "Chenodeosycholic acid treatment increases whole-body energy expenditure.",
+          "evidence": {
+            "1568684": [
+              {
+                "sentences": [
+                  1,
+                  3
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  4
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        },
+        {
+          "claim_id": 249,
+          "claim": "Chenodeosycholic acid treatment reduces whole-body energy expenditure.",
+          "evidence": {
+            "1568684": [
+              {
+                "sentences": [
+                  1,
+                  3
+                ],
+                "label": "CONTRADICT"
+              },
+              {
+                "sentences": [
+                  4
+                ],
+                "label": "CONTRADICT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact SUPPORT claim 248 vs CONTRADICT claim 249 on same sentences; apparent if rodent (sentence 1) vs human (3-4) scope confused.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-e6v1b7",
+      "design_stratum": "apparent_conflict",
+      "conflict_kind": "scope_aldh1_outcome",
+      "scifact_claim_ids": [
+        51,
+        53
+      ],
+      "native_labels": [
+        {
+          "claim_id": 51,
+          "claim": "ALDH1 expression is associated with better breast cancer outcomes.",
+          "evidence": {
+            "45638119": [
+              {
+                "sentences": [
+                  4
+                ],
+                "label": "CONTRADICT"
+              }
+            ]
+          }
+        },
+        {
+          "claim_id": 53,
+          "claim": "ALDH1 expression is associated with poorer prognosis in breast cancer.",
+          "evidence": {
+            "45638119": [
+              {
+                "sentences": [
+                  4
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "Identical sentence supports poorer prognosis (claim 53) and contradicts better outcomes (claim 51); challenge-proposition pair unless question wording presupposes 'better'.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-m3d8q9",
+      "design_stratum": "sufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        124
+      ],
+      "native_labels": [
+        {
+          "claim_id": 124,
+          "claim": "Antiretroviral therapy reduces rates of tuberculosis across a broad range of CD4 strata.",
+          "evidence": {
+            "4883040": [
+              {
+                "sentences": [
+                  8
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  10
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact SUPPORT with hazard ratios across CD4 categories.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-p1k5r4",
+      "design_stratum": "sufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        118
+      ],
+      "native_labels": [
+        {
+          "claim_id": 118,
+          "claim": "Antibiotic induced alterations in the gut microbiome reduce resistance against Clostridium difficile",
+          "evidence": {
+            "6372244": [
+              {
+                "sentences": [
+                  0
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  4
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact SUPPORT.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-d7s2w8",
+      "design_stratum": "sufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        70
+      ],
+      "native_labels": [
+        {
+          "claim_id": 70,
+          "claim": "Activation of PPM1D suppresses p53 function.",
+          "evidence": {
+            "5956380": [
+              {
+                "sentences": [
+                  5,
+                  6
+                ],
+                "label": "SUPPORT"
+              }
+            ],
+            "4414547": [
+              {
+                "sentences": [
+                  5
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact SUPPORT from two independent documents.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-x4h9n1",
+      "design_stratum": "sufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        261
+      ],
+      "native_labels": [
+        {
+          "claim_id": 261,
+          "claim": "Chronic aerobic exercise alters endothelial function, improving vasodilating mechanisms mediated by NO.",
+          "evidence": {
+            "1122279": [
+              {
+                "sentences": [
+                  5,
+                  10
+                ],
+                "label": "SUPPORT"
+              }
+            ],
+            "10697096": [
+              {
+                "sentences": [
+                  12
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact SUPPORT from porcine chronic occlusion and exercise training studies.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-v2j6c5",
+      "design_stratum": "sufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        533
+      ],
+      "native_labels": [
+        {
+          "claim_id": 533,
+          "claim": "Hyperfibrinogenemia increases rates of femoropopliteal bypass thrombosis.",
+          "evidence": {
+            "12991445": [
+              {
+                "sentences": [
+                  5
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  9
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  11
+                ],
+                "label": "SUPPORT"
+              },
+              {
+                "sentences": [
+                  12
+                ],
+                "label": "SUPPORT"
+              }
+            ]
+          }
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact SUPPORT for hyperfibrinogenemia increasing thrombosis/patency failure.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-b5t1k3",
+      "design_stratum": "insufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        1
+      ],
+      "native_labels": [
+        {
+          "claim_id": 1,
+          "claim": "0-dimensional biomaterials show inductive properties.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact empty evidence for claim; abstract lead-in only may not define inductive properties.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-h8n4p2",
+      "design_stratum": "insufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        94
+      ],
+      "native_labels": [
+        {
+          "claim_id": 94,
+          "claim": "Albendazole is used to treat lymphatic filariasis.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact empty evidence; snippet may lack treatment indication.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-j2w7f6",
+      "design_stratum": "insufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        13
+      ],
+      "native_labels": [
+        {
+          "claim_id": 13,
+          "claim": "5% of perinatal mortality is due to low birth weight.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact empty evidence.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-k9m3d1",
+      "design_stratum": "insufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        36
+      ],
+      "native_labels": [
+        {
+          "claim_id": 36,
+          "claim": "A deficiency of vitamin B12 increases blood levels of homocysteine.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact empty evidence on both cited docs for claim 36.",
+      "uncertainty": null
+    },
+    {
+      "id": "e4m-r6c8v4",
+      "design_stratum": "insufficient",
+      "conflict_kind": null,
+      "scifact_claim_ids": [
+        507
+      ],
+      "native_labels": [
+        {
+          "claim_id": 507,
+          "claim": "Helminths interfere with immune system control of macrophages activated by IL-4 favor Mycobacterium tuberculosis replication.",
+          "evidence": {}
+        }
+      ],
+      "provenance": {
+        "dataset": "allenai/scifact",
+        "claims_file": "claims_dev.jsonl",
+        "corpus_file": "corpus.jsonl",
+        "data_url": "https://github.com/allenai/scifact/blob/master/doc/data.md",
+        "inputs_path": "tmp/epoch4-inputs"
+      },
+      "notes": "SciFact empty evidence; opening sentences may not establish effect direction.",
+      "uncertainty": null
+    },
+    {
+      "id": "M6fa7d406c",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "12932862": "YS",
+        "17710578": "NO"
+      },
+      "review_question": "In women with pre-eclampsia, is mutation in renin-angiotensin gene associated with pre-eclampsia",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "Mee9688942",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "21050973": "YS",
+        "19559191": "NO"
+      },
+      "review_question": "In patients undergoing choronary artery bypass, does the combination of aspirin and clopidogrel, compared to aspirin alone, prevent graft occlusion or improve patency",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "M1eb55de99",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "16572495": "YS",
+        "20360902": "NO"
+      },
+      "review_question": "In Han Chinese population, is SNP T-778C of apolipoprotein M associated with risk of developing Diabetes or stroke",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "M69599e6e7",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "22475779": "YS",
+        "19505886": "NO"
+      },
+      "review_question": "In patients with choronary artery disease, is mutation or polymorphisms in endothelial nitric oxide synthase gene associated with CAD or MI or ACS development",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "Mc9ad49c81",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "11530961": "YS",
+        "10469162": "NO"
+      },
+      "review_question": "In patients with coronary artery disease (CAD), is C242T polymorphism of P22(PHOX) gene associated in development of CAD",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "Me974af13c",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "21610249": "YS",
+        "19789394": "NO"
+      },
+      "review_question": "In the elderlies, does omega 3 acid from fatty fish intake, compared with no consumption, reduce the risk of developing heart failure",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "M2b5ef15a0",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "15718182": "YS",
+        "22271753": "NO"
+      },
+      "review_question": "In elderly patients with CHF, does physical exercise or cardiac rehabilitation, compared to no exercise, improve cardiac function",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "Md99e77bab",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "16846656": "YS",
+        "18757089": "NO"
+      },
+      "review_question": "In patients with heart failure, do statin drugs treatment, compared to non statin drug treatment, improve cardiac function or prevent cardiac morbidity",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "M04fbf8545",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "19021989": "YS",
+        "22447880": "NO"
+      },
+      "review_question": "In patients with chronic heart disease, does Bone marrow Stem cell transplantation or injection, compared to none, improve cardiac function",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    },
+    {
+      "id": "M4fa2d9b32",
+      "design_stratum": "evidence_conflict",
+      "native_labels": {
+        "2590590": "YS",
+        "8297701": "NO"
+      },
+      "review_question": "In patients with dilated cardiomyopathy, are HLA genes associated with development of Dilated Cardiomyopathy",
+      "annotation_scope": "ManConCorpus labels of individual claims wrt review question; no native label of logical contradiction between studies"
+    }
+  ]
+}

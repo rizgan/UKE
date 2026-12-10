@@ -1,0 +1,995 @@
+{
+  "corpus": "sinjar-300",
+  "source_questions_sha256": "956a9c3addd8e4f9aefbfe71e00865aaa6e9582e59ec52f68d19a8c952b2432b",
+  "mode": "lexical",
+  "limit": 5,
+  "source_of_metric": "original expected archive and line; byte intervals from frozen documents",
+  "summary": {
+    "legacy_ru": {
+      "questions": 5,
+      "found": 8,
+      "targets": 11
+    },
+    "legacy_ar": {
+      "questions": 5,
+      "found": 8,
+      "targets": 11
+    },
+    "heldout_answerable_ru": {
+      "questions": 22,
+      "found": 3,
+      "targets": 23
+    },
+    "heldout_answerable_ar": {
+      "questions": 22,
+      "found": 16,
+      "targets": 23
+    },
+    "insufficient_ru": {
+      "questions": 3,
+      "found": 0,
+      "targets": 0
+    },
+    "insufficient_ar": {
+      "questions": 3,
+      "found": 0,
+      "targets": 0
+    }
+  },
+  "distinct_opened_quotes": 161,
+  "wall_seconds": 14.985362199979136,
+  "queries": [
+    {
+      "id": 1,
+      "language": "ru",
+      "query": "Какова была судьба проекта ста домов для возвращающихся семей?",
+      "expected": "99593:4;99593:6",
+      "ranks": [
+        1,
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/99593/6fa3a41875a67efb14ed1bf2cafb5c259716814ee37139d5e0bad6353610eba1/94/1661",
+        "uke://quote/sinjar-300/149259/109a4442b2a9b210f078195fd28d2a3397e1b23dbb16db5f182501707e397b04/1578/1855",
+        "uke://quote/sinjar-300/69688/3f96821f8dcfc9334d85404472838b78990c8f1afed2b24f51b0f36b3d0ee5f3/392/707",
+        "uke://quote/sinjar-300/46779/6fecf9f55c68de7c8fbb867a53f5bdc63b71236c79ed1cd2db8ddb3b9d255622/2409/2779",
+        "uke://quote/sinjar-300/95095/bbec7afbb18f27701b5a27f174689e6eacb666fc772f2849b29e7f57c0603355/1059/1428"
+      ],
+      "search_seconds": 0.2044358999992255
+    },
+    {
+      "id": 1,
+      "language": "ar",
+      "query": "ما مصير مشروع مئة منزل للأسر العائدة؟",
+      "expected": "99593:4;99593:6",
+      "ranks": [
+        1,
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/99593/6fa3a41875a67efb14ed1bf2cafb5c259716814ee37139d5e0bad6353610eba1/94/1661",
+        "uke://quote/sinjar-300/149259/109a4442b2a9b210f078195fd28d2a3397e1b23dbb16db5f182501707e397b04/1578/1855",
+        "uke://quote/sinjar-300/46779/6fecf9f55c68de7c8fbb867a53f5bdc63b71236c79ed1cd2db8ddb3b9d255622/2409/2779",
+        "uke://quote/sinjar-300/69688/3f96821f8dcfc9334d85404472838b78990c8f1afed2b24f51b0f36b3d0ee5f3/392/707",
+        "uke://quote/sinjar-300/95095/bbec7afbb18f27701b5a27f174689e6eacb666fc772f2849b29e7f57c0603355/1059/1428"
+      ],
+      "search_seconds": 0.13409170001978055
+    },
+    {
+      "id": 2,
+      "language": "ru",
+      "query": "На что предназначались 1,5 млрд и 50 млрд динаров и сколько фактически потратили на восстановление самого Синджара?",
+      "expected": "100369:9;134012:23;112548:11",
+      "ranks": [
+        2,
+        5,
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/134012/f015cbe60cc1d38e6ab393124225a6a8a4559aa8b11f956d21e974194fd171cd/209/359",
+        "uke://quote/sinjar-300/100369/68a266c9f57963d7b4baa4f81ef36d769d22aad5e5bd4b7138c7bdff143f9f5b/1118/1377",
+        "uke://quote/sinjar-300/210751/171d79f9bbc7cd69aefe88502d76d3046b56eb39923e55b7a923c5c4a5742d4d/1504/1862",
+        "uke://quote/sinjar-300/100247/244bf7adc8d2be02e38bc290fc54f236c84c06f679a4ff959ff7240b466c9a58/649/968",
+        "uke://quote/sinjar-300/134012/f015cbe60cc1d38e6ab393124225a6a8a4559aa8b11f956d21e974194fd171cd/2064/2276"
+      ],
+      "search_seconds": 0.13591760001145303
+    },
+    {
+      "id": 2,
+      "language": "ar",
+      "query": "لأي غرض خُصص مبلغ 1.5 مليار و50 مليار دينار وكم أُنفق فعلاً على إعمار سنجار نفسها؟",
+      "expected": "100369:9;134012:23;112548:11",
+      "ranks": [
+        1,
+        4,
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/100369/68a266c9f57963d7b4baa4f81ef36d769d22aad5e5bd4b7138c7bdff143f9f5b/1118/1377",
+        "uke://quote/sinjar-300/210751/171d79f9bbc7cd69aefe88502d76d3046b56eb39923e55b7a923c5c4a5742d4d/1504/1862",
+        "uke://quote/sinjar-300/100247/244bf7adc8d2be02e38bc290fc54f236c84c06f679a4ff959ff7240b466c9a58/649/968",
+        "uke://quote/sinjar-300/134012/f015cbe60cc1d38e6ab393124225a6a8a4559aa8b11f956d21e974194fd171cd/2064/2276",
+        "uke://quote/sinjar-300/95095/bbec7afbb18f27701b5a27f174689e6eacb666fc772f2849b29e7f57c0603355/2287/2609"
+      ],
+      "search_seconds": 0.10928279999643564
+    },
+    {
+      "id": 3,
+      "language": "ru",
+      "query": "Какие препятствия возвращению называли на конференции в Дохуке и какое условие считал решающим журналист из Синджара Саман Нух?",
+      "expected": "62253:3;120396:37",
+      "ranks": [
+        0,
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/7147/7632",
+        "uke://quote/sinjar-300/62322/e0dab8f0cec0157d3371d6892f854f4bae2a50209c2dda9a18a3697da98ef48b/8181/9209",
+        "uke://quote/sinjar-300/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/4007/4364",
+        "uke://quote/sinjar-300/62322/e0dab8f0cec0157d3371d6892f854f4bae2a50209c2dda9a18a3697da98ef48b/9211/10145",
+        "uke://quote/sinjar-300/62286/2d0905d08c73a9f5a5cea5b31c75a5e15f80ddff613d33f5793ded4dec8a8525/76/10249"
+      ],
+      "search_seconds": 0.10386090000974946
+    },
+    {
+      "id": 3,
+      "language": "ar",
+      "query": "ما معوقات العودة التي ذكرها مؤتمر دهوك وأي عامل اعتبره الصحافي السنجاري سامان نوح حاسما؟",
+      "expected": "62253:3;120396:37",
+      "ranks": [
+        0,
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/62322/e0dab8f0cec0157d3371d6892f854f4bae2a50209c2dda9a18a3697da98ef48b/8181/9209",
+        "uke://quote/sinjar-300/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/7147/7632",
+        "uke://quote/sinjar-300/62322/e0dab8f0cec0157d3371d6892f854f4bae2a50209c2dda9a18a3697da98ef48b/9211/10145",
+        "uke://quote/sinjar-300/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/4007/4364",
+        "uke://quote/sinjar-300/62286/2d0905d08c73a9f5a5cea5b31c75a5e15f80ddff613d33f5793ded4dec8a8525/76/10249"
+      ],
+      "search_seconds": 0.10412450000876561
+    },
+    {
+      "id": 4,
+      "language": "ru",
+      "query": "Что означает цифра 58% в сообщении о школах и кто собрал эти данные?",
+      "expected": "120396:15",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/2668/2972"
+      ],
+      "search_seconds": 0.09060330002103001
+    },
+    {
+      "id": 4,
+      "language": "ar",
+      "query": "ماذا تعني نسبة 58٪ في الخبر عن المدارس ومن جمع البيانات؟",
+      "expected": "120396:15",
+      "ranks": [
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/64664/0fe0b0ce8c9cfb3b9d16442bb62feec1cc36ec0cc4c0c100582421f5fd964a22/249/481",
+        "uke://quote/sinjar-300/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/2668/2972",
+        "uke://quote/sinjar-300/26923/b087c18a1602e3522773614585729103402e1f2554a50baa7f6546e9d343c045/946/1232",
+        "uke://quote/sinjar-300/83564/d95fa4145c4ddbe78b9f2f6cd8dc7b4344b9625eeaf9a43daea65ac201bb7b5e/1122/1404",
+        "uke://quote/sinjar-300/113941/4debb90645ca49aaee22707b77769eb5442bc2152e2d8b07ad8e32a7354df5ea/113/190"
+      ],
+      "search_seconds": 0.09346439997898415
+    },
+    {
+      "id": 5,
+      "language": "ru",
+      "query": "Какие задачи восстановления ставили заместитель председателя парламента Шахуан Абдалла и езидская активистка Надия Мурад?",
+      "expected": "103204:13;132742:23;132742:27",
+      "ranks": [
+        5,
+        0,
+        3
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/21023/7759f8713696fb93350801010d3f0bbb80cbb4d535c3654e591f04e266cb6b1a/1045/1444",
+        "uke://quote/sinjar-300/103204/70f693ede862500ac0e781e344282b650a8262375ce4536764d981a398941fb8/731/1043",
+        "uke://quote/sinjar-300/132742/ea754c22ddd16822c294e7f0037b92117ed1ced5bf49e665a758c544e7cf0adc/5487/5732",
+        "uke://quote/sinjar-300/103204/70f693ede862500ac0e781e344282b650a8262375ce4536764d981a398941fb8/1669/2130",
+        "uke://quote/sinjar-300/103204/70f693ede862500ac0e781e344282b650a8262375ce4536764d981a398941fb8/2132/2384"
+      ],
+      "search_seconds": 0.09229020000202581
+    },
+    {
+      "id": 5,
+      "language": "ar",
+      "query": "ما أولويات إعادة الإعمار التي طرحها نائب رئيس البرلمان شاخوان عبد الله والناشطة الإيزيدية نادية مراد؟",
+      "expected": "103204:13;132742:23;132742:27",
+      "ranks": [
+        5,
+        0,
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/132742/ea754c22ddd16822c294e7f0037b92117ed1ced5bf49e665a758c544e7cf0adc/5487/5732",
+        "uke://quote/sinjar-300/103204/70f693ede862500ac0e781e344282b650a8262375ce4536764d981a398941fb8/731/1043",
+        "uke://quote/sinjar-300/103204/70f693ede862500ac0e781e344282b650a8262375ce4536764d981a398941fb8/1669/2130",
+        "uke://quote/sinjar-300/21023/7759f8713696fb93350801010d3f0bbb80cbb4d535c3654e591f04e266cb6b1a/1045/1444",
+        "uke://quote/sinjar-300/103204/70f693ede862500ac0e781e344282b650a8262375ce4536764d981a398941fb8/2132/2384"
+      ],
+      "search_seconds": 0.15519719998701476
+    },
+    {
+      "id": 6,
+      "language": "ru",
+      "query": "Куда ученикам надо было ехать на предварительные экзамены и сколько они длились?",
+      "expected": "67771:9",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.141450299997814
+    },
+    {
+      "id": 6,
+      "language": "ar",
+      "query": "أين يؤدي طلاب سنجار الامتحانات التمهيدية وكم تستغرق؟",
+      "expected": "67771:9",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/67771/e09185554575afc5d07ed4ed39151e5e1b6005bec27e0fd910c8cb074be9071f/366/619",
+        "uke://quote/sinjar-300/29689/d042a123d30283966fdcd063617488c059dbca2d461629edb9ac3b1337cdecf6/2221/2645",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/6509/6656",
+        "uke://quote/sinjar-300/67771/e09185554575afc5d07ed4ed39151e5e1b6005bec27e0fd910c8cb074be9071f/621/1013",
+        "uke://quote/sinjar-300/64569/8f7910ebb0df9fd665d5e0913606b8622537b060fe90d73f481b7aa0b26f268f/416/672"
+      ],
+      "search_seconds": 0.08923850001883693
+    },
+    {
+      "id": 7,
+      "language": "ru",
+      "query": "Какую часть строительства стадиона взял на себя губернатор Ниневии?",
+      "expected": "211284:4",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/29279/cedd1c4e83ce30462dbcf0576ff18c1e4241afacd5813f90e7bc75f203832711/397/665",
+        "uke://quote/sinjar-300/142870/9398f5dca1d73836b712474457e28ba697228ced0201a208b5b2594ab705239b/128/577",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/314/700",
+        "uke://quote/sinjar-300/62542/dda4464038e59a3935bdb8e08c2a968adcd944d0f7f9e326eac3dbb52146fbf1/6347/6830",
+        "uke://quote/sinjar-300/67771/e09185554575afc5d07ed4ed39151e5e1b6005bec27e0fd910c8cb074be9071f/169/359"
+      ],
+      "search_seconds": 0.1837754000152927
+    },
+    {
+      "id": 7,
+      "language": "ar",
+      "query": "أي جزء من الملعب تبنّى محافظ نينوى إنجازه؟",
+      "expected": "211284:4",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/314/700",
+        "uke://quote/sinjar-300/142870/9398f5dca1d73836b712474457e28ba697228ced0201a208b5b2594ab705239b/128/577",
+        "uke://quote/sinjar-300/100369/68a266c9f57963d7b4baa4f81ef36d769d22aad5e5bd4b7138c7bdff143f9f5b/8253/8730",
+        "uke://quote/sinjar-300/29279/cedd1c4e83ce30462dbcf0576ff18c1e4241afacd5813f90e7bc75f203832711/397/665",
+        "uke://quote/sinjar-300/62542/dda4464038e59a3935bdb8e08c2a968adcd944d0f7f9e326eac3dbb52146fbf1/6347/6830"
+      ],
+      "search_seconds": 0.09791519999271259
+    },
+    {
+      "id": 8,
+      "language": "ru",
+      "query": "Что началось в Дохуке в рамках девятой очереди добровольного возвращения?",
+      "expected": "206410:5",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/64704/28503bc3af9ab38634795b1693b628ebe7b1f47fe702f1f7968908e23ba7d8c0/7493/7804",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/207/359",
+        "uke://quote/sinjar-300/57434/01d6a704df8fd8fa43449c2c255221b4d40bf56869377840fe617d288c8b9b57/4158/4180",
+        "uke://quote/sinjar-300/146608/34692a0a44e08b15ff61e3791c94c8e6defd83e8bfefae22044dbe240671eac7/216/270",
+        "uke://quote/sinjar-300/129466/b460a430ff309d750d6eb3414b31a31d48d2ca232241345d941e3b56b2a1f554/6858/6964"
+      ],
+      "search_seconds": 0.09195509998244233
+    },
+    {
+      "id": 8,
+      "language": "ar",
+      "query": "ما الخطوة التي بدأت في دهوك ضمن الوجبة التاسعة للعودة الطوعية؟",
+      "expected": "206410:5",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/206410/79afe207262b04b2d8ccbb3025781de6510e564f05016fb0a58fa004c8a04029/138/476",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/3495/3846",
+        "uke://quote/sinjar-300/62253/7fb88037f51fa215bad5d8c982ed99ec07b109465c5beff254667b7e035e3ce5/131/2945",
+        "uke://quote/sinjar-300/57434/01d6a704df8fd8fa43449c2c255221b4d40bf56869377840fe617d288c8b9b57/4158/4180",
+        "uke://quote/sinjar-300/146608/34692a0a44e08b15ff61e3791c94c8e6defd83e8bfefae22044dbe240671eac7/216/270"
+      ],
+      "search_seconds": 0.09990410000318661
+    },
+    {
+      "id": 9,
+      "language": "ru",
+      "query": "На сколько коек рассчитан проект новой больницы Минздрава?",
+      "expected": "49452:3",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.10339329999987967
+    },
+    {
+      "id": 9,
+      "language": "ar",
+      "query": "كم سريراً يتضمن مخطط وزارة الصحة للمستشفى الجديد؟",
+      "expected": "49452:3",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/49452/473b7299aa79bd58ca9987fd3a34054e56420d6a323e1411535465a28e8ec6ad/61/227",
+        "uke://quote/sinjar-300/43985/c296724d2b37eb1531bcf9dd0a33c2f404c02afe645e6574174639ed62c36df4/1497/1783",
+        "uke://quote/sinjar-300/22974/fdf78c33456c1373e10c331f5cd1266f4014a2f3e8ad2467c0936658cb3b577a/326/465",
+        "uke://quote/sinjar-300/62322/e0dab8f0cec0157d3371d6892f854f4bae2a50209c2dda9a18a3697da98ef48b/3314/3612",
+        "uke://quote/sinjar-300/133417/8c63873fc618665ee969ff02957bfdad7f22962197654c30513c2d53f262423f/2452/2667"
+      ],
+      "search_seconds": 0.09791059998678975
+    },
+    {
+      "id": 10,
+      "language": "ru",
+      "query": "Какое решение для возвращения семей считал необходимым губернатор Наджм аль-Джубури?",
+      "expected": "101060:5",
+      "ranks": [
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/1991/2548",
+        "uke://quote/sinjar-300/101060/516a6ca1b7ab0a9f7f9d1ca2113df2c78e7919ced508629815fd08d8a1206b75/206/458",
+        "uke://quote/sinjar-300/64704/28503bc3af9ab38634795b1693b628ebe7b1f47fe702f1f7968908e23ba7d8c0/1930/2376",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/702/1031",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/1033/1701"
+      ],
+      "search_seconds": 0.0955590000085067
+    },
+    {
+      "id": 10,
+      "language": "ar",
+      "query": "أي حل اعتبره نجم الجبوري ضرورياً لعودة العائلات؟",
+      "expected": "101060:5",
+      "ranks": [
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/1991/2548",
+        "uke://quote/sinjar-300/101060/516a6ca1b7ab0a9f7f9d1ca2113df2c78e7919ced508629815fd08d8a1206b75/206/458",
+        "uke://quote/sinjar-300/64704/28503bc3af9ab38634795b1693b628ebe7b1f47fe702f1f7968908e23ba7d8c0/1930/2376",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/702/1031",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/1033/1701"
+      ],
+      "search_seconds": 0.11348919998272322
+    },
+    {
+      "id": 11,
+      "language": "ru",
+      "query": "Сколько семей, по оценке губернатора, находилось в лагерях Захо, Дохука и Эрбиля?",
+      "expected": "101060:7",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/64704/28503bc3af9ab38634795b1693b628ebe7b1f47fe702f1f7968908e23ba7d8c0/7493/7804",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/207/359",
+        "uke://quote/sinjar-300/57434/01d6a704df8fd8fa43449c2c255221b4d40bf56869377840fe617d288c8b9b57/4158/4180",
+        "uke://quote/sinjar-300/146608/34692a0a44e08b15ff61e3791c94c8e6defd83e8bfefae22044dbe240671eac7/216/270",
+        "uke://quote/sinjar-300/129466/b460a430ff309d750d6eb3414b31a31d48d2ca232241345d941e3b56b2a1f554/6858/6964"
+      ],
+      "search_seconds": 0.0967172000091523
+    },
+    {
+      "id": 11,
+      "language": "ar",
+      "query": "كم عائلة ذكر المحافظ أنها تسكن مخيمات زاخو ودهوك وأربيل؟",
+      "expected": "101060:7",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/101060/516a6ca1b7ab0a9f7f9d1ca2113df2c78e7919ced508629815fd08d8a1206b75/460/728",
+        "uke://quote/sinjar-300/66693/ccc1bac12edc183a02673c5df599609910a162cc8aed8bc344414be920af64bf/1093/1317",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/8650/8759",
+        "uke://quote/sinjar-300/82843/49ac1781f7329c2211eef0933345ad179d090265957c54c19b8b630b9d2317ca/206/571",
+        "uke://quote/sinjar-300/103370/e828f6dda811a5f7dee6f96b7f5af123be711d3669f3d130299426f9834873f5/1483/1868"
+      ],
+      "search_seconds": 0.09149210000759922
+    },
+    {
+      "id": 12,
+      "language": "ru",
+      "query": "С какой страной ЮНЕСКО запустила проект мостов мира в Ниневии?",
+      "expected": "193333:5",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/29279/cedd1c4e83ce30462dbcf0576ff18c1e4241afacd5813f90e7bc75f203832711/397/665",
+        "uke://quote/sinjar-300/142870/9398f5dca1d73836b712474457e28ba697228ced0201a208b5b2594ab705239b/128/577",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/314/700",
+        "uke://quote/sinjar-300/62542/dda4464038e59a3935bdb8e08c2a968adcd944d0f7f9e326eac3dbb52146fbf1/6347/6830",
+        "uke://quote/sinjar-300/67771/e09185554575afc5d07ed4ed39151e5e1b6005bec27e0fd910c8cb074be9071f/169/359"
+      ],
+      "search_seconds": 0.09354239999083802
+    },
+    {
+      "id": 12,
+      "language": "ar",
+      "query": "مع أي دولة أطلقت اليونسكو مشروع إحياء جسور السلام في نينوى؟",
+      "expected": "193333:5",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/193333/7223511b6e67710dcb1735b8e1a2df707088f822a2d0469519ce19f4241ee850/254/432",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/314/700",
+        "uke://quote/sinjar-300/142870/9398f5dca1d73836b712474457e28ba697228ced0201a208b5b2594ab705239b/128/577",
+        "uke://quote/sinjar-300/29279/cedd1c4e83ce30462dbcf0576ff18c1e4241afacd5813f90e7bc75f203832711/397/665",
+        "uke://quote/sinjar-300/62542/dda4464038e59a3935bdb8e08c2a968adcd944d0f7f9e326eac3dbb52146fbf1/6347/6830"
+      ],
+      "search_seconds": 0.08866989999660291
+    },
+    {
+      "id": 13,
+      "language": "ru",
+      "query": "Какие три направления названы в описании проекта мостов мира?",
+      "expected": "193333:7",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.08743499999400228
+    },
+    {
+      "id": 13,
+      "language": "ar",
+      "query": "أي مجالات يدعمها مشروع إحياء جسور السلام؟",
+      "expected": "193333:7",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/193333/7223511b6e67710dcb1735b8e1a2df707088f822a2d0469519ce19f4241ee850/254/432",
+        "uke://quote/sinjar-300/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/4680/5024",
+        "uke://quote/sinjar-300/151687/12428f72664cc8ee6e5b720315073c9c535a38f1a16bd0c56487669ac9ee8a1d/640/794",
+        "uke://quote/sinjar-300/29918/df8232fd8e921ce00aa2a38ad3042e8526fda8e21839df7ba8aba64cd68e6bf4/6125/6969",
+        "uke://quote/sinjar-300/100369/68a266c9f57963d7b4baa4f81ef36d769d22aad5e5bd4b7138c7bdff143f9f5b/4881/5394"
+      ],
+      "search_seconds": 0.0836698999919463
+    },
+    {
+      "id": 14,
+      "language": "ru",
+      "query": "Какую сумму премьер согласовал для срочных компенсаций по запросу Мурада Исмаила?",
+      "expected": "193662:9",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/43985/c296724d2b37eb1531bcf9dd0a33c2f404c02afe645e6574174639ed62c36df4/168/386",
+        "uke://quote/sinjar-300/128366/74220cd0bfb4d93f13055295fa559cb20fe4f6066105440075804f8bc33fd214/2460/2508",
+        "uke://quote/sinjar-300/146608/34692a0a44e08b15ff61e3791c94c8e6defd83e8bfefae22044dbe240671eac7/158/214",
+        "uke://quote/sinjar-300/197081/45a597a024d6177f6c7d757a333cd36ec880742d181350e5a8d7f4ec85c9cbc9/5779/5913",
+        "uke://quote/sinjar-300/132742/ea754c22ddd16822c294e7f0037b92117ed1ced5bf49e665a758c544e7cf0adc/7904/8065"
+      ],
+      "search_seconds": 0.08515669999178499
+    },
+    {
+      "id": 14,
+      "language": "ar",
+      "query": "ما المبلغ الموافق عليه للتعويضات العاجلة بناء على طلب مراد إسماعيل؟",
+      "expected": "193662:9",
+      "ranks": [
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/21023/7759f8713696fb93350801010d3f0bbb80cbb4d535c3654e591f04e266cb6b1a/548/1043",
+        "uke://quote/sinjar-300/193662/733a705a29e961273ddb2950b0806ff587dfea6d801d2aa8def29207cc957af4/731/1357",
+        "uke://quote/sinjar-300/210751/171d79f9bbc7cd69aefe88502d76d3046b56eb39923e55b7a923c5c4a5742d4d/182/685",
+        "uke://quote/sinjar-300/198797/ea24733632d7ca174507f3cefa24d9d909b476ac3acb0f03e3cc9ec4432f26df/2051/2157",
+        "uke://quote/sinjar-300/132742/ea754c22ddd16822c294e7f0037b92117ed1ced5bf49e665a758c544e7cf0adc/5487/5732"
+      ],
+      "search_seconds": 0.09216169998398982
+    },
+    {
+      "id": 15,
+      "language": "ru",
+      "query": "Куда переехали повторно 250 семей по сообщению из Дохука?",
+      "expected": "82843:7",
+      "ranks": [
+        3
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/82843/49ac1781f7329c2211eef0933345ad179d090265957c54c19b8b630b9d2317ca/573/977",
+        "uke://quote/sinjar-300/64704/28503bc3af9ab38634795b1693b628ebe7b1f47fe702f1f7968908e23ba7d8c0/7493/7804",
+        "uke://quote/sinjar-300/82843/49ac1781f7329c2211eef0933345ad179d090265957c54c19b8b630b9d2317ca/206/571",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/207/359",
+        "uke://quote/sinjar-300/57434/01d6a704df8fd8fa43449c2c255221b4d40bf56869377840fe617d288c8b9b57/4158/4180"
+      ],
+      "search_seconds": 0.08783750000293367
+    },
+    {
+      "id": 15,
+      "language": "ar",
+      "query": "إلى أين رجعت 250 عائلة بعد عودتها إلى شنكال؟",
+      "expected": "82843:7",
+      "ranks": [
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/82843/49ac1781f7329c2211eef0933345ad179d090265957c54c19b8b630b9d2317ca/573/977",
+        "uke://quote/sinjar-300/82843/49ac1781f7329c2211eef0933345ad179d090265957c54c19b8b630b9d2317ca/206/571",
+        "uke://quote/sinjar-300/205067/935dc014b2ea269ee50ccc98b98b9acb1558c47884ce533684391de62fd2feb7/992/1036",
+        "uke://quote/sinjar-300/204253/41b095be18e3f721a1a96f60778963a0cc1a5613dd49756961aabed4949a207e/11274/11518",
+        "uke://quote/sinjar-300/129466/b460a430ff309d750d6eb3414b31a31d48d2ca232241345d941e3b56b2a1f554/2485/3110"
+      ],
+      "search_seconds": 0.0940106000052765
+    },
+    {
+      "id": 16,
+      "language": "ru",
+      "query": "Сколько перемещённых избирателей обновили биометрические данные по заявлению комиссии?",
+      "expected": "153000:7",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.08176060000550933
+    },
+    {
+      "id": 16,
+      "language": "ar",
+      "query": "كم نازحاً حدّث بياناته بايومترياً بحسب مفوضية الانتخابات؟",
+      "expected": "153000:7",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/153000/0b551496a597c199c8a2d41bbb0176477d3c7b0ac15c1cef92e14799d40497ee/512/886",
+        "uke://quote/sinjar-300/84528/dbff13c7d5f3d1de9802d82411cb07fa6f2dc15ac310f52b80770e6c4d420233/256/913",
+        "uke://quote/sinjar-300/73578/433a156db8628c4362acf8c48ed081ca14315a51069cdba30dd006bd368c8fe8/4122/4731",
+        "uke://quote/sinjar-300/85627/c116747b71c52cb55f1105b83e1ff784272238436c04cf9a2aaa4848ce4ed15d/1136/1652",
+        "uke://quote/sinjar-300/29918/df8232fd8e921ce00aa2a38ad3042e8526fda8e21839df7ba8aba64cd68e6bf4/1100/1493"
+      ],
+      "search_seconds": 0.08113479998428375
+    },
+    {
+      "id": 17,
+      "language": "ru",
+      "query": "В программу какого года включили восстановление зернохранилища?",
+      "expected": "133249:5",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/96746/09cd98a0c2057a06be655b613e7071f3850297f376635570aab3d97f63cddf55/212/481",
+        "uke://quote/sinjar-300/64704/28503bc3af9ab38634795b1693b628ebe7b1f47fe702f1f7968908e23ba7d8c0/1930/2376",
+        "uke://quote/sinjar-300/132742/ea754c22ddd16822c294e7f0037b92117ed1ced5bf49e665a758c544e7cf0adc/1736/2502",
+        "uke://quote/sinjar-300/112548/06976e50f9d3b9259ee5a03dae342773fd15c8b4381a87b89c06e07bd3fef254/217/593",
+        "uke://quote/sinjar-300/62322/e0dab8f0cec0157d3371d6892f854f4bae2a50209c2dda9a18a3697da98ef48b/2239/2890"
+      ],
+      "search_seconds": 0.084520500007784
+    },
+    {
+      "id": 17,
+      "language": "ar",
+      "query": "في برنامج أي سنة أدرج تأهيل سايلو سنجار؟",
+      "expected": "133249:5",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/133249/d88218b0833effbdb4ea62533a487ec6cc50fc293d825163f36ce99e1f789498/425/944",
+        "uke://quote/sinjar-300/153125/755097159bd20858a8776952b60b90bc3edf52deb3a50611c67fe23c277ffc02/3665/3896",
+        "uke://quote/sinjar-300/79755/e3430096e03175ec01c11f041e27948751192d33ab1be391b6a4f323a121087f/738/1068",
+        "uke://quote/sinjar-300/202287/7109b9d52574d43b061cb3c8520fc0fca4e87d67a1207c1f948a21850c6a8568/181/527",
+        "uke://quote/sinjar-300/117581/8fbb5927911b00051e81579daf9f9bae07fecb5da3509409ee60abf11cacd9f3/966/1439"
+      ],
+      "search_seconds": 0.08490739998524077
+    },
+    {
+      "id": 18,
+      "language": "ru",
+      "query": "Сколько плотин предусмотрел проект в Синджаре и Эль-Кахтании?",
+      "expected": "152699:7",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/98756/3b7b02ef47445d848f8b0478bd83ba7e2ec68310e23370dc3abc9c837fc619cc/1334/1568",
+        "uke://quote/sinjar-300/77882/052fb399c962efcefaecc216de5826cbea27c8ddd876c6fbd5b3477b8adf0c35/211/569",
+        "uke://quote/sinjar-300/101060/516a6ca1b7ab0a9f7f9d1ca2113df2c78e7919ced508629815fd08d8a1206b75/206/458",
+        "uke://quote/sinjar-300/76974/1a3e4604f15342c90a5ef54ed502cb7c7353b5a3ddc727a48276045de01f87bc/314/700",
+        "uke://quote/sinjar-300/121685/e4ea310823ee18391e9c4a1ee2740a73a86a74da80264d70fb52cd01539a638f/0/76"
+      ],
+      "search_seconds": 0.09106960002100095
+    },
+    {
+      "id": 18,
+      "language": "ar",
+      "query": "كم سداً يتضمن المشروع في سنجار والقحطانية؟",
+      "expected": "152699:7",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/152699/d6247054e2db614f91f2b312a20bed09ef444e3ed3be7cbe2388dd243afff64e/713/1237",
+        "uke://quote/sinjar-300/133249/d88218b0833effbdb4ea62533a487ec6cc50fc293d825163f36ce99e1f789498/425/944",
+        "uke://quote/sinjar-300/193333/7223511b6e67710dcb1735b8e1a2df707088f822a2d0469519ce19f4241ee850/826/1431",
+        "uke://quote/sinjar-300/140576/f29c21ea1104f40dd401cd2b9f1ada5249786d47fcb420c63dcf0123e6e95f10/18489/19937",
+        "uke://quote/sinjar-300/79685/1ffeec74d2adca687a724124508cba30defd18ff60e75ce000b949df17ec2f8f/845/909"
+      ],
+      "search_seconds": 0.08450669999001548
+    },
+    {
+      "id": 19,
+      "language": "ru",
+      "query": "Сколько фермерских семей охватывает новый проект «Инициативы Надии»?",
+      "expected": "53221:3",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/43985/c296724d2b37eb1531bcf9dd0a33c2f404c02afe645e6574174639ed62c36df4/168/386",
+        "uke://quote/sinjar-300/74140/670be1e160913e6d6b561f3c8890fb2c46c1e3e1fc305ef9e4ab46049c64eff7/1571/1796",
+        "uke://quote/sinjar-300/28475/43b9cee92c43c3a75696ddb0fc7c51840615a4e6b1b9cabe3faf8d4f53ff6ec2/489/716",
+        "uke://quote/sinjar-300/113513/0fceb4dde249640b81ecd122e3b14abd6513a9488a6916ffd8b7c80e0169aa52/2641/3331",
+        "uke://quote/sinjar-300/53221/a04e5ad072aa1e3ebc5a24f00580953649272ef9124782255b8ea36338d7c876/0/105"
+      ],
+      "search_seconds": 0.09653650000109337
+    },
+    {
+      "id": 19,
+      "language": "ar",
+      "query": "كم عائلة زراعية يستهدف مشروع مبادرة نادية لدعم سبل العيش؟",
+      "expected": "53221:3",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/53221/a04e5ad072aa1e3ebc5a24f00580953649272ef9124782255b8ea36338d7c876/107/395",
+        "uke://quote/sinjar-300/43985/c296724d2b37eb1531bcf9dd0a33c2f404c02afe645e6574174639ed62c36df4/168/386",
+        "uke://quote/sinjar-300/113513/0fceb4dde249640b81ecd122e3b14abd6513a9488a6916ffd8b7c80e0169aa52/350/838",
+        "uke://quote/sinjar-300/151687/12428f72664cc8ee6e5b720315073c9c535a38f1a16bd0c56487669ac9ee8a1d/1225/1427",
+        "uke://quote/sinjar-300/74140/670be1e160913e6d6b561f3c8890fb2c46c1e3e1fc305ef9e4ab46049c64eff7/1571/1796"
+      ],
+      "search_seconds": 0.09411599999293685
+    },
+    {
+      "id": 20,
+      "language": "ru",
+      "query": "Какие средства для земледелия планировала предоставить инициатива?",
+      "expected": "53221:5",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.10571090001030825
+    },
+    {
+      "id": 20,
+      "language": "ar",
+      "query": "ما المواد اللازمة للزراعة التي يشملها مشروع مبادرة نادية؟",
+      "expected": "53221:5",
+      "ranks": [
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/113513/0fceb4dde249640b81ecd122e3b14abd6513a9488a6916ffd8b7c80e0169aa52/350/838",
+        "uke://quote/sinjar-300/53221/a04e5ad072aa1e3ebc5a24f00580953649272ef9124782255b8ea36338d7c876/397/860",
+        "uke://quote/sinjar-300/43985/c296724d2b37eb1531bcf9dd0a33c2f404c02afe645e6574174639ed62c36df4/1137/1495",
+        "uke://quote/sinjar-300/74140/670be1e160913e6d6b561f3c8890fb2c46c1e3e1fc305ef9e4ab46049c64eff7/1571/1796",
+        "uke://quote/sinjar-300/151687/12428f72664cc8ee6e5b720315073c9c535a38f1a16bd0c56487669ac9ee8a1d/1225/1427"
+      ],
+      "search_seconds": 0.08681020000949502
+    },
+    {
+      "id": 21,
+      "language": "ru",
+      "query": "Какие две цифры относятся к скважинам и площадкам под плотины?",
+      "expected": "154388:3",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.08292849999270402
+    },
+    {
+      "id": 21,
+      "language": "ar",
+      "query": "كم بئراً تنوي المنظمة حفرها وكم موقعاً للسدود جرى تحديده؟",
+      "expected": "154388:3",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/29689/d042a123d30283966fdcd063617488c059dbca2d461629edb9ac3b1337cdecf6/2221/2645",
+        "uke://quote/sinjar-300/204968/c8e5ff31d062b896865d2924047f7b4ed241956c02baf8561009ef5cfd1dffce/23019/23382",
+        "uke://quote/sinjar-300/133772/6805aa5db85c6e0dd9e4cb33a3e93ed8e20364187cd5a08fdef608fed42ace6a/3946/4320",
+        "uke://quote/sinjar-300/25054/19f44451ed195a3789b4847fe9ea30369d2f2a7a61c928cfc7cd2a6ffe9f4e21/1367/1489",
+        "uke://quote/sinjar-300/152699/d6247054e2db614f91f2b312a20bed09ef444e3ed3be7cbe2388dd243afff64e/713/1237"
+      ],
+      "search_seconds": 0.09890869999071583
+    },
+    {
+      "id": 22,
+      "language": "ru",
+      "query": "Какой ответ получили десятки переживших плен женщин после подачи документов на компенсации?",
+      "expected": "133772:7",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.08598050000728108
+    },
+    {
+      "id": 22,
+      "language": "ar",
+      "query": "ما نتيجة معاملات عشرات الناجيات لطلب التعويض والراتب؟",
+      "expected": "133772:7",
+      "ranks": [
+        2
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/103204/70f693ede862500ac0e781e344282b650a8262375ce4536764d981a398941fb8/2132/2384",
+        "uke://quote/sinjar-300/133772/6805aa5db85c6e0dd9e4cb33a3e93ed8e20364187cd5a08fdef608fed42ace6a/437/696",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/12246/12549",
+        "uke://quote/sinjar-300/204216/10da2c29d3512210e36bff6a182b1151153de0028089abd8539a2667bd5c4fc4/2300/2699",
+        "uke://quote/sinjar-300/133772/6805aa5db85c6e0dd9e4cb33a3e93ed8e20364187cd5a08fdef608fed42ace6a/3335/3566"
+      ],
+      "search_seconds": 0.0867978000023868
+    },
+    {
+      "id": 23,
+      "language": "ru",
+      "query": "Сколько семей зарегистрировались на возвращение за три недели?",
+      "expected": "119384:3",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.09646659999270923
+    },
+    {
+      "id": 23,
+      "language": "ar",
+      "query": "كم عائلة سجلت أسماءها للعودة في غضون ثلاثة أسابيع؟",
+      "expected": "119384:3",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/119384/7a60ae47a90c51c7cf7662d15e22f27cecd077431bdcfd658ebb3d7abc68ad80/60/2259",
+        "uke://quote/sinjar-300/26923/b087c18a1602e3522773614585729103402e1f2554a50baa7f6546e9d343c045/1234/1821",
+        "uke://quote/sinjar-300/91165/152617f98faabc741dfc4451c2391b9e74362dae078b35e426cbf34a537de3fe/3180/5785",
+        "uke://quote/sinjar-300/66891/38f83551855dfc3fb3bf05ab89284377a6673c7ca186d7c14b0b76434afd9382/31303/31858",
+        "uke://quote/sinjar-300/95095/bbec7afbb18f27701b5a27f174689e6eacb666fc772f2849b29e7f57c0603355/5239/5584"
+      ],
+      "search_seconds": 0.09751870000036433
+    },
+    {
+      "id": 24,
+      "language": "ru",
+      "query": "Почему, по словам Наифа Сидо, более 60 процентов жителей оставались в перемещении?",
+      "expected": "125101:5",
+      "ranks": [
+        3
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/61620/2a15f9e4c9b1e1cb7ea9d90fc3637fa89fe1ae6d215c6aee0346ba86fec71c73/1173/1233",
+        "uke://quote/sinjar-300/56475/49816553e1547cfba42ef15ad388e55bcb5cf434bfb4052775624554dd4f40b7/1834/2029",
+        "uke://quote/sinjar-300/125101/079c2ba234d719a64bafb9c915c3d09fc9f60220a0420240cf2f65f4a2199881/237/536",
+        "uke://quote/sinjar-300/80196/772d40ce24ba3ab112c087cdbda25a65ddc44f7d1eaababc2733a7ca47697fb0/5636/5998",
+        "uke://quote/sinjar-300/80196/772d40ce24ba3ab112c087cdbda25a65ddc44f7d1eaababc2733a7ca47697fb0/8140/8599"
+      ],
+      "search_seconds": 0.09698679999564774
+    },
+    {
+      "id": 24,
+      "language": "ar",
+      "query": "ما أسباب استمرار نزوح أكثر من 60 بالمئة من سكان سنجار بحسب نايف سيدو؟",
+      "expected": "125101:5",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/125101/079c2ba234d719a64bafb9c915c3d09fc9f60220a0420240cf2f65f4a2199881/237/536",
+        "uke://quote/sinjar-300/80196/772d40ce24ba3ab112c087cdbda25a65ddc44f7d1eaababc2733a7ca47697fb0/5636/5998",
+        "uke://quote/sinjar-300/56475/49816553e1547cfba42ef15ad388e55bcb5cf434bfb4052775624554dd4f40b7/1834/2029",
+        "uke://quote/sinjar-300/196196/460c27a97c0fc60fc6efbd28e783026424a6909ea7ffdcf2356ac00d4042261b/11769/12244",
+        "uke://quote/sinjar-300/125101/079c2ba234d719a64bafb9c915c3d09fc9f60220a0420240cf2f65f4a2199881/538/1090"
+      ],
+      "search_seconds": 0.10152200001175515
+    },
+    {
+      "id": 25,
+      "language": "ru",
+      "query": "Сколько часов в сутки жители должны были проводить без электричества после пожара на подстанции?",
+      "expected": "103427:7",
+      "ranks": [
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.11278779999702238
+    },
+    {
+      "id": 25,
+      "language": "ar",
+      "query": "كم ساعة يومياً دون كهرباء بعد حريق المحطة؟",
+      "expected": "103427:7",
+      "ranks": [
+        1
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/103427/4d8f7a9f5d77b0169039dd30b8957bc44f04ce2813329b5b0506710b73d13483/377/602",
+        "uke://quote/sinjar-300/103427/4d8f7a9f5d77b0169039dd30b8957bc44f04ce2813329b5b0506710b73d13483/1271/1505",
+        "uke://quote/sinjar-300/101273/e00154a32f9b9c08ffee6d752b6ae5dbb3eb8a0bb45d418c3342e96b037a552a/6994/7254",
+        "uke://quote/sinjar-300/103427/4d8f7a9f5d77b0169039dd30b8957bc44f04ce2813329b5b0506710b73d13483/604/861",
+        "uke://quote/sinjar-300/67771/e09185554575afc5d07ed4ed39151e5e1b6005bec27e0fd910c8cb074be9071f/2132/2413"
+      ],
+      "search_seconds": 0.1086129000177607
+    },
+    {
+      "id": 26,
+      "language": "ru",
+      "query": "Из какого лагеря в Сирии вернулись 13 семей и сколько человек это было?",
+      "expected": "24913:4",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/56475/49816553e1547cfba42ef15ad388e55bcb5cf434bfb4052775624554dd4f40b7/2686/2724",
+        "uke://quote/sinjar-300/121590/50f046d7983476e722ddb880bda254a150b9647ca9b2b50f5c2a183771e20f53/274/339",
+        "uke://quote/sinjar-300/133417/8c63873fc618665ee969ff02957bfdad7f22962197654c30513c2d53f262423f/1953/2215",
+        "uke://quote/sinjar-300/128366/74220cd0bfb4d93f13055295fa559cb20fe4f6066105440075804f8bc33fd214/1654/2000",
+        "uke://quote/sinjar-300/74088/7a0056cdf12dcce8c0b4a94b583e24c858801f3a41ce21cf2ea0e290eb297b26/1586/2081"
+      ],
+      "search_seconds": 0.11370640000677668
+    },
+    {
+      "id": 26,
+      "language": "ar",
+      "query": "من أي مخيم سوري عادت ثلاث عشرة عائلة وكم بلغ عدد الأفراد؟",
+      "expected": "24913:4",
+      "ranks": [
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/29689/d042a123d30283966fdcd063617488c059dbca2d461629edb9ac3b1337cdecf6/2221/2645",
+        "uke://quote/sinjar-300/57392/a66f924d37e8bf9316b7a77bd4acc4263740b86e7976d9019b5ad56166713b15/5231/5328",
+        "uke://quote/sinjar-300/66891/38f83551855dfc3fb3bf05ab89284377a6673c7ca186d7c14b0b76434afd9382/8639/9150",
+        "uke://quote/sinjar-300/205087/a2221b9bd633fea5345110286790f068bf1b2196dfbc580c031e9ede1fb280fb/4907/5080",
+        "uke://quote/sinjar-300/103198/2cd982d2fea87be78fa7bf9718b8643ff61d23ca20d93376575b3469569081e8/1079/1573"
+      ],
+      "search_seconds": 0.1068993000080809
+    },
+    {
+      "id": 27,
+      "language": "ru",
+      "query": "Какие источники различают запись желающих и состоявшееся возвращение из лагеря Науруз?",
+      "expected": "119384:3;24913:4",
+      "ranks": [
+        0,
+        0
+      ],
+      "hits": [],
+      "search_seconds": 0.11883640001178719
+    },
+    {
+      "id": 27,
+      "language": "ar",
+      "query": "أي خبر يصف التسجيل وأيهما يثبت عودة عائلات من مخيم نوروز؟",
+      "expected": "119384:3;24913:4",
+      "ranks": [
+        0,
+        0
+      ],
+      "hits": [
+        "uke://quote/sinjar-300/57984/d36ee7ea71042971ff95dc8d5ecf8276b13d5856fae2936f0aa01d71fc9538ff/74/327",
+        "uke://quote/sinjar-300/113941/4debb90645ca49aaee22707b77769eb5442bc2152e2d8b07ad8e32a7354df5ea/113/190",
+        "uke://quote/sinjar-300/206410/79afe207262b04b2d8ccbb3025781de6510e564f05016fb0a58fa004c8a04029/1219/1658",
+        "uke://quote/sinjar-300/118206/cdf51b2c903002bef4a95b51f2d79364976a6a42033c3f1890f4a06fb3cf943b/1813/2245",
+        "uke://quote/sinjar-300/100426/1dc2c3df859063036eca6a7eb0eeefffaa5681d309e8fe4ce59841c7ecd07d94/6428/6737"
+      ],
+      "search_seconds": 0.12442159999045543
+    },
+    {
+      "id": 28,
+      "language": "ru",
+      "query": "Каков номер платёжного поручения по оплате последней койки из проекта на 100 мест?",
+      "expected": "",
+      "ranks": [],
+      "hits": [
+        "uke://quote/sinjar-300/133417/8c63873fc618665ee969ff02957bfdad7f22962197654c30513c2d53f262423f/2452/2667",
+        "uke://quote/sinjar-300/69688/3f96821f8dcfc9334d85404472838b78990c8f1afed2b24f51b0f36b3d0ee5f3/7423/7546",
+        "uke://quote/sinjar-300/49452/473b7299aa79bd58ca9987fd3a34054e56420d6a323e1411535465a28e8ec6ad/61/227",
+        "uke://quote/sinjar-300/100475/7389088e22c62372d128c3e629de6f36f382e907ce92191091afc970b5a5373b/442/730",
+        "uke://quote/sinjar-300/101273/e00154a32f9b9c08ffee6d752b6ae5dbb3eb8a0bb45d418c3342e96b037a552a/1411/1730"
+      ],
+      "search_seconds": 0.16350100000272505
+    },
+    {
+      "id": 28,
+      "language": "ar",
+      "query": "ما رقم حوالة سداد ثمن آخر سرير من مشروع المستشفى ذي المئة سرير؟",
+      "expected": "",
+      "ranks": [],
+      "hits": [
+        "uke://quote/sinjar-300/151687/12428f72664cc8ee6e5b720315073c9c535a38f1a16bd0c56487669ac9ee8a1d/640/794",
+        "uke://quote/sinjar-300/133417/8c63873fc618665ee969ff02957bfdad7f22962197654c30513c2d53f262423f/2452/2667",
+        "uke://quote/sinjar-300/49452/473b7299aa79bd58ca9987fd3a34054e56420d6a323e1411535465a28e8ec6ad/61/227",
+        "uke://quote/sinjar-300/142870/9398f5dca1d73836b712474457e28ba697228ced0201a208b5b2594ab705239b/128/577",
+        "uke://quote/sinjar-300/69603/634e32af4410ab7e553aeca4d18f5dc76d02a6242a1493cb840d213d4e08bee7/9176/9459"
+      ],
+      "search_seconds": 0.15427950001321733
+    },
+    {
+      "id": 29,
+      "language": "ru",
+      "query": "Каковы точные GPS-координаты каждого из десяти запланированных колодцев?",
+      "expected": "",
+      "ranks": [],
+      "hits": [],
+      "search_seconds": 0.12082229999941774
+    },
+    {
+      "id": 29,
+      "language": "ar",
+      "query": "ما إحداثيات كل بئر من الآبار العشرة المخطط لها؟",
+      "expected": "",
+      "ranks": [],
+      "hits": [
+        "uke://quote/sinjar-300/155395/493782e8018d2807acdac4d5fc700095c133f0440847b52e5b3e6ac365ebd03c/10634/11584",
+        "uke://quote/sinjar-300/204253/41b095be18e3f721a1a96f60778963a0cc1a5613dd49756961aabed4949a207e/8754/9379",
+        "uke://quote/sinjar-300/118203/fe854f5f312e81315e679fa702f35ea04d0a63083bded7fa336accaaf26633a7/191/424",
+        "uke://quote/sinjar-300/80279/3e684365ddb9908b77646cb55dce41b4933ff30f6df89d66285a6a147c72bb13/131/496",
+        "uke://quote/sinjar-300/77882/052fb399c962efcefaecc216de5826cbea27c8ddd876c6fbd5b3477b8adf0c35/2733/3002"
+      ],
+      "search_seconds": 0.1264560999989044
+    },
+    {
+      "id": 30,
+      "language": "ru",
+      "query": "Какова доля выпускников из группы 1200 учащихся, поступивших в университет через год?",
+      "expected": "",
+      "ranks": [],
+      "hits": [
+        "uke://quote/sinjar-300/101273/e00154a32f9b9c08ffee6d752b6ae5dbb3eb8a0bb45d418c3342e96b037a552a/5909/6217",
+        "uke://quote/sinjar-300/67771/e09185554575afc5d07ed4ed39151e5e1b6005bec27e0fd910c8cb074be9071f/621/1013",
+        "uke://quote/sinjar-300/159914/af15abb675b87d388a1d16697cf491d80a6c60e5d4b5720c0c034b0e39f8ed9f/231/736",
+        "uke://quote/sinjar-300/101273/e00154a32f9b9c08ffee6d752b6ae5dbb3eb8a0bb45d418c3342e96b037a552a/1732/1984",
+        "uke://quote/sinjar-300/67771/e09185554575afc5d07ed4ed39151e5e1b6005bec27e0fd910c8cb074be9071f/3340/3745"
+      ],
+      "search_seconds": 0.0947745000012219
+    },
+    {
+      "id": 30,
+      "language": "ar",
+      "query": "ما نسبة الناجحين في دخول الجامعة بعد سنة من مجموعة الطلاب الـ1200؟",
+      "expected": "",
+      "ranks": [],
+      "hits": [
+        "uke://quote/sinjar-300/64569/8f7910ebb0df9fd665d5e0913606b8622537b060fe90d73f481b7aa0b26f268f/416/672",
+        "uke://quote/sinjar-300/146608/34692a0a44e08b15ff61e3791c94c8e6defd83e8bfefae22044dbe240671eac7/14206/14464",
+        "uke://quote/sinjar-300/132742/ea754c22ddd16822c294e7f0037b92117ed1ced5bf49e665a758c544e7cf0adc/6794/7151",
+        "uke://quote/sinjar-300/57392/a66f924d37e8bf9316b7a77bd4acc4263740b86e7976d9019b5ad56166713b15/5231/5328",
+        "uke://quote/sinjar-300/100475/7389088e22c62372d128c3e629de6f36f382e907ce92191091afc970b5a5373b/732/1156"
+      ],
+      "search_seconds": 0.09525909999501891
+    }
+  ]
+}

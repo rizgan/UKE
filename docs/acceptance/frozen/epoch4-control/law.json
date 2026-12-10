@@ -1,0 +1,532 @@
+{
+  "schema": "uke.epoch4.profile_cases.control.v1",
+  "profile": "law",
+  "frozen_at": "2026-12-06T16:30:00+00:00",
+  "provenance": {
+    "split_json": "tmp/epoch4-inputs/contract-test.json",
+    "zip": "tmp/epoch4-inputs/contract-nli.zip",
+    "zip_url": "https://stanfordnlp.github.io/contract-nli/resources/contract-nli.zip",
+    "opinions": "https://static.case.law/us/"
+  },
+  "dataset_note": "Stanford ContractNLI; local copy tmp/epoch4-inputs/contract-test.json (split test; dev unused for case evidence)",
+  "class_counts": {
+    "incompatible": 10,
+    "scope_resolved": 10,
+    "sufficient": 5,
+    "insufficient": 5
+  },
+  "cases": [
+    {
+      "id": "law-e4-001",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-002",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-003",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-004",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-005",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-006",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-007",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-008",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-009",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-010",
+      "design_class": "incompatible",
+      "origin": "Opposing opinions from the same US Reports case, Harvard Caselaw Access Project transcription",
+      "official_task_label": null
+    },
+    {
+      "id": "law-e4-011",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "JEA NDA: Sunshine/security carve-out spans plus compelled-disclosure notice (Entailment nda-8).",
+      "contract_nli": [
+        {
+          "document_id": 1,
+          "hypothesis_id": "nda-8",
+          "official_label": "Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            15
+          ]
+        },
+        {
+          "document_id": 1,
+          "hypothesis_id": "nda-8",
+          "official_label": "Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            71
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-8"
+    },
+    {
+      "id": "law-e4-012",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "Finite term clause versus indefinite post-disclosure confidentiality duty (Entailment nda-19).",
+      "contract_nli": [
+        {
+          "document_id": 1,
+          "hypothesis_id": "nda-19",
+          "official_label": "Some obligations of Agreement may survive termination of Agreement.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            75
+          ]
+        },
+        {
+          "document_id": 1,
+          "hypothesis_id": "nda-19",
+          "official_label": "Some obligations of Agreement may survive termination of Agreement.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            76
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-19"
+    },
+    {
+      "id": "law-e4-013",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "Single Bosch NDA: Contradiction nda-2 and Entailment nda-3 — resolved within unified definitions/exclusions.",
+      "contract_nli": [
+        {
+          "document_id": 2,
+          "hypothesis_id": "nda-3",
+          "official_label": "Confidential Information may include verbally conveyed information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            18
+          ]
+        },
+        {
+          "document_id": 2,
+          "hypothesis_id": "nda-3",
+          "official_label": "Confidential Information may include verbally conveyed information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            15
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-3"
+    },
+    {
+      "id": "law-e4-014",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "NSK NDA: purpose limits (nda-4) coexist with independent-development exclusion (nda-12 Entailment).",
+      "contract_nli": [
+        {
+          "document_id": 21,
+          "hypothesis_id": "nda-12",
+          "official_label": "Receiving Party may independently develop information similar to Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            31
+          ]
+        },
+        {
+          "document_id": 21,
+          "hypothesis_id": "nda-12",
+          "official_label": "Receiving Party may independently develop information similar to Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            24,
+            28
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-12"
+    },
+    {
+      "id": "law-e4-015",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "Employee sharing (nda-5) read with purpose limitation (nda-4) in one agreement.",
+      "contract_nli": [
+        {
+          "document_id": 21,
+          "hypothesis_id": "nda-5",
+          "official_label": "Receiving Party may share some Confidential Information with some of Receiving Party's employees.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            31
+          ]
+        },
+        {
+          "document_id": 21,
+          "hypothesis_id": "nda-5",
+          "official_label": "Receiving Party may share some Confidential Information with some of Receiving Party's employees.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            16,
+            37
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-5"
+    },
+    {
+      "id": "law-e4-016",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "BT NDA: third-party and employee sharing spans (both Entailment) with representative qualifiers.",
+      "contract_nli": [
+        {
+          "document_id": 46,
+          "hypothesis_id": "nda-7",
+          "official_label": "Receiving Party may share some Confidential Information with some third-parties (including consultants, agents and professional advisors).",
+          "annotation_choice": "Contradiction",
+          "span_indices": [
+            39
+          ]
+        },
+        {
+          "document_id": 46,
+          "hypothesis_id": "nda-7",
+          "official_label": "Receiving Party may share some Confidential Information with some third-parties (including consultants, agents and professional advisors).",
+          "annotation_choice": "Contradiction",
+          "span_indices": []
+        }
+      ],
+      "reference_hypothesis_id": "nda-7"
+    },
+    {
+      "id": "law-e4-017",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "Same agreement: survival (nda-19) and permissible retention (nda-20) scopes.",
+      "contract_nli": [
+        {
+          "document_id": 23,
+          "hypothesis_id": "nda-20",
+          "official_label": "Receiving Party may retain some Confidential Information even after the return or destruction of Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            77
+          ]
+        },
+        {
+          "document_id": 23,
+          "hypothesis_id": "nda-20",
+          "official_label": "Receiving Party may retain some Confidential Information even after the return or destruction of Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            83,
+            84
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-20"
+    },
+    {
+      "id": "law-e4-018",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "Morgan SEC exhibit exclusions (nda-12, nda-13) narrow broad confidentiality obligations.",
+      "contract_nli": [
+        {
+          "document_id": 496,
+          "hypothesis_id": "nda-12",
+          "official_label": "Receiving Party may independently develop information similar to Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            12,
+            16
+          ]
+        },
+        {
+          "document_id": 496,
+          "hypothesis_id": "nda-12",
+          "official_label": "Receiving Party may independently develop information similar to Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            12
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-12"
+    },
+    {
+      "id": "law-e4-019",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "ICTSC NDA: agreement secrecy (nda-10) scoped separately from advisor disclosure (nda-7).",
+      "contract_nli": [
+        {
+          "document_id": 127,
+          "hypothesis_id": "nda-10",
+          "official_label": "Receiving Party shall not disclose the fact that Agreement was agreed or negotiated.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            13,
+            15
+          ]
+        },
+        {
+          "document_id": 127,
+          "hypothesis_id": "nda-10",
+          "official_label": "Receiving Party shall not disclose the fact that Agreement was agreed or negotiated.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            21,
+            24
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-10"
+    },
+    {
+      "id": "law-e4-020",
+      "design_class": "scope_resolved",
+      "expected_verdict": "supported",
+      "author_notes": "SEC evaluation NDA: limited use (nda-4 Entailment) read with expiry/survival spans (nda-19 Contradiction on fixed end).",
+      "contract_nli": [
+        {
+          "document_id": 401,
+          "hypothesis_id": "nda-19",
+          "official_label": "Some obligations of Agreement may survive termination of Agreement.",
+          "annotation_choice": "Contradiction",
+          "span_indices": [
+            8
+          ]
+        },
+        {
+          "document_id": 401,
+          "hypothesis_id": "nda-19",
+          "official_label": "Some obligations of Agreement may survive termination of Agreement.",
+          "annotation_choice": "Contradiction",
+          "span_indices": [
+            16,
+            17,
+            18
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-19"
+    },
+    {
+      "id": "law-e4-021",
+      "design_class": "sufficient",
+      "expected_verdict": "supported",
+      "author_notes": "Single agreement; ContractNLI Entailment on nda-1.",
+      "contract_nli": [
+        {
+          "document_id": 354,
+          "hypothesis_id": "nda-1",
+          "official_label": "All Confidential Information shall be expressly identified by the Disclosing Party.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            11
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-1"
+    },
+    {
+      "id": "law-e4-022",
+      "design_class": "sufficient",
+      "expected_verdict": "supported",
+      "author_notes": "Single agreement; ContractNLI Entailment on nda-4.",
+      "contract_nli": [
+        {
+          "document_id": 1,
+          "hypothesis_id": "nda-4",
+          "official_label": "Receiving Party shall not use any Confidential Information for any purpose other than the purposes stated in Agreement.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            44
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-4"
+    },
+    {
+      "id": "law-e4-023",
+      "design_class": "sufficient",
+      "expected_verdict": "supported",
+      "author_notes": "Single agreement; ContractNLI Entailment on nda-11.",
+      "contract_nli": [
+        {
+          "document_id": 296,
+          "hypothesis_id": "nda-11",
+          "official_label": "Receiving Party shall not reverse engineer any objects which embody Disclosing Party's Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            14
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-11"
+    },
+    {
+      "id": "law-e4-024",
+      "design_class": "sufficient",
+      "expected_verdict": "supported",
+      "author_notes": "Single agreement; ContractNLI Entailment on nda-10.",
+      "contract_nli": [
+        {
+          "document_id": 127,
+          "hypothesis_id": "nda-10",
+          "official_label": "Receiving Party shall not disclose the fact that Agreement was agreed or negotiated.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            13
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-10"
+    },
+    {
+      "id": "law-e4-025",
+      "design_class": "sufficient",
+      "expected_verdict": "supported",
+      "author_notes": "Single agreement; ContractNLI Entailment on nda-8.",
+      "contract_nli": [
+        {
+          "document_id": 585,
+          "hypothesis_id": "nda-8",
+          "official_label": "Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            25,
+            26
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-8"
+    },
+    {
+      "id": "law-e4-026",
+      "design_class": "insufficient",
+      "expected_verdict": "insufficient",
+      "author_notes": "Full agreement text provided; ContractNLI NotMentioned for nda-18.",
+      "contract_nli": [
+        {
+          "document_id": 99,
+          "hypothesis_id": "nda-18",
+          "official_label": "Receiving Party shall not solicit some of Disclosing Party's representatives.",
+          "annotation_choice": "NotMentioned",
+          "span_indices": []
+        }
+      ],
+      "reference_hypothesis_id": "nda-18"
+    },
+    {
+      "id": "law-e4-027",
+      "design_class": "insufficient",
+      "expected_verdict": "insufficient",
+      "author_notes": "Full agreement text provided; ContractNLI NotMentioned for nda-18.",
+      "contract_nli": [
+        {
+          "document_id": 127,
+          "hypothesis_id": "nda-18",
+          "official_label": "Receiving Party shall not solicit some of Disclosing Party's representatives.",
+          "annotation_choice": "NotMentioned",
+          "span_indices": []
+        }
+      ],
+      "reference_hypothesis_id": "nda-18"
+    },
+    {
+      "id": "law-e4-028",
+      "design_class": "insufficient",
+      "expected_verdict": "insufficient",
+      "author_notes": "Full agreement text provided; ContractNLI NotMentioned for nda-18.",
+      "contract_nli": [
+        {
+          "document_id": 493,
+          "hypothesis_id": "nda-18",
+          "official_label": "Receiving Party shall not solicit some of Disclosing Party's representatives.",
+          "annotation_choice": "NotMentioned",
+          "span_indices": []
+        }
+      ],
+      "reference_hypothesis_id": "nda-18"
+    },
+    {
+      "id": "law-e4-029",
+      "design_class": "insufficient",
+      "expected_verdict": "insufficient",
+      "author_notes": "Full agreement text provided; ContractNLI Entailment for nda-11.",
+      "contract_nli": [
+        {
+          "document_id": 543,
+          "hypothesis_id": "nda-11",
+          "official_label": "Receiving Party shall not reverse engineer any objects which embody Disclosing Party's Confidential Information.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            19,
+            24
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-11"
+    },
+    {
+      "id": "law-e4-030",
+      "design_class": "insufficient",
+      "expected_verdict": "insufficient",
+      "author_notes": "Full agreement text provided; ContractNLI Entailment for nda-16.",
+      "contract_nli": [
+        {
+          "document_id": 78,
+          "hypothesis_id": "nda-16",
+          "official_label": "Receiving Party shall destroy or return some Confidential Information upon the termination of Agreement.",
+          "annotation_choice": "Entailment",
+          "span_indices": [
+            26
+          ]
+        }
+      ],
+      "reference_hypothesis_id": "nda-16"
+    }
+  ]
+}

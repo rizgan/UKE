@@ -100,3 +100,4 @@ def request(send, *, gate, deadline, emit, now=time.monotonic, max_attempts=1):
             emit({"attempt": attempt, "status": status, "error": error, "retry_after": header,
                   "queue_seconds": started - queued, "http_seconds": finished - started,
                   "cooldown_seconds": cooldown})
+

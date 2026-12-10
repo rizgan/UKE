@@ -1,0 +1,378 @@
+{
+  "protocol": "Exclude matching upstream IDs, texts/editions and family members from later confirmation holdouts; document-level grouping; locally authored compositional tasks do not inherit expert verdicts.",
+  "cases": {
+    "law": {
+      "7c7bfedaf7a1": [
+        "contract/543.txt"
+      ],
+      "dc68eb37dc48": [
+        "contract/2.txt"
+      ],
+      "f148329dd3f7": [
+        "contract/1.txt"
+      ],
+      "c5bc4d9ac64e": [
+        "opinions/491-397.json"
+      ],
+      "c1bf6d0c107c": [
+        "contract/46.txt"
+      ],
+      "794e1dce99c5": [
+        "contract/496.txt"
+      ],
+      "3f2a82910c6e": [
+        "contract/78.txt"
+      ],
+      "171ac6fa02e7": [
+        "contract/99.txt"
+      ],
+      "35b44d206719": [
+        "contract/1.txt"
+      ],
+      "ca89953c900a": [
+        "contract/127.txt"
+      ],
+      "f1c003a740b2": [
+        "contract/401.txt"
+      ],
+      "7392ae10fb2a": [
+        "opinions/545-469.json"
+      ],
+      "fa194af1037d": [
+        "opinions/384-436.json"
+      ],
+      "ababfea85539": [
+        "opinions/539-558.json"
+      ],
+      "66ed514da9c0": [
+        "contract/21.txt"
+      ],
+      "a0c71faff3cd": [
+        "contract/1.txt"
+      ],
+      "f5b82f319706": [
+        "opinions/514-549.json"
+      ],
+      "8dd0175b056e": [
+        "contract/23.txt"
+      ],
+      "b1be8dca76cc": [
+        "opinions/558-310.json"
+      ],
+      "f6cfd31fc742": [
+        "contract/296.txt"
+      ],
+      "f90c8f158147": [
+        "opinions/533-27.json"
+      ],
+      "7da0e8120a0a": [
+        "opinions/554-570.json"
+      ],
+      "aeaeac38ccad": [
+        "contract/354.txt"
+      ],
+      "402435ae36fc": [
+        "contract/127.txt"
+      ],
+      "b1a857c81811": [
+        "contract/21.txt"
+      ],
+      "f8296277ff36": [
+        "contract/493.txt"
+      ],
+      "e1e8bcc942ce": [
+        "contract/127.txt"
+      ],
+      "c0e5c95f54d6": [
+        "contract/585.txt"
+      ],
+      "60e6d2848731": [
+        "opinions/539-306.json"
+      ],
+      "00c63b9ad5b7": [
+        "opinions/478-186.json"
+      ]
+    },
+    "history": {
+      "bfd49a69088d": [
+        "history/amendments.txt"
+      ],
+      "e6d0282ca1f5": [
+        "history/lincoln3.txt"
+      ],
+      "2af27baacb41": [
+        "history/amendments.txt"
+      ],
+      "cb1eae8feb4e": [
+        "history/constitution.txt"
+      ],
+      "da04fa91b7c3": [
+        "history/constitution.txt",
+        "history/amendments.txt"
+      ],
+      "e8f219ce3f0f": [
+        "history/constitution.txt",
+        "history/amendments.txt"
+      ],
+      "d736d3bebf2d": [
+        "history/lincoln3.txt"
+      ],
+      "9c7a4018daa7": [
+        "history/amendments.txt"
+      ],
+      "a334ef96cc7f": [
+        "history/constitution.txt",
+        "history/amendments.txt"
+      ],
+      "01f283d7978f": [
+        "history/lincoln3.txt"
+      ],
+      "b556fb2fe020": [
+        "history/constitution.txt",
+        "history/amendments.txt"
+      ],
+      "8b8fd293d273": [
+        "history/amendments.txt"
+      ],
+      "37d7b3e0064b": [
+        "history/constitution.txt"
+      ],
+      "dea5849ea00d": [
+        "history/lincoln3.txt"
+      ],
+      "11dbce912bcb": [
+        "history/lincoln3.txt"
+      ],
+      "d3a0e365c00f": [
+        "history/amendments.txt"
+      ],
+      "93848c0a533a": [
+        "history/constitution.txt"
+      ],
+      "b82e3c74ee49": [
+        "history/constitution.txt"
+      ],
+      "2245e2fe2314": [
+        "history/lincoln3.txt"
+      ],
+      "37e37526d496": [
+        "history/constitution.txt"
+      ],
+      "60ddf51288cc": [
+        "history/amendments.txt"
+      ],
+      "ceb052720eba": [
+        "history/lincoln3.txt"
+      ],
+      "124690efa5f1": [
+        "history/constitution.txt"
+      ],
+      "175a8a348059": [
+        "history/constitution.txt",
+        "history/amendments.txt"
+      ],
+      "368fa3512f8f": [
+        "history/constitution.txt",
+        "history/amendments.txt"
+      ],
+      "885ae194b682": [
+        "history/lincoln3.txt"
+      ],
+      "3256726017d4": [
+        "history/lincoln3.txt"
+      ],
+      "69f834eac45c": [
+        "history/amendments.txt"
+      ],
+      "125593e58383": [
+        "history/amendments.txt"
+      ],
+      "8de6ab9e4253": [
+        "history/lincoln3.txt"
+      ]
+    },
+    "medicine": {
+      "13883fca822e": [
+        "scifact/5956380.json",
+        "scifact/4414547.json"
+      ],
+      "256079a88575": [
+        "scifact/24088502.json"
+      ],
+      "9fc764875720": [
+        "scifact/14924526.json"
+      ],
+      "39ed91dd6ee1": [
+        "scifact/4983.json"
+      ],
+      "78f4ac896659": [
+        "scifact/4883040.json"
+      ],
+      "89e71e5e8bf1": [
+        "pubmed/21610249.json",
+        "pubmed/19789394.json"
+      ],
+      "084a6d2cb940": [
+        "scifact/30774694.json"
+      ],
+      "98d65c1b1da9": [
+        "scifact/17077004.json"
+      ],
+      "05d7557c6004": [
+        "scifact/6372244.json"
+      ],
+      "4bd088b25c7c": [
+        "scifact/970012.json"
+      ],
+      "d6f5e240650a": [
+        "pubmed/19021989.json",
+        "pubmed/22447880.json"
+      ],
+      "d695cc8b703f": [
+        "scifact/1606628.json"
+      ],
+      "e25691a1f357": [
+        "scifact/4423559.json"
+      ],
+      "eb9843922f0f": [
+        "scifact/1568684.json"
+      ],
+      "3e53c4fcc317": [
+        "scifact/1122279.json",
+        "scifact/10697096.json"
+      ],
+      "d5a7ea87f84e": [
+        "scifact/5152028.json",
+        "scifact/11705328.json"
+      ],
+      "93d9a8a0f952": [
+        "scifact/36355784.json"
+      ],
+      "523b3ea3815d": [
+        "pubmed/16572495.json",
+        "pubmed/20360902.json"
+      ],
+      "178157c1f4c0": [
+        "pubmed/22475779.json",
+        "pubmed/19505886.json"
+      ],
+      "f5df83afd649": [
+        "scifact/12991445.json"
+      ],
+      "f5d5aa412a5e": [
+        "pubmed/15718182.json",
+        "pubmed/22271753.json"
+      ],
+      "3bc5a0f58510": [
+        "pubmed/11530961.json",
+        "pubmed/10469162.json"
+      ],
+      "2250b2394c8c": [
+        "pubmed/2590590.json",
+        "pubmed/8297701.json"
+      ],
+      "dea7580f29d8": [
+        "scifact/1215116.json"
+      ],
+      "51090d9dc51d": [
+        "scifact/13734012.json"
+      ],
+      "5cab017f3646": [
+        "pubmed/12932862.json",
+        "pubmed/17710578.json"
+      ],
+      "68442a96cecb": [
+        "pubmed/16846656.json",
+        "pubmed/18757089.json"
+      ],
+      "756c46f76e2e": [
+        "scifact/31715818.json"
+      ],
+      "c18b96a1eaca": [
+        "scifact/45638119.json"
+      ],
+      "0e322d3c6ef0": [
+        "pubmed/21050973.json",
+        "pubmed/19559191.json"
+      ]
+    }
+  },
+  "source_sha256": {
+    "contract/543.txt": "ed65bb627d3abf824fc3ebab746e64c5c9717bf9eb1d7e1ba9042d6b087b8723",
+    "contract/2.txt": "2fde4ae3dcf8c49f2c0a819ddc2d4ed33c96141fc25a0cc2d34afe5576558f79",
+    "contract/1.txt": "944f3cc63d215fdeb4182cbeb0d4b6ed3f3a5dcc51fe0680c879e709cabc0502",
+    "opinions/491-397.json": "04e771cedb522604d3604a4c8c5a6ca9a0a79a7bb87482d1f2f6d2a8a49e2dc8",
+    "contract/46.txt": "3515f51a7c25a9eb5991dc3a9e3421b8b6d99d50dcde21abcbeb17652d84da43",
+    "contract/496.txt": "714d769ad025cf5feee2be58fe14170da8496d3065afcc6058ef6f29a3607767",
+    "contract/78.txt": "908d1e8db0a15b07638c57677f6e255ed1ad64236da8009676b5847081dcf002",
+    "contract/99.txt": "55a10eb6836aa786d23a0f8e818febb2b6cbbfe17c90bb181bc5b5251e83f944",
+    "contract/127.txt": "672fee65c70a04834de6d2903c959a52fa600e37d6f8aef9be91a365bfc26cac",
+    "contract/401.txt": "929de42283d8b5e2b8dd2ee624411cc0388f933a97faeaeafe2c6bc7055dc4ec",
+    "opinions/545-469.json": "2b89358e153c6de12d3751927f6d4e461bcbe37d80e0e70f2774864cc9d870bb",
+    "opinions/384-436.json": "e8f96f961f97b12eb1306c4fa4f3abac3a8297a56bee6ea6792c331dcd400b77",
+    "opinions/539-558.json": "80bf62a010d7e7bf4dd5e0e4a357480a7a74c612dee7e3dac9941828534c8af2",
+    "contract/21.txt": "51bc00059fc8a1982718dde0fca6cbc0bcf65db899041a1b22c940d776ed79fd",
+    "opinions/514-549.json": "99817fb2d1000a83b53274c2fe080b72d60c0e80402016a213072fe15bc086cb",
+    "contract/23.txt": "0dc2a036d1bd828777ff73932c99b3558746638b9d01e0c2d4515bfc603567b2",
+    "opinions/558-310.json": "96cf4af3ce639387e723e9a115005994670b6a369476a959ac8e7899a5fa57e3",
+    "contract/296.txt": "cd47b80c5300fd8580797f4e81055f5fd621ff444549e96fa52177cef415be5e",
+    "opinions/533-27.json": "0707d1e95724fa2711e15726b6a0f25617074e40c11d8343edd1fc633938c274",
+    "opinions/554-570.json": "c2ecd21d445607f02d9c3d331cf61aa475e6778aa9e12129c43482e78e51f069",
+    "contract/354.txt": "b438e14efa0766e66ba5f3984e4afbec270d0bc5bf8bcc9e42845e5d66eaba4e",
+    "contract/493.txt": "dcce262b4b7eafa01b0b56c6c507ec2fc055f82bebf7fb3cb25402b76c066d1f",
+    "contract/585.txt": "d49882a6e63f884c6952af190900cf2e948fc1dc93011c9f7b8f2b30bbac7268",
+    "opinions/539-306.json": "186fe19eb1de2ab1396fe5203fda2450b13ed084ba1f5e06956826d37977fe40",
+    "opinions/478-186.json": "8b567397b7d41c20bf9fb922d47e3948f03506a2d58b66656363305c43f91a07",
+    "history/amendments.txt": "34cfc493a2bc7dbe39d2542a3621552a34b3f9fb0bda59fdfaf68eb629fe5d8c",
+    "history/lincoln3.txt": "6f5e9a5416d597e92c08fc6b73cd3305ea74f023b6624c25c4f171e96adcdefe",
+    "history/constitution.txt": "0dc3b8000a2b269c6aa0ce516322503de9685ec83f328d71e8f4d5740b4deaf1",
+    "scifact/5956380.json": "45aa8c62a573b352c1ed776960590e1e0ececbc67fe989dc528661fcbad97dd2",
+    "scifact/4414547.json": "9394f33ad6603d769bd2c54248e7671cc289abf50aa02b043a7a7ca4a1f2cd4a",
+    "scifact/24088502.json": "cffdb1c1fe2c9a9b1fd1a890e77b70d2d210ad9e733ee5c6c93a25b457d22f0b",
+    "scifact/14924526.json": "ec8ddf8ef6ed967e64115c533fad725aeb1b2d4bf85d22ba4d1ce37ba2a2e47f",
+    "scifact/4983.json": "38e6786c4b7504b68bde721a6f0658e10cf7479e9ceb6dedba9a84ed9b29883a",
+    "scifact/4883040.json": "94ac7dc9eec0ddf729d44c2efe983bb9661a7d8b5a1288f7757674271fb3bc91",
+    "pubmed/21610249.json": "a4529c5fbfe832883d9172736e981cad66a2b0e3898f0e5dc1f7473db75ffb08",
+    "pubmed/19789394.json": "48d5866eb86ee2ececfbd6857be33597e18d933376417ff81e62133a9cccc16d",
+    "scifact/30774694.json": "4d1c0bd1308deca3b528f60cc2dc28b3df7baeab08b45f6b8cb5dd2f3ba761b5",
+    "scifact/17077004.json": "a6ecf2d91b6f7bfc2b43174fdf3918eba617b5144f7ed06a47ebaf8b53e3343f",
+    "scifact/6372244.json": "50efccf08a12d68cf5851159fd8b2a82783b1ea1d850c3378918fcc6eb80fab2",
+    "scifact/970012.json": "81a03ea12fa481539899408ef531b9d99049f671e0f2d4bffd196b7af73a483d",
+    "pubmed/19021989.json": "6d4d1aa3e5347317426c4c32475ad78cc1f7f70b29ed825f5eb0f455b9e3257a",
+    "pubmed/22447880.json": "6d9e8ca33ceb79597951ec84e3e1f8b422753924410dc0d9886147dc225f0ccb",
+    "scifact/1606628.json": "37c1e0ccf6c297e926b122183aa8266bdd06860faa65be1dbc92fa705de62072",
+    "scifact/4423559.json": "3a17baa7f2085ca1eba2ac7229c5d5505ac41e15616d4da3317a0f916daf10d3",
+    "scifact/1568684.json": "1d0324a13098dcddd8eddcec3adfa035ae25ea1743e10e505a1240212b5c1e4e",
+    "scifact/1122279.json": "2590927ef5586cf64aa240c0863e506894f579119a7f3a499c6cbe68da94cd7d",
+    "scifact/10697096.json": "f392bee94e588cf15de81d2a5999ad2dc91c3eca975a1ec551ccb32cb05139db",
+    "scifact/5152028.json": "2c924b08147daad61156450f1070ec987a69d85066080621c073e11a0edda2d7",
+    "scifact/11705328.json": "d45b63063d1574f7ec321aef38dabd7da734ce6b4288056e10f7d98603296537",
+    "scifact/36355784.json": "8b38750250e685493f3d20c4f760e585aba4e7a903b223d7b8fe186b26cd3b0a",
+    "pubmed/16572495.json": "a9ab066b1839491f1b4e1a87a0a0122d6b0def4e1fc2be7b62ccec5c0888ab14",
+    "pubmed/20360902.json": "f4565ddd1c30c3b2d7be72a69810ad64632797c470d5dcd356617f8a8a85c99b",
+    "pubmed/22475779.json": "8e9e26e0813cc57e2e9a7bd255714d0077b21cafe7d8d31b514bce742c551f7b",
+    "pubmed/19505886.json": "5abbf5025e4d1a250a0c2965ee8fb3314b59fd9c9fb077c3300f017dbc9876fa",
+    "scifact/12991445.json": "f89e071ca5ed92479c13e3e8e2f3229ad1d0f824f8352f30164d850a997c4df5",
+    "pubmed/15718182.json": "6f9dceb6f11ef04b5dfbad5b208e40510502c132726ba7f940a749f1a01254aa",
+    "pubmed/22271753.json": "42b0dccb68bdf3ce5fe8ece76bdb6a27457dde2d92e72cf639d413274eb5bf34",
+    "pubmed/11530961.json": "8f4f2e246356437ea64f4848bda8678f3ecdb8b0e39f62c7067a438025abdc36",
+    "pubmed/10469162.json": "1f0a5caf9e2fc0718088d17873ab42f875f27c9b41588c927d8ae79962fdcabc",
+    "pubmed/2590590.json": "29c8c6b0e9a64fcaae75580e6fbd273bc174e70c5c1dde113fc76db91c030563",
+    "pubmed/8297701.json": "701533613f1e262094c09230e45ade0411b4ed7ebffe57a6adc790a93fceb0cd",
+    "scifact/1215116.json": "6c860506d8209a89cddfeed9ee4d01590ed2fc3a22811163b7f962e4304d48f8",
+    "scifact/13734012.json": "b60d8cec1cc381d7bd873cd3e0b734a3239af226386c1e2fa9ff895d7cfc769f",
+    "pubmed/12932862.json": "05828b549fe6168349affdc76e8ae680d36faeab093307123f650a4790f17b64",
+    "pubmed/17710578.json": "6fe16b8177208bfe48dc522e75d3a3b9ca9eb8d2cce924dbfa2ebaf8404fc5b1",
+    "pubmed/16846656.json": "43fb1c948ef210f3e5284d91b589bc2e0cb6aeadad5919e4d6a89482e0b9c331",
+    "pubmed/18757089.json": "e0f984da38a5deef77f35220f1a1f93db78f377a8d085f9e01215a81fcaecf50",
+    "scifact/31715818.json": "ded221065024561da5a150bcc0f5e6a295c5a77f37f176524990bd0aac83b031",
+    "scifact/45638119.json": "9ac0cd61f20f2289c23cba0f9d355ce64bfd491443ad9ed2caacaf80fb5ca223",
+    "pubmed/21050973.json": "03c5425942971f7d7c5b9b002dfa4abb636a5786c3fe44d130487ce7cd1bad3a",
+    "pubmed/19559191.json": "3a1fc51cdc594ffe6da3f551e5797876539c4a44a2ec830dbb90554170ccf3c0"
+  },
+  "distinct_source_records": {
+    "law": 25,
+    "history": 3,
+    "medicine": 43
+  }
+}

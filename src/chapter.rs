@@ -485,7 +485,7 @@ pub async fn open_quote_payload(
     context: Option<&str>,
     margin: usize,
 ) -> Result<Value> {
-    let parsed = QuoteUri::parse(uri)?;
+    let parsed = QuoteUri::parse_in_corpus(uri, &db.config().corpus_id)?;
     let (raw, byte_len) = import_doc::fetch_version_raw(
         db,
         &parsed.corpus_id,
@@ -504,7 +504,14 @@ pub async fn open_quote_payload(
         .map(|p| paragraph::slice_utf8(&raw, p.byte_start, p.byte_end))
         .transpose()?
         .unwrap_or_default();
-    Ok(json!({
+    let source_provenance = import_doc::fetch_version_provenance(
+        db,
+        &parsed.corpus_id,
+        &parsed.archive_id,
+        &parsed.version_sha256,
+    )
+    .await?;
+    let mut payload = json!({
         "quote_uri": uri,
         "corpus_id": parsed.corpus_id,
         "archive_id": parsed.archive_id,
@@ -514,7 +521,15 @@ pub async fn open_quote_payload(
         "text": text,
         "paragraph": para_text,
         "context_ok": context.is_some(),
-    }))
+    });
+    if let Some(ref prov) = source_provenance {
+        payload["source_provenance"] = prov.clone();
+        payload["original_locator_status"] =
+            json!(crate::adapter_manifest::original_locator_status_for_provenance(prov));
+    } else {
+        payload["original_locator_status"] = json!("unregistered");
+    }
+    Ok(payload)
 }
 
 pub async fn set_claim_status(

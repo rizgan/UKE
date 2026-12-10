@@ -55,6 +55,6 @@ class CorpusTests(unittest.TestCase):
                 corpus.paragraphs({**hit, "version_sha256": "stale"})
 
     def test_final_pass_cannot_request_more_tools(self):
-        from uke_reader.__main__ import decode_decision
+        from uke_reader import decode_decision
         self.assertIsNone(decode_decision('{"search":["more"]}', True, True))
         self.assertIsNone(decode_decision('{"answer":"unsupported"}', False, False))

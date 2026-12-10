@@ -12,7 +12,10 @@ from langextract.factory import ModelConfig
 
 from . import DEFAULT_BASE_URL, DEFAULT_MODEL_ID
 from .grounding import attr_str, evidence_is_verbatim, ground_extraction_text
-from .prompt import PROMPT_DESCRIPTION, examples, provenance
+from .referenced import run_referenced_extraction
+from .prompt import (
+    PROMPT_DESCRIPTION, ExtractionProfile, examples, profile_provenance, provenance, resolve_profile,
+)
 
 
 def build_model_config(
@@ -69,6 +72,7 @@ def run_langextract(
 def materialize_candidates(
     source_text: str,
     annotated: lx.data.AnnotatedDocument,
+    profile: ExtractionProfile | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Ground and validate; return (accepted, rejected_with_reason)."""
     accepted: list[dict[str, Any]] = []
@@ -85,6 +89,12 @@ def materialize_candidates(
             if ext.extraction_class != "statement":
                 raise ValueError(f"unsupported extraction_class={ext.extraction_class!r}")
             interval = ext.char_interval
+            if interval is None and profile and ext.extraction_text:
+                # A repeated extraction may lack a library alignment. Resolve only
+                # a verbatim quotation with exactly one possible position.
+                start = source_text.find(ext.extraction_text)
+                if start >= 0 and source_text.find(ext.extraction_text, start + 1) < 0:
+                    interval = lx.data.CharInterval(start_pos=start, end_pos=start + len(ext.extraction_text))
             if interval is None:
                 raise ValueError("ungrounded extraction (char_interval is None)")
             span = ground_extraction_text(
@@ -98,9 +108,19 @@ def materialize_candidates(
             if not evidence_is_verbatim(source_text, evidence):
                 raise ValueError("evidence is not an exact substring of the source")
 
+            claim = {}
+            if profile:
+                if evidence and evidence not in span.text:
+                    raise ValueError("evidence is outside the supporting quotation")
+                claim = {key: attr_str(attrs, key) for key in ("subject", "relation", "object", "scope")}
+                if not all(claim[key] for key in ("subject", "relation", "object")):
+                    raise ValueError("atomic assertion lacks subject, relation or object")
+                claim = {"atomic_claim": {**claim, "profile": profile.name}}
+
             accepted.append(
                 {
                     **base,
+                    **claim,
                     "byte_start": span.byte_start,
                     "byte_end": span.byte_end,
                     "char_start": span.char_start,
@@ -135,16 +155,26 @@ def extract_document(payload: dict[str, Any]) -> dict[str, Any]:
     max_char_buffer = int(payload.get("max_char_buffer") or 2000)
     extraction_passes = int(payload.get("extraction_passes") or 1)
 
-    annotated = run_langextract(
-        text,
-        model_id=model_id,
-        base_url=base_url,
-        api_key=api_key,
-        max_char_buffer=max_char_buffer,
-        extraction_passes=extraction_passes,
-    )
-    accepted, rejected = materialize_candidates(text, annotated)
-    meta = provenance()
+    selected = payload.get("profile")
+    profile = resolve_profile(selected) if selected is not None else None
+    if profile:
+        indexed, rejected, stats = run_referenced_extraction(
+            text, rules=profile.rules, model_id=model_id, base_url=base_url, api_key=api_key,
+            max_char_buffer=max_char_buffer, extraction_passes=extraction_passes,
+        )
+        annotated = lx.data.AnnotatedDocument(extractions=[ext for _, ext in indexed])
+        accepted, invalid = materialize_candidates(text, annotated, profile)
+        for row in accepted + invalid:
+            row["index"] = indexed[row["index"]][0]
+        rejected = sorted(rejected + invalid, key=lambda row: row["index"])
+    else:
+        annotated = run_langextract(
+            text, model_id=model_id, base_url=base_url, api_key=api_key,
+            max_char_buffer=max_char_buffer, extraction_passes=extraction_passes,
+        )
+        accepted, rejected = materialize_candidates(text, annotated)
+        stats = {"raw_extractions": len(annotated.extractions or [])}
+    meta = profile_provenance(profile) if profile else provenance()
     return {
         "ok": True,
         "model_id": model_id,
@@ -156,7 +186,7 @@ def extract_document(payload: dict[str, Any]) -> dict[str, Any]:
         "stats": {
             "accepted": len(accepted),
             "rejected": len(rejected),
-            "raw_extractions": len(annotated.extractions or []),
+            **stats,
         },
     }
 
@@ -171,6 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
+    payload = {}
     try:
         raw_in = sys.stdin.read()
         if not raw_in.strip():
@@ -185,8 +216,9 @@ def main(argv: list[str] | None = None) -> int:
             "ok": False,
             "error": str(e),
             "error_type": type(e).__name__,
-            **provenance(),
         }
+        if isinstance(payload, dict) and payload.get("profile") is None:
+            err.update(provenance())
         json.dump(err, sys.stdout, ensure_ascii=False)
         sys.stdout.write("\n")
         return 1

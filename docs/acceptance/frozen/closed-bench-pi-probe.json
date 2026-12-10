@@ -1,0 +1,37 @@
+{
+  "probed_at": "2026-12-06T10:14:20.802784+00:00",
+  "pi_binary": "C:\\Users\\Dell\\Documents\\pi-windows-x64\\pi.EXE",
+  "pi_version": "1.8.0",
+  "help_snippet": "pi - AI coding assistant with read, bash, edit, write tools\n\nUsage:\n  pi [options] [--] [@files...] [messages...]\n\nCommands:\n  pi install <source> [-l]     Install extension source and add to settings\n  pi remove <source> [-l]      Remove extension source from settings\n  pi uninstall <source> [-l]   Alias for remove\n  pi update [source|self|pi]   Update pi, extensions, or model catalogs\n  pi list                      List installed extensions from settings\n  pi config [-l]               Open TUI to enable/disable package resources (Tab switches scope)\n  pi auth <command>            Log in or out, print credentials, or check provider readiness\n  pi mcp <command>             Manage MCP servers\n  pi <command> --help          Show help for install/remove/uninstall/update/list/config/auth/mcp\n\nOptions:\n  --provider <name>              Provider to search for --model (requires --model)\n  --model <pattern>              Model pattern or ID (supports \"provider/id\" and optional \":<thinking>\")\n  --api-key <key>                API key (defaults to env vars)\n  --system-prompt <text>         System prompt (default: coding assistant prompt)\n  --append-system-prompt <text>  Append text or file contents to the system prompt (can be used multiple times)\n  --mode <mode>                  Output mode: text (default), json, or rpc\n  --print, -p                    Non-interactive mode: process prompt and exit\n  --continue, -c                 Continue the most recent session for the current directory\n  --resume, -r                   Pick a session to resume\n  --session <path|id>            Open a session by file path or full/partial ID\n  --session-id <id>              Use the current directory's existing session with the ID, creating it otherwise\n  --fork <path|id>               Fork a session by file path or full/partial ID into the current directory\n  --session-dir <dir>            Directory for session storage and lookup (overrides PI_CODING_AGENT_SESSION_DIR and the sessionDir setting)\n  --agent-dir <dir>              Config directory for settings, auth, and resources (overrides PI_CODING_AGENT_DIR)\n  --no-session                   Don't save session (ephemeral)\n  --name, -n <name>              Set session display name\n  --models <patterns>            Comma-separated model patterns for Ctrl+P cycling\n                                 Supports globs (anthropic/*, *sonnet*) and fuzzy matching\n  --no-tools, -nt                Disable all tools by default (built-in and extension)\n  --no-builtin-tools, -nbt       Disable built-in tools by default but keep extension/custom tools enabled\n  --tools, -t <tools>            Comma-separated allowlist of tool names or patterns (*) to enable\n                                 Keeps MCP tools unless an entry starts with mcp__\n                                 Only +name/-name entries add to or remove from the defaults\n  --exclude-tools, -xt <tools>   Comma-separated denylist of tool names or patterns (*) to disable\n                                 Applies to all tools, MCP tools included\n  --thinking <level>             Set thinking level: off, minimal, low, medium, high, xhigh, max\n  --extension, -e <path>         Load an extension file or builtin:<name> (can be used multiple times)\n  --no-extensions, -ne           Disable extension discovery and built-in extensions (explicit -e paths still work)\n  --no-mcp                       Disable built-in MCP support: no servers connect and no MCP tools\n  --skill <path>                 Load a skill file or directory (can be used multiple times)\n  --no-skills, -ns               Disable skills discovery and loading\n  --prompt-template <path>       Load a prompt template file or directory (can be used multiple times)\n  --no-prompt-templates, -np     Disable prompt template discovery and loading\n  --theme <path>                 Load a theme file or directory (can be used multiple times)\n  --use-theme <name[/name]>      Set the initial interactive theme for this run\n  --no-themes",
+  "env_override_keys": [
+    "PI_CURSOR_RUNTIME",
+    "PI_CURSOR_NATIVE_TOOLS",
+    "PI_CURSOR_SETTING_SOURCES",
+    "PI_CURSOR_PI_TOOL_BRIDGE",
+    "PI_CURSOR_EXPOSE_BUILTIN_TOOLS",
+    "PI_CURSOR_MCP",
+    "PI_CURSOR_SKILLS",
+    "PI_CURSOR_LOCAL_RESUME"
+  ],
+  "cli_isolation_args": [
+    "--no-tools",
+    "--no-mcp",
+    "--no-skills",
+    "--no-context-files",
+    "--cursor-no-local-resume"
+  ],
+  "help_markers": {
+    "no_tools_flag": true,
+    "no_mcp_flag": true,
+    "no_skills_flag": true,
+    "agent_dir_flag": true,
+    "cursor_no_local_resume_flag": true,
+    "pi_cursor_native_tools_env": false,
+    "pi_cursor_setting_sources_env": false
+  },
+  "sdk_journal_markers": {
+    "isolation_custom_type": "pi-cursor-sdk:isolation-v1",
+    "usage_custom_type": "pi-cursor-sdk:usage-v1"
+  },
+  "env_keys_recognized_in_help": 2
+}

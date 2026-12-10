@@ -38,6 +38,14 @@ impl QuoteUri {
         })
     }
 
+    pub fn parse_in_corpus(raw: &str, corpus: &str) -> Result<Self> {
+        let uri = Self::parse(raw)?;
+        if uri.corpus_id != corpus {
+            bail!("quote is outside the configured corpus");
+        }
+        Ok(uri)
+    }
+
     pub fn to_string(&self) -> String {
         format!(
             "{}{}/{}/{}/{}/{}",

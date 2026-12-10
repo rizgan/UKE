@@ -1,0 +1,54 @@
+{
+  "acceptance_ok": true,
+  "documents": 30,
+  "profiles": {
+    "history": 10,
+    "law": 10,
+    "medicine": 10
+  },
+  "unique_external_ids": 30,
+  "unique_source_records_history": 10,
+  "control_quote_slots": 31,
+  "manifest_sha256": "3963a3b7bb4b94185063ce48c9dcff483c23ba30e404ec38779fa2c4a2926700",
+  "control_quotes_opened": 31,
+  "control_quotes_failed": 0,
+  "control_quote_rate": 1.0,
+  "db_open_quote_ok": {
+    "cli": 31,
+    "mcp": 31,
+    "foreign_existing_uri_rejected": [
+      "cli",
+      "mcp"
+    ]
+  },
+  "db_isolated_fixture": {
+    "corpus": "epoch41-check-b6bd5ca071db4949",
+    "mixed_import_pairs": 12,
+    "race_winners": [
+      "race/5"
+    ],
+    "database": "epoch41_ec63632d",
+    "sentence_id": "cs_ea4c7f88ea202bcfa1d00f7382972dd3e5e54afb591e2a7344a9d9d62d29bad3",
+    "retry_status": "needs_review",
+    "source_cell_values": [
+      5,
+      10
+    ],
+    "unit": "mg",
+    "quote_uris": [
+      "uke://quote/epoch41-check-b6bd5ca071db4949/948410001/adffb3e69628b8da3d809881ec15061ffe566315f882a7a0559bf189867f403d/43/47",
+      "uke://quote/epoch41-check-b6bd5ca071db4949/948410001/69962e4d15d5ef47b9331ec0050ce09820410d5f80b27e4242ed8b1a1f6b06d7/43/48"
+    ],
+    "conflicting_manifests_rejected": 3,
+    "originals_directory": "tmp\\epoch41-check-b6bd5ca071db4949"
+  },
+  "db_open_quote_after": {
+    "cli": 31,
+    "mcp": 31,
+    "foreign_existing_uri_rejected": [
+      "cli",
+      "mcp"
+    ]
+  },
+  "binary_sha256": "899a110ce35c669fab1fa6d4a86b4bfc8cf518fed9405fde3b5e7671b2c77174"
+}

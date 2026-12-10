@@ -1,0 +1,60 @@
+{
+  "run_id": "d221a482-21ab-4340-be18-1df07eae2871",
+  "corpus_id": "sinjar-pilot-8",
+  "questions": [
+    {
+      "id": "pilot-search-smoke",
+      "query": "Какова была судьба проекта ста домов для возвращающихся семей?",
+      "mode": "lexical",
+      "limit": 5,
+      "elapsed_ms": 535,
+      "hits": [
+        {
+          "rank": 1,
+          "score": 23.88010036749093,
+          "archive_id": "99593",
+          "quote_uri": "uke://quote/sinjar-pilot-8/99593/6fa3a41875a67efb14ed1bf2cafb5c259716814ee37139d5e0bad6353610eba1/94/1661",
+          "byte_start": 94,
+          "byte_end": 1661,
+          "version_sha256": "6fa3a41875a67efb14ed1bf2cafb5c259716814ee37139d5e0bad6353610eba1",
+          "snippet": "كشفت وزارة الهجرة والمهجرين، اليوم الجمعة، عن معوقات تقف أمام اتمام إعادة العوائل النازحة الى قضاء سنجار، فيما تحدثت عن السبب المباشر لإيقاف العمل بمشروع بناء 100 منزل من قبل المنظمات الدولية في القضاء. وقال المتحدث باسم الوزارة علي عباس جه…"
+        },
+        {
+          "rank": 2,
+          "score": 23.083033894240636,
+          "archive_id": "120396",
+          "quote_uri": "uke://quote/sinjar-pilot-8/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/1663/2270",
+          "byte_start": 1663,
+          "byte_end": 2270,
+          "version_sha256": "73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232",
+          "snippet": "واستندت “هيومن رايتس ووتش” في تقريرها إلى مجموعة من المقابلات التي أجرتها مع مواطنين من سنجار ومسؤولين في المنطقة. وقد أكد هؤلاء أن “نقص الخدمات العامة الملائمة”، من طبابة وتعليم وفرص عمل، يعتبر “العائق الأساسي أمام العودة بالإضافة إلى الوض…"
+        }
+      ],
+      "coverage": {
+        "archive_hit": null,
+        "uri_hit": true,
+        "hit_archives": [
+          "99593",
+          "120396"
+        ],
+        "hit_quote_uris": [
+          "uke://quote/sinjar-pilot-8/99593/6fa3a41875a67efb14ed1bf2cafb5c259716814ee37139d5e0bad6353610eba1/94/1661",
+          "uke://quote/sinjar-pilot-8/120396/73696076adb1cd14e1d8fd260c440452f1e0215e3713ecaf43a9ecd88c0cf232/1663/2270"
+        ]
+      },
+      "expected": {
+        "archive_ids": [],
+        "quote_uris": [
+          "uke://quote/sinjar-pilot-8/99593/6fa3a41875a67efb14ed1bf2cafb5c259716814ee37139d5e0bad6353610eba1/94/1661"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "questions": 1,
+    "mean_elapsed_ms": 535.0,
+    "archive_hit_rate": null,
+    "uri_hit_rate": 1.0,
+    "note": "Rates are optional post-pass over expected fields held outside the index; not pilot acceptance metrics."
+  }
+}

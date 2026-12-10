@@ -26,7 +26,7 @@ pub async fn list_candidates(
     }
     let where_sql = where_parts.join(" AND ");
     let q = format!(
-        "SELECT candidate_id, run_id, archive_id, version_sha256, byte_start, byte_end, quote_uri, speaker, polarity, modality, original_date, status, created_at, statement_ar FROM statement_candidate WHERE {where_sql} ORDER BY created_at DESC LIMIT {limit};"
+        "SELECT candidate_id, run_id, archive_id, version_sha256, byte_start, byte_end, quote_uri, speaker, polarity, modality, original_date, status, created_at, statement_ar, atomic_claim FROM statement_candidate WHERE {where_sql} ORDER BY created_at DESC LIMIT {limit};"
     );
     let rows = db.sql(&q).await?;
     let items = rows

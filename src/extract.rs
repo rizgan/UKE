@@ -34,6 +34,7 @@ pub struct ExtractOptions {
     pub api_key: String,
     pub python: PathBuf,
     pub max_char_buffer: usize,
+    pub profile: Option<String>,
 }
 
 #[derive(Debug, Default)]
@@ -63,10 +64,20 @@ struct WorkerResponse {
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
+struct AtomicClaim {
+    profile: String,
+    subject: String,
+    relation: String,
+    object: String,
+    scope: String,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone)]
 struct WorkerCandidate {
     byte_start: usize,
     byte_end: usize,
     statement_ar: String,
+    atomic_claim: Option<AtomicClaim>,
     #[serde(default)]
     evidence_ar: Option<String>,
     #[serde(default)]
@@ -109,7 +120,14 @@ pub async fn extract_corpus(
 
     // Resolve installed prompt once up front (including full-skip runs) so resume
     // compatibility is checked before any candidate writes.
-    let installed = resolve_installed_prompt(&opts.python)?;
+    let installed = resolve_installed_prompt(&opts.python, opts.profile.as_deref())?;
+    if opts.profile.is_some() {
+        crate::schema::require_atomic_candidate_schema(db).await?;
+        eprintln!(
+            "extraction prompt_id={} prompt_sha256={}",
+            installed.prompt_id, installed.prompt_sha256
+        );
+    }
     upsert_extraction_run(
         db,
         cfg,
@@ -228,9 +246,30 @@ async fn extract_one_doc(
         .unwrap_or_else(|| opts.model_id.clone());
 
     let mut validated = Vec::new();
+    let mut atomic_ids = std::collections::HashSet::new();
     for cand in &worker.candidates {
+        if cand
+            .atomic_claim
+            .as_ref()
+            .map(|claim| claim.profile.as_str())
+            != opts.profile.as_deref()
+        {
+            bail!("worker candidate profile does not match the requested profile");
+        }
         match validate_candidate(&raw, cfg, archive_id, &version_sha, cand) {
-            Ok(v) => validated.push(v),
+            Ok(v) => {
+                if v.atomic_claim.is_none()
+                    || atomic_ids.insert(candidate_id_for(
+                        run_id,
+                        &cfg.corpus_id,
+                        archive_id,
+                        &version_sha,
+                        cand,
+                    ))
+                {
+                    validated.push(v);
+                }
+            }
             Err(e) => eprintln!("reject {archive_id} span: {e:#}"),
         }
     }
@@ -262,6 +301,7 @@ struct ValidatedCandidate {
     byte_end: usize,
     quote_uri: String,
     statement_ar: String,
+    atomic_claim: Option<AtomicClaim>,
     evidence_ar: Option<String>,
     speaker: Option<String>,
     polarity: String,
@@ -292,6 +332,21 @@ fn validate_candidate(
             }
         }
     }
+    if let Some(claim) = &cand.atomic_claim {
+        if [&claim.subject, &claim.relation, &claim.object]
+            .iter()
+            .any(|field| field.trim().is_empty())
+        {
+            bail!("atomic assertion lacks subject, relation or object");
+        }
+        if cand
+            .evidence_ar
+            .as_ref()
+            .is_some_and(|evidence| !got.contains(evidence.as_str()))
+        {
+            bail!("atomic evidence is outside the supporting quotation");
+        }
+    }
     let uri = QuoteUri {
         corpus_id: cfg.corpus_id.clone(),
         archive_id: archive_id.to_string(),
@@ -305,6 +360,7 @@ fn validate_candidate(
         byte_end: cand.byte_end,
         quote_uri: uri.to_string(),
         statement_ar: cand.statement_ar.clone(),
+        atomic_claim: cand.atomic_claim.clone(),
         evidence_ar: cand.evidence_ar.clone().filter(|s| !s.is_empty()),
         speaker: cand.speaker.clone().filter(|s| !s.is_empty()),
         polarity: if cand.polarity.is_empty() {
@@ -328,6 +384,31 @@ fn candidate_id_for(
     version_sha: &str,
     cand: &WorkerCandidate,
 ) -> String {
+    if let Some(claim) = &cand.atomic_claim {
+        let identity = json!([
+            "uke-atomic-candidate-v1",
+            run_id,
+            corpus_id,
+            archive_id,
+            version_sha,
+            cand.byte_start,
+            cand.byte_end,
+            claim,
+            cand.speaker.as_deref().unwrap_or(""),
+            if cand.polarity.is_empty() {
+                "unknown"
+            } else {
+                &cand.polarity
+            },
+            if cand.modality.is_empty() {
+                "unknown"
+            } else {
+                &cand.modality
+            },
+            cand.original_date.as_deref().unwrap_or(""),
+        ]);
+        return sha256_hex(identity.to_string().as_bytes());
+    }
     let key = format!(
         "{run_id}|{corpus_id}|{archive_id}|{version_sha}|{}|{}|{}",
         cand.byte_start, cand.byte_end, cand.statement_ar
@@ -342,6 +423,7 @@ fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<WorkerRespo
         "base_url": opts.base_url,
         "api_key": opts.api_key,
         "max_char_buffer": opts.max_char_buffer,
+        "profile": opts.profile,
     });
     let mut cmd = Command::new(&opts.python);
     cmd.arg("-m")
@@ -473,6 +555,7 @@ async fn persist_doc_once(
             byte_start: cand.byte_start,
             byte_end: cand.byte_end,
             statement_ar: cand.statement_ar.clone(),
+            atomic_claim: cand.atomic_claim.clone(),
             evidence_ar: cand.evidence_ar.clone(),
             speaker: cand.speaker.clone(),
             polarity: cand.polarity.clone(),
@@ -494,6 +577,7 @@ async fn persist_doc_once(
                 byte_end = {}, \
                 quote_uri = {}, \
                 statement_ar = {}, \
+                atomic_claim = {}, \
                 evidence_ar = {}, \
                 speaker = {}, \
                 polarity = {}, \
@@ -513,6 +597,10 @@ async fn persist_doc_once(
             cand.byte_end,
             json_string(&cand.quote_uri),
             json_string(&cand.statement_ar),
+            cand.atomic_claim
+                .as_ref()
+                .map(|claim| json!(claim).to_string())
+                .unwrap_or_else(|| "NONE".into()),
             opt_str(cand.evidence_ar.as_deref()),
             opt_str(cand.speaker.as_deref()),
             json_string(&cand.polarity),
@@ -982,12 +1070,13 @@ fn assert_worker_matches_installed(
     Ok(())
 }
 
-fn resolve_installed_prompt(python: &Path) -> Result<InstalledPrompt> {
+fn resolve_installed_prompt(python: &Path, profile: Option<&str>) -> Result<InstalledPrompt> {
     let out = Command::new(python)
         .args([
             "-c",
-            "from uke_extract.prompt import provenance; import json; print(json.dumps(provenance(), ensure_ascii=False))",
+            "from uke_extract.prompt import provenance, resolve_profile, profile_provenance; import json, sys; print(json.dumps(profile_provenance(resolve_profile(sys.argv[1])) if len(sys.argv) > 1 else provenance(), ensure_ascii=False))",
         ])
+        .args(profile)
         .current_dir(python_root())
         .env("PYTHONUTF8", "1")
         .env("PYTHONIOENCODING", "utf-8")
@@ -1120,6 +1209,7 @@ mod tests {
             byte_start: 10,
             byte_end: 20,
             statement_ar: "نص".into(),
+            atomic_claim: None,
             evidence_ar: None,
             speaker: None,
             polarity: "neutral".into(),
@@ -1426,10 +1516,119 @@ mod tests {
         )
         .await
         .unwrap_err();
-        assert!(
-            format!("{err_scope:#}").contains("corpus"),
-            "{err_scope:#}"
+        assert!(format!("{err_scope:#}").contains("corpus"), "{err_scope:#}");
+    }
+
+    #[tokio::test]
+    async fn atomic_candidates_preserve_legacy_id_and_share_the_quote() {
+        let Some((db, cfg)) = regress_db().await else {
+            eprintln!("skip: Surreal unavailable");
+            return;
+        };
+        db.sql("DEFINE INDEX statement_candidate_span ON TABLE statement_candidate FIELDS run_id, corpus_id, archive_id, version_sha256, byte_start, byte_end UNIQUE;").await.unwrap();
+        assert!(schema::require_atomic_candidate_schema(&db).await.is_err());
+
+        let text = "En 2024, la Ville pouvait ouvrir le pont aux piétons et devait le fermer aux camions de nuit.";
+        let version = sha256_hex(text.as_bytes());
+        let archive = "1";
+        let legacy = WorkerCandidate {
+            byte_start: 0,
+            byte_end: text.len(),
+            statement_ar: text.into(),
+            atomic_claim: None,
+            evidence_ar: None,
+            speaker: None,
+            polarity: "positive".into(),
+            modality: "possible".into(),
+            original_date: Some("2024".into()),
+            status: "candidate".into(),
+        };
+        let legacy_id = candidate_id_for("legacy", &cfg.corpus_id, archive, &version, &legacy);
+        let write_legacy =
+            validate_candidate(text.as_bytes(), &cfg, archive, &version, &legacy).unwrap();
+        persist_doc_once(
+            &db,
+            &cfg,
+            "legacy",
+            archive,
+            &version,
+            "uke-extract",
+            "uke-statement-v1",
+            "legacy",
+            &[write_legacy],
+            0,
+        )
+        .await
+        .unwrap();
+        let before = db.sql("SELECT * FROM statement_candidate;").await.unwrap();
+        schema::enable_atomic_candidates(&db).await.unwrap();
+        schema::apply_schema(&db).await.unwrap();
+        schema::require_atomic_candidate_schema(&db).await.unwrap();
+        assert_eq!(
+            before,
+            db.sql("SELECT * FROM statement_candidate;").await.unwrap()
         );
+
+        let mut a = legacy.clone();
+        a.atomic_claim = Some(AtomicClaim {
+            profile: "law".into(),
+            subject: "la Ville".into(),
+            relation: "ouvrir".into(),
+            object: "le pont".into(),
+            scope: "aux piétons".into(),
+        });
+        let mut b = a.clone();
+        let b_claim = b.atomic_claim.as_mut().unwrap();
+        b_claim.relation = "fermer".into();
+        b_claim.scope = "aux camions de nuit".into();
+        b.modality = "necessary".into();
+        let validated = [&a, &b].map(|candidate| {
+            validate_candidate(text.as_bytes(), &cfg, archive, &version, candidate).unwrap()
+        });
+        let ids = [&a, &b].map(|candidate| {
+            candidate_id_for("atomic", &cfg.corpus_id, archive, &version, candidate)
+        });
+        assert_ne!(ids[0], ids[1]);
+        let mut scope_changed = a.clone();
+        scope_changed.atomic_claim.as_mut().unwrap().scope = "aux piétons de nuit".into();
+        assert_ne!(
+            ids[0],
+            candidate_id_for("atomic", &cfg.corpus_id, archive, &version, &scope_changed)
+        );
+        for batch in [
+            &validated[..],
+            &[validated[1].clone(), validated[0].clone()][..],
+        ] {
+            persist_doc_once(
+                &db,
+                &cfg,
+                "atomic",
+                archive,
+                &version,
+                "uke-extract",
+                "uke-atomic-law-v1",
+                "fixture",
+                batch,
+                0,
+            )
+            .await
+            .unwrap();
+        }
+        let rows = db.sql("SELECT * FROM statement_candidate;").await.unwrap();
+        let candidates = rows[0].as_array().unwrap();
+        assert_eq!(candidates.len(), 3);
+        let row = |id: &str| {
+            candidates
+                .iter()
+                .find(|row| row["candidate_id"] == id)
+                .unwrap()
+        };
+        assert_eq!(row(&legacy_id), &before[0][0]);
+        assert_eq!(row(&ids[0])["quote_uri"], row(&ids[1])["quote_uri"]);
+        assert_eq!(row(&ids[0])["modality"], "possible");
+        assert_eq!(row(&ids[1])["modality"], "necessary");
+        assert_eq!(row(&ids[1])["original_date"], "2024");
+        assert_eq!(row(&ids[1])["atomic_claim"]["scope"], "aux camions de nuit");
     }
 
     #[tokio::test]
@@ -1449,6 +1648,7 @@ mod tests {
                 cfg.corpus_id, archive_id, version_sha
             ),
             statement_ar: "نص".into(),
+            atomic_claim: None,
             evidence_ar: None,
             speaker: None,
             polarity: "unknown".into(),
@@ -1479,6 +1679,7 @@ mod tests {
                 byte_start: 0,
                 byte_end: 3,
                 statement_ar: "نص".into(),
+                atomic_claim: None,
                 evidence_ar: None,
                 speaker: None,
                 polarity: "unknown".into(),
@@ -1495,6 +1696,7 @@ mod tests {
         // Second worker with same key must not overwrite completed doc counts or accepted status.
         let other = ValidatedCandidate {
             statement_ar: "نص".into(),
+            atomic_claim: None,
             ..cand
         };
         persist_doc_once(

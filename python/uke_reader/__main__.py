@@ -1,4 +1,4 @@
-"""Run an iterative UKE search with Pi and synthesize the final answer."""
+"""Run iterative UKE research with an explicitly selected model transport."""
 
 import argparse
 import hashlib
@@ -8,10 +8,12 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-import tempfile
-import threading
+import uuid
 
-from . import SYSTEM, research
+from . import research
+from .research_gate import (
+    assert_uke_closed_bench_env_valid, bind_cli_research_mode, closed_bench_enabled,
+)
 
 
 class Corpus:
@@ -74,54 +76,10 @@ class Corpus:
         return results
 
 
-def decode_decision(text, can_answer, final):
-    # A provider may wrap the JSON in a Markdown fence or a short preamble.
-    for match in re.finditer(r"\{", text):
-        try:
-            obj, _ = json.JSONDecoder().raw_decode(text[match.start():])
-        except ValueError:
-            continue
-        if can_answer and isinstance(obj.get("answer"), str) and obj["answer"].strip():
-            return {"answer": obj["answer"]}
-        searches, reads = obj.get("search", []), obj.get("read", [])
-        if not final and isinstance(searches, list) and isinstance(reads, list) and (searches or reads):
-            return {"search": searches[:5], "read": reads[:5]}
-    return None
-
-
-def pi_turn(binary, model, prompt, can_answer, final):
-    args = [binary, "--model", model, "--no-context-files", "--no-session", "--no-skills",
-            "--no-mcp", "--no-tools", "--thinking", "off", "--mode", "json", "--system-prompt", SYSTEM, "-p"]
-    with tempfile.TemporaryDirectory() as work, tempfile.TemporaryFile() as inp:
-        inp.write(prompt.encode())
-        inp.seek(0)
-        with subprocess.Popen(args, cwd=work, stdin=inp, stdout=subprocess.PIPE) as proc:
-            deadline = threading.Timer(240, proc.kill)
-            deadline.start()
-            text = ""
-            try:
-                for line in proc.stdout:
-                    try:
-                        event = json.loads(line)
-                    except ValueError:
-                        continue
-                    delta = event.get("assistantMessageEvent", {})
-                    if delta.get("type") == "text_delta":
-                        text += delta.get("delta", "")
-                        if "}" not in delta.get("delta", ""):
-                            continue
-                    elif event.get("type") == "message_end" and event.get("message", {}).get("role") == "assistant":
-                        text = "".join(v["text"] for v in event["message"]["content"] if v["type"] == "text")
-                    else:
-                        continue
-                    decision = decode_decision(text, can_answer, final)
-                    if decision:
-                        return decision
-            finally:
-                deadline.cancel()
-                if proc.poll() is None:
-                    proc.kill()
-    raise RuntimeError("Pi did not return a valid decision")
+def default_attempt_root(repo: Path) -> Path:
+    root = repo / "tmp" / "reader-attempts" / str(uuid.uuid4())
+    root.mkdir(parents=True, exist_ok=True)
+    return root
 
 
 def main():
@@ -130,21 +88,55 @@ def main():
     parser.add_argument("--database", required=True)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--uke", default=os.environ.get("UKE_BIN", "uke"))
-    parser.add_argument("--model", default="cursor/auto")
+    parser.add_argument("--transport", choices=("codex", "openrouter"), default="codex")
+    parser.add_argument("--model", help="Exact model ID (Codex default: gpt-6-luna)")
+    parser.add_argument("--provider", help="Single OpenRouter provider slug")
+    parser.add_argument("--temperature", type=float, help="OpenRouter sampling temperature")
+    parser.add_argument("--seed", type=int, help="OpenRouter sampling seed when supported by the pinned route")
+    parser.add_argument(
+        "--attempt-root",
+        type=Path,
+        default=None,
+        help="Directory for preregistered attempt folders; default tmp/reader-attempts/<uuid> under repo",
+    )
+    parser.add_argument(
+        "--research-mode",
+        choices=("open", "closed"),
+        default="open",
+        help="Open Research uses the selected transport; Closed Research requires a verified effective context",
+    )
     args = parser.parse_args()
-    binary, pi = shutil.which(args.uke), shutil.which("pi")
-    if not binary or not pi:
-        parser.error("Provide the UKE executable with --uke and install pi on PATH.")
+    try:
+        assert_uke_closed_bench_env_valid()
+        bind_cli_research_mode(args.research_mode)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if closed_bench_enabled():
+        if args.transport == "openrouter":
+            parser.error("Closed Research requires a verified effective context. OpenRouter exposes the client request only.")
+        parser.error("Closed Research requires a verified effective context; Codex CLI is available in Open Research.")
+    if args.transport == "openrouter" and (not args.model or not args.provider):
+        parser.error("OpenRouter requires both --model and --provider.")
+    if args.transport != "openrouter" and any(v is not None for v in (args.provider, args.temperature, args.seed)):
+        parser.error("--provider, --temperature and --seed apply only to OpenRouter.")
+    binary = shutil.which(args.uke)
+    if not binary:
+        parser.error("Provide the UKE executable with --uke.")
+    repo = Path(__file__).resolve().parents[2]
     corpus = Corpus(binary, args.database, args.data_dir.resolve())
+    if args.attempt_root is not None:
+        attempt_root = args.attempt_root.resolve()
+        attempt_root.mkdir(parents=True, exist_ok=True)
+    else:
+        attempt_root = default_attempt_root(repo)
 
-    def infer(step, prompt, can_answer, final):
-        for attempt in range(3):
-            try:
-                return pi_turn(pi, args.model, prompt, can_answer, final)
-            except RuntimeError:
-                if attempt == 2:
-                    raise
-
+    if args.transport == "openrouter":
+        from .openrouter import make_openrouter_infer
+        infer = make_openrouter_infer(args.model, args.provider, attempt_root,
+                                      temperature=args.temperature, seed=args.seed)
+    else:
+        from .codex_cli import make_codex_infer
+        infer = make_codex_infer(args.model or "gpt-6-luna", attempt_root)
     print(research(args.question, infer, corpus.retrieve))
 
 

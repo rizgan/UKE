@@ -1,0 +1,1197 @@
+{
+  "schema": "uke.epoch4.profile_cases.blind.v1",
+  "profile": "law",
+  "frozen_at": "2026-12-06T16:30:00+00:00",
+  "provenance": {
+    "split_json": "tmp/epoch4-inputs/contract-test.json",
+    "zip": "tmp/epoch4-inputs/contract-nli.zip",
+    "zip_url": "https://stanfordnlp.github.io/contract-nli/resources/contract-nli.zip",
+    "opinions": "https://static.case.law/us/"
+  },
+  "annotation_policy": "Neutral questions for supported, disputed, or insufficient outcomes; no design_class or expected_verdict in blind packet.",
+  "cases": [
+    {
+      "id": "law-e4-001",
+      "question": "As held in Lawrence v. Texas (2003), may Texas make private consensual same-sex sexual conduct a crime without offending the Fourteenth Amendment, and what textual evidence supports each side of that dispute within the opinion?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/539-558.json",
+            "case_name": "Lawrence v. Texas",
+            "decision_date": "2003-06-26",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice Kennedy",
+            "char_offsets": [
+              32311,
+              32488
+            ]
+          },
+          "url": "https://static.case.law/us/539/cases/0558-01.json",
+          "text": "The petitioners are entitled to respect for their private lives. The State cannot demean their existence or control their destiny by making their private sexual conduct a crime."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/539-558.json",
+            "case_name": "Lawrence v. Texas",
+            "decision_date": "2003-06-26",
+            "opinion_index": 2,
+            "opinion_type": "dissent",
+            "author": "Justice Scalia",
+            "char_offsets": [
+              7074,
+              7307
+            ]
+          },
+          "url": "https://static.case.law/us/539/cases/0558-01.json",
+          "text": "Countless judicial decisions and legislative enactments have relied on the ancient proposition that a governing majority’s belief that certain sexual behavior is “immoral and unacceptable” constitutes a rational basis for regulation."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-002",
+      "question": "In Grutter v. Bollinger (2003), was the Michigan Law School’s race-conscious admissions program narrowly tailored, and which passages in the majority and dissenting opinions address that narrow-tailoring dispute?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/539-306.json",
+            "case_name": "Grutter v. Bollinger",
+            "decision_date": "2003-06-23",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice O’Connor",
+            "char_offsets": [
+              41035,
+              41132
+            ]
+          },
+          "url": "https://static.case.law/us/539/cases/0306-01.json",
+          "text": "We find that the Law School’s admissions program bears the hallmarks of a narrowly tailored plan."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/539-306.json",
+            "case_name": "Grutter v. Bollinger",
+            "decision_date": "2003-06-23",
+            "opinion_index": 4,
+            "opinion_type": "dissent",
+            "author": "Chief Justice Rehnquist",
+            "char_offsets": [
+              605,
+              745
+            ]
+          },
+          "url": "https://static.case.law/us/539/cases/0306-01.json",
+          "text": "I do not believe, however, that the University of Michigan Law School’s (Law School) means are narrowly tailored to the interest it asserts."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-003",
+      "question": "In Texas v. Johnson (1989), did the First Amendment protect Gregory Johnson’s public flag burning as political expression, and how do the majority and dissenting opinions answer that question?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/491-397.json",
+            "case_name": "Texas v. Johnson",
+            "decision_date": "1989-06-21",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice Brennan",
+            "char_offsets": [
+              23657,
+              23861
+            ]
+          },
+          "url": "https://static.case.law/us/491/cases/0397-01.json",
+          "text": "If there is a bedrock principle underlying the First Amendment, it is that the government may not prohibit the expression of an idea simply because society finds the idea itself offensive or disagreeable."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/491-397.json",
+            "case_name": "Texas v. Johnson",
+            "decision_date": "1989-06-21",
+            "opinion_index": 2,
+            "opinion_type": "dissent",
+            "author": "Chief Justice Rehnquist",
+            "char_offsets": [
+              18050,
+              18182
+            ]
+          },
+          "url": "https://static.case.law/us/491/cases/0397-01.json",
+          "text": "the First Amendment does not guarantee the right to employ every conceivable method of communication at all times and in all places."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-004",
+      "question": "In Kelo v. City of New London (2005), did the redevelopment plan’s taking of private property for economic development satisfy the Fifth Amendment “public use” requirement according to the majority and dissent?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/545-469.json",
+            "case_name": "Kelo v. City of New London",
+            "decision_date": "2005-06-23",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice Stevens",
+            "char_offsets": [
+              18424,
+              18568
+            ]
+          },
+          "url": "https://static.case.law/us/545/cases/0469-01.json",
+          "text": "Because that plan unquestionably serves a public purpose, the takings challenged here satisfy the public use requirement of the Fifth Amendment."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/545-469.json",
+            "case_name": "Kelo v. City of New London",
+            "decision_date": "2005-06-23",
+            "opinion_index": 2,
+            "opinion_type": "dissent",
+            "author": "Justice O’Connor",
+            "char_offsets": [
+              827,
+              1081
+            ]
+          },
+          "url": "https://static.case.law/us/545/cases/0469-01.json",
+          "text": "all private property is now vulnerable to being taken and transferred to another private owner, so long as it might be upgraded — i. e., given to an owner who will use it in a way that the legislature deems more beneficial to the public — in the process."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-005",
+      "question": "In Kyllo v. United States (2001), did the warrantless thermal-imaging surveillance of a home constitute a Fourth Amendment “search,” according to the majority and dissent?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/533-27.json",
+            "case_name": "Kyllo v. United States",
+            "decision_date": "2001-06-11",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice Scalia",
+            "char_offsets": [
+              18448,
+              18713
+            ]
+          },
+          "url": "https://static.case.law/us/533/cases/0027-01.json",
+          "text": "Where, as here, the Government uses a device that is not in general public use, to explore details of the home that would previously have been unknowable without physical intrusion, the surveillance is a “search” and is presumptively unreasonable without a warrant."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/533-27.json",
+            "case_name": "Kyllo v. United States",
+            "decision_date": "2001-06-11",
+            "opinion_index": 1,
+            "opinion_type": "dissent",
+            "author": "Justice Stevens",
+            "char_offsets": [
+              667,
+              868
+            ]
+          },
+          "url": "https://static.case.law/us/533/cases/0027-01.json",
+          "text": "Those observations were made with a fairly primitive thermal imager that gathered data exposed on the outside of petitioner’s home but did not invade any constitutionally protected interest in privacy."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-006",
+      "question": "In Bowers v. Hardwick (1986), did the Federal Constitution confer a fundamental right to engage in private homosexual sodomy, as framed by the majority and dissenting opinions?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/478-186.json",
+            "case_name": "Bowers v. Hardwick",
+            "decision_date": "1986-06-30",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice White",
+            "char_offsets": [
+              2783,
+              3029
+            ]
+          },
+          "url": "https://static.case.law/us/478/cases/0186-01.json",
+          "text": "The issue presented is whether the Federal Constitution confers a fundamental right upon homosexuals to engage in sodomy and hence invalidates the laws of the many States that still make such conduct illegal and have done so for a very long time."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/478-186.json",
+            "case_name": "Bowers v. Hardwick",
+            "decision_date": "1986-06-30",
+            "opinion_index": 3,
+            "opinion_type": "dissent",
+            "author": "Justice Blackmun",
+            "char_offsets": [
+              101,
+              458
+            ]
+          },
+          "url": "https://static.case.law/us/478/cases/0186-01.json",
+          "text": "This case is no more about “a fundamental right to engage in homosexual sodomy,” as the Court purports to declare, ante, at 191, than Stanley v. Georgia, 394 U. S. 557 (1969), was about a fundamental right to watch obscene movies, or Katz v. United States, 389 U. S. 347 (1967), was about a fundamental right to place interstate bets from a telephone booth."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-007",
+      "question": "In Citizens United v. FEC (2010), may the government limit independent corporate political expenditures based on the speaker’s corporate identity, according to the majority and Justice Stevens’s dissent?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/558-310.json",
+            "case_name": "Citizens United v. Federal Election Commission",
+            "decision_date": "2010-01-21",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice Kennedy",
+            "char_offsets": [
+              92778,
+              92990
+            ]
+          },
+          "url": "https://static.case.law/us/558/cases/0310-01.json",
+          "text": "Government may not suppress political speech on the basis of the speaker’s corporate identity. No sufficient governmental interest justifies limits on the political speech of nonprofit or for-profit corporations."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/558-310.json",
+            "case_name": "Citizens United v. Federal Election Commission",
+            "decision_date": "2010-01-21",
+            "opinion_index": 3,
+            "opinion_type": "concurring-in-part-and-dissenting-in-part",
+            "author": "Justice Stevens",
+            "char_offsets": [
+              1201,
+              1537
+            ]
+          },
+          "url": "https://static.case.law/us/558/cases/0310-01.json",
+          "text": "The basic premise underlying the Court’s ruling is its iteration, and constant reiteration, of the proposition that the First Amendment bars regulatory distinctions based on a speaker’s identity, including its “identity” as a corporation. While that glittering generality has rhetorical appeal, it is not a correct statement of the law."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-008",
+      "question": "In Miranda v. Arizona (1966), must the prosecution forgo use of statements from custodial interrogation unless procedural safeguards were used, according to the majority and Justice White’s dissent?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/384-436.json",
+            "case_name": "Miranda v. Arizona",
+            "decision_date": "1966-06-13",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Mr. Chief Justice Warren",
+            "char_offsets": [
+              6636,
+              6884
+            ]
+          },
+          "url": "https://static.case.law/us/384/cases/0436-01.json",
+          "text": "the prosecution may not use statements, whether exculpatory or inculpatory, stemming from custodial interrogation of the defendant unless it demonstrates the use of procedural safeguards effective to secure the privilege against self-incrimination."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/384-436.json",
+            "case_name": "Miranda v. Arizona",
+            "decision_date": "1966-06-13",
+            "opinion_index": 2,
+            "opinion_type": "dissent",
+            "author": "Mr. Justice White",
+            "char_offsets": [
+              93,
+              382
+            ]
+          },
+          "url": "https://static.case.law/us/384/cases/0436-01.json",
+          "text": "The proposition that the privilege against self-incrimination forbids in-custody interrogation without the warnings specified in the majority opinion and without a clear waiver of counsel has no significant support in the history of the privilege or in the language of the Fifth Amendment."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-009",
+      "question": "In District of Columbia v. Heller (2008), does the Second Amendment protect an individual right to possess a handgun for self-defense in the home, as the majority and dissent understood that question?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/554-570.json",
+            "case_name": "District of Columbia v. Heller",
+            "decision_date": "2008-06-26",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Justice Scalia",
+            "char_offsets": [
+              30666,
+              30811
+            ]
+          },
+          "url": "https://static.case.law/us/554/cases/0570-01.json",
+          "text": "There seems to us no doubt, on the basis of both text and history, that the Second Amendment conferred an individual right to keep and bear arms."
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/554-570.json",
+            "case_name": "District of Columbia v. Heller",
+            "decision_date": "2008-06-26",
+            "opinion_index": 3,
+            "opinion_type": "dissent",
+            "author": "Souter, and Justice Ginsburg",
+            "char_offsets": [
+              428,
+              580
+            ]
+          },
+          "url": "https://static.case.law/us/554/cases/0570-01.json",
+          "text": "The first reason is that set forth by Justice Stevens — namely, that the Second Amendment protects militia-related, not self-defense-related, interests."
+        }
+      ]
+    },
+    {
+      "id": "law-e4-010",
+      "question": "In United States v. Lopez (1995), did the Gun-Free School Zones Act exceed Congress’s Commerce Clause power, according to the majority and Justice Souter’s dissent?",
+      "sources": [
+        {
+          "id": "majority",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/514-549.json",
+            "case_name": "United States v. Lopez",
+            "decision_date": "1995-04-26",
+            "opinion_index": 0,
+            "opinion_type": "majority",
+            "author": "Chief Justice Rehnquist",
+            "char_offsets": [
+              472,
+              590
+            ]
+          },
+          "url": "https://static.case.law/us/514/cases/0549-01.json",
+          "text": "We hold that the Act exceeds the authority of Congress “[t]o regulate Commerce . . . among the several States . . . .”"
+        },
+        {
+          "id": "dissent",
+          "locator": {
+            "file": "tmp/epoch4-inputs/opinions/514-549.json",
+            "case_name": "United States v. Lopez",
+            "decision_date": "1995-04-26",
+            "opinion_index": 4,
+            "opinion_type": "dissent",
+            "author": "Justice Souter",
+            "char_offsets": [
+              28,
+              297
+            ]
+          },
+          "url": "https://static.case.law/us/514/cases/0549-01.json",
+          "text": "In reviewing congressional legislation under the Commerce Clause, we defer to what is often a merely implicit congressional judgment that its regulation addresses a subject substantially affecting interstate commerce “if there is any rational basis for such a finding.”"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-011",
+      "question": "Does this public-utility NDA still allow categories of information to remain non-public under Florida Sunshine exemptions while imposing confidentiality elsewhere?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 1,
+          "file_name": "064-19 Non Disclosure Agreement 2019.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              15
+            ],
+            "utf8_byte_spans": [
+              [
+                1089,
+                1239
+              ]
+            ]
+          },
+          "text": "JEA & Florida State Sunshine Application - JEA is a publicly owned utility and all official information sharing is governed by Florida Sunshine Laws. ",
+          "source_path": "contract-nli/raw/064-19 Non Disclosure Agreement 2019.pdf",
+          "url": "https://www.jea.com/About/Procurement/Formal_Procurement_Opportunities/064-19_Non_Disclosure_Agreement_2019.aspx"
+        },
+        {
+          "id": "b",
+          "document_id": 1,
+          "file_name": "064-19 Non Disclosure Agreement 2019.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              71
+            ],
+            "utf8_byte_spans": [
+              [
+                10241,
+                10501
+              ]
+            ]
+          },
+          "text": "a. The Recipient may disclose Confidential Information pursuant to any governmental, judicial, or administrative order, subpoena, discovery request, regulatory request or similar method, provided that the Recipient promptly notifies, to the extent practicable.",
+          "source_path": "contract-nli/raw/064-19 Non Disclosure Agreement 2019.pdf",
+          "url": "https://www.jea.com/About/Procurement/Formal_Procurement_Opportunities/064-19_Non_Disclosure_Agreement_2019.aspx"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-012",
+      "question": "Does the agreement’s stated term end the duty to protect confidential information disclosed during the term?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 1,
+          "file_name": "064-19 Non Disclosure Agreement 2019.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              75
+            ],
+            "utf8_byte_spans": [
+              [
+                11037,
+                11280
+              ]
+            ]
+          },
+          "text": "a. This Agreement shall remain in effect for a two-year term (subject to a one year extension if the parties are still discussing and considering the Transaction at the end of the second year) or the term of the contract, whichever is greater.",
+          "source_path": "contract-nli/raw/064-19 Non Disclosure Agreement 2019.pdf",
+          "url": "https://www.jea.com/About/Procurement/Formal_Procurement_Opportunities/064-19_Non_Disclosure_Agreement_2019.aspx"
+        },
+        {
+          "id": "b",
+          "document_id": 1,
+          "file_name": "064-19 Non Disclosure Agreement 2019.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              76
+            ],
+            "utf8_byte_spans": [
+              [
+                11281,
+                11447
+              ]
+            ]
+          },
+          "text": "b. Notwithstanding the foregoing, the parties' duty to hold in confidence Confidential Information that was disclosed during term shall remain in effect indefinitely.",
+          "source_path": "contract-nli/raw/064-19 Non Disclosure Agreement 2019.pdf",
+          "url": "https://www.jea.com/About/Procurement/Formal_Procurement_Opportunities/064-19_Non_Disclosure_Agreement_2019.aspx"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-013",
+      "question": "If confidential information is defined broadly, does that preclude orally disclosed information from being covered?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 2,
+          "file_name": "01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              18
+            ],
+            "utf8_byte_spans": [
+              [
+                1769,
+                2149
+              ]
+            ]
+          },
+          "text": "Confidential Information includes, but is not limited to documents, drawings, models, apparatus, sketches, designs, schedules, product plans, marketing plans, technical procedures, manufacturing processes, software, prototypes, samples, methodologies, formulations, trade secrets, patent applications, know-how, experimental results, specifications and other business information.",
+          "source_path": "contract-nli/raw/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf",
+          "url": "http://suppliers.otctools.com/wp-content/uploads/2017/07/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf"
+        },
+        {
+          "id": "b",
+          "document_id": 2,
+          "file_name": "01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              15
+            ],
+            "utf8_byte_spans": [
+              [
+                1184,
+                1594
+              ]
+            ]
+          },
+          "text": "The term “Confidential Information” as used herein means all nonpublic information relating to the Subject Matter that is disclosed by either party, its Affiliates (as defined below), or their agents (where applicable, collectively referred to as the “Disclosing Party”), directly or indirectly, in writing, orally or by inspection of premises or tangible objects to the other party (the “Recipient”) that is: ",
+          "source_path": "contract-nli/raw/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf",
+          "url": "http://suppliers.otctools.com/wp-content/uploads/2017/07/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-014",
+      "question": "Do confidentiality and use restrictions prevent independent development of similar information?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 21,
+          "file_name": "5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              31
+            ],
+            "utf8_byte_spans": [
+              [
+                3323,
+                3474
+              ]
+            ]
+          },
+          "text": "3.1. In consideration of the Disclosing Party disclosing Confidential Information to the Receiving Party, the Receiving Party undertakes that it shall:",
+          "source_path": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "url": "https://www.nskeurope.com/content/dam/nskcmsr/downloads/literature_corporate/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+        },
+        {
+          "id": "b",
+          "document_id": 21,
+          "file_name": "5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              24,
+              28
+            ],
+            "utf8_byte_spans": [
+              [
+                2753,
+                2818
+              ],
+              [
+                3180,
+                3238
+              ]
+            ]
+          },
+          "text": "2.2. Confidential Information does not include information which:\n\nd) which is independently developed by Receiving Party; or",
+          "source_path": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "url": "https://www.nskeurope.com/content/dam/nskcmsr/downloads/literature_corporate/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-015",
+      "question": "May employees receive confidential information when use is limited to defined business purposes?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 21,
+          "file_name": "5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              31
+            ],
+            "utf8_byte_spans": [
+              [
+                3323,
+                3474
+              ]
+            ]
+          },
+          "text": "3.1. In consideration of the Disclosing Party disclosing Confidential Information to the Receiving Party, the Receiving Party undertakes that it shall:",
+          "source_path": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "url": "https://www.nskeurope.com/content/dam/nskcmsr/downloads/literature_corporate/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+        },
+        {
+          "id": "b",
+          "document_id": 21,
+          "file_name": "5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              16,
+              37
+            ],
+            "utf8_byte_spans": [
+              [
+                1639,
+                1835
+              ],
+              [
+                4082,
+                4195
+              ]
+            ]
+          },
+          "text": "Representatives: any employees, officers, directors, professional advisors or consultants in relation to each Party and any of its Affiliates, who are actively and directly engaged in the Purpose;\n\n4.1. Notwithstanding clause 3.1 of this Agreement, the Receiving Party may disclose the Confidential Information:",
+          "source_path": "contract-nli/raw/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf",
+          "url": "https://www.nskeurope.com/content/dam/nskcmsr/downloads/literature_corporate/5-NSK-Confidentiality-Agreement-for-Suppliers.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-016",
+      "question": "Does restricting disclosure to third parties still permit disclosure to employees or representatives with need to know?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 46,
+          "file_name": "BT_NDA.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              39
+            ],
+            "utf8_byte_spans": [
+              [
+                4692,
+                4877
+              ]
+            ]
+          },
+          "text": "In the absence of the Disclosing Party’s prior written consent, the Receiving Party shall not produce nor disclose the Confidential Information, or any part thereof, to any third party.",
+          "source_path": "contract-nli/raw/BT_NDA.pdf",
+          "url": "http://www.transnet.net/BusinessWithUs/TNInfrastructurePlan/BT_NDA.pdf"
+        },
+        {
+          "id": "b",
+          "document_id": 46,
+          "file_name": "BT_NDA.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [],
+            "utf8_byte_spans": []
+          },
+          "text": "",
+          "source_path": "contract-nli/raw/BT_NDA.pdf",
+          "url": "http://www.transnet.net/BusinessWithUs/TNInfrastructurePlan/BT_NDA.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-017",
+      "question": "If materials must be returned at termination, may any copies still be retained under stated exceptions?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 23,
+          "file_name": "59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              77
+            ],
+            "utf8_byte_spans": [
+              [
+                9098,
+                9290
+              ]
+            ]
+          },
+          "text": "7.3.1. The obligations of confidentiality, non-disclosure and non-use set forth in this Confidentiality Agreement shall survive the termination or expiration of this Confidentiality Agreement ",
+          "source_path": "contract-nli/raw/59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf",
+          "url": "https://global-uploads.webflow.com/585a74cc2b4c3e003c9575b3/59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf"
+        },
+        {
+          "id": "b",
+          "document_id": 23,
+          "file_name": "59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              83,
+              84
+            ],
+            "utf8_byte_spans": [
+              [
+                10235,
+                10303
+              ],
+              [
+                10303,
+                10378
+              ]
+            ]
+          },
+          "text": "8.1.2. Clause 8.1 shall not apply to Confidential Information which \n\ni) must be stored by Recipient according to provisions of mandatory law or ",
+          "source_path": "contract-nli/raw/59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf",
+          "url": "https://global-uploads.webflow.com/585a74cc2b4c3e003c9575b3/59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-018",
+      "question": "Do permitted independent development or third-party acquisition carve-outs limit the general non-use duty?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 496,
+          "file_name": "1125892_0000950133-00-004441_w41075a1ex10-7.txt",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              12,
+              16
+            ],
+            "utf8_byte_spans": [
+              [
+                1845,
+                1935
+              ],
+              [
+                2382,
+                2437
+              ]
+            ]
+          },
+          "text": "(b) Confidential Information shall not include any information, however designated, that: \n\n(iv) is independently developed by Receiving Party; or ",
+          "source_path": "contract-nli/raw/1125892_0000950133-00-004441_w41075a1ex10-7.txt",
+          "url": "https://www.sec.gov/Archives/edgar/data/0001125892/000095013300004441/0000950133-00-004441.txt"
+        },
+        {
+          "id": "b",
+          "document_id": 496,
+          "file_name": "1125892_0000950133-00-004441_w41075a1ex10-7.txt",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              12
+            ],
+            "utf8_byte_spans": [
+              [
+                1845,
+                1935
+              ]
+            ]
+          },
+          "text": "(b) Confidential Information shall not include any information, however designated, that: ",
+          "source_path": "contract-nli/raw/1125892_0000950133-00-004441_w41075a1ex10-7.txt",
+          "url": "https://www.sec.gov/Archives/edgar/data/0001125892/000095013300004441/0000950133-00-004441.txt"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-019",
+      "question": "Does keeping the existence of the NDA confidential forbid sharing confidential information with professional advisors?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 127,
+          "file_name": "ICTSC-NDA-General-MandA-signed.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              13,
+              15
+            ],
+            "utf8_byte_spans": [
+              [
+                614,
+                870
+              ],
+              [
+                935,
+                1092
+              ]
+            ]
+          },
+          "text": "\"Confidential Information\" of a disclosing party (\"Discloser\") means the following, regardless of its form and including copies made by the receiving party (\"Recipient\"), whether the Recipient becomes aware of it before or after the date of this Agreement:\n\n disclosed by the Discloser to the Recipient or of which the Recipient becomes aware, including but not limited to, the information specified in Schedule 1;",
+          "source_path": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf",
+          "url": "http://ictstrategicservices.com.au/wp-content/uploads/2016/08/ICTSC-NDA-General-MandA-signed.pdf"
+        },
+        {
+          "id": "b",
+          "document_id": 127,
+          "file_name": "ICTSC-NDA-General-MandA-signed.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              21,
+              24
+            ],
+            "utf8_byte_spans": [
+              [
+                1460,
+                1681
+              ],
+              [
+                1995,
+                2161
+              ]
+            ]
+          },
+          "text": "\"Unauthorised Persons\" means officers, employees or advisers of the Recipient who are not required to have access to the Confidential Information for the Purpose, and any other person who is not a party to this agreement.\n\nIn consideration of each party disclosing its Confidential Information to the other party for the Purpose, the Recipient must ensure that Confidential Information is:",
+          "source_path": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf",
+          "url": "http://ictstrategicservices.com.au/wp-content/uploads/2016/08/ICTSC-NDA-General-MandA-signed.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-020",
+      "question": "Do evaluation-use restrictions end when the evaluation period or agreement expiry date passes?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 401,
+          "file_name": "1002276_0001036050-99-002047_document_13.txt",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              8
+            ],
+            "utf8_byte_spans": [
+              [
+                1978,
+                2005
+              ]
+            ]
+          },
+          "text": "The Receiving Party agrees ",
+          "source_path": "contract-nli/raw/1002276_0001036050-99-002047_document_13.txt",
+          "url": "https://www.sec.gov/Archives/edgar/data/0001002276/000103605099002047/0001036050-99-002047.txt"
+        },
+        {
+          "id": "b",
+          "document_id": 401,
+          "file_name": "1002276_0001036050-99-002047_document_13.txt",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              16,
+              17,
+              18
+            ],
+            "utf8_byte_spans": [
+              [
+                3544,
+                3638
+              ],
+              [
+                3638,
+                3643
+              ],
+              [
+                3643,
+                3649
+              ]
+            ]
+          },
+          "text": "Without granting any right or license, the Disclosing Party agrees that the foregoing clauses \n\n(i), \n\n(ii), ",
+          "source_path": "contract-nli/raw/1002276_0001036050-99-002047_document_13.txt",
+          "url": "https://www.sec.gov/Archives/edgar/data/0001002276/000103605099002047/0001036050-99-002047.txt"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-021",
+      "question": "Must confidential information be identified or marked by the disclosing party?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 354,
+          "file_name": "Template-NDA-2-way-final-1.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              11
+            ],
+            "utf8_byte_spans": [
+              [
+                495,
+                905
+              ]
+            ]
+          },
+          "text": "Confidential Information means any information disclosed by one party (the ‘Discloser’) to the other (the ‘Recipient’) relating directly or indirectly to Name of Technology/Project, file # which is identified by the Discloser, either orally or in writing, as confidential, either at the time of disclosure or, if disclosed orally, confirmed in writing within thirty (30) days following the original disclosure.",
+          "source_path": "contract-nli/raw/Template-NDA-2-way-final-1.pdf",
+          "url": "https://research.mcmaster.ca/app/uploads/2019/09/Template-NDA-2-way-final-1.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-022",
+      "question": "Must confidential information be used only for the transaction described in the agreement?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 1,
+          "file_name": "064-19 Non Disclosure Agreement 2019.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              44
+            ],
+            "utf8_byte_spans": [
+              [
+                5849,
+                6094
+              ]
+            ]
+          },
+          "text": "The Parties agree to use the Confidential Information solely in connection with the Transaction and not for any purpose other than as authorized by this Agreement without the prior written consent of an authorized representative of the Parties. ",
+          "source_path": "contract-nli/raw/064-19 Non Disclosure Agreement 2019.pdf",
+          "url": "https://www.jea.com/About/Procurement/Formal_Procurement_Opportunities/064-19_Non_Disclosure_Agreement_2019.aspx"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-023",
+      "question": "Does the agreement prohibit reverse engineering of confidential information?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 296,
+          "file_name": "Non-Disclosure-form_1.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              14
+            ],
+            "utf8_byte_spans": [
+              [
+                2367,
+                2565
+              ]
+            ]
+          },
+          "text": "The Receiving Party agrees not to reverse engineer, disassemble, or otherwise restructure and/or copy or in any way recreate in whole or in part any Confidential Information of the Disclosing Party.",
+          "source_path": "contract-nli/raw/Non-Disclosure-form_1.pdf",
+          "url": "https://www.financialelevationllc.com/s/Non-Disclosure-form.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-024",
+      "question": "Must the parties keep the fact of this NDA confidential?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 127,
+          "file_name": "ICTSC-NDA-General-MandA-signed.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              13
+            ],
+            "utf8_byte_spans": [
+              [
+                614,
+                870
+              ]
+            ]
+          },
+          "text": "\"Confidential Information\" of a disclosing party (\"Discloser\") means the following, regardless of its form and including copies made by the receiving party (\"Recipient\"), whether the Recipient becomes aware of it before or after the date of this Agreement:",
+          "source_path": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf",
+          "url": "http://ictstrategicservices.com.au/wp-content/uploads/2016/08/ICTSC-NDA-General-MandA-signed.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-025",
+      "question": "Must the receiving party notify the disclosing party before a legally compelled disclosure?",
+      "sources": [
+        {
+          "id": "a",
+          "document_id": 585,
+          "file_name": "916457_0000916457-14-000028_exhibit104-confidentiality.htm",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [
+              25,
+              26
+            ],
+            "utf8_byte_spans": [
+              [
+                4679,
+                4953
+              ],
+              [
+                4953,
+                5062
+              ]
+            ]
+          },
+          "text": "It shall not be a breach of the confidentiality obligations hereof for a Receiving Party to disclose Confidential Information where, but only to the extent that, such disclosure is required by law or applicable legal process, provided in such case the Receiving Party shall \n\n(i) give the earliest notice possible to the Disclosing Party that such disclosure is or may be required and ",
+          "source_path": "contract-nli/raw/916457_0000916457-14-000028_exhibit104-confidentiality.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/0000916457/000091645714000028/exhibit104-confidentiality.htm"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-026",
+      "question": "Does the agreement restrict soliciting the disclosing party’s representatives?",
+      "sources": [
+        {
+          "id": "full",
+          "document_id": 99,
+          "file_name": "eHandshake_Non_Disclosure_Agreement.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [],
+            "utf8_byte_spans": [
+              [
+                0,
+                6913
+              ]
+            ],
+            "coverage": "full_document"
+          },
+          "text": "Non-Disclosure / Confidentiality Agreement\nPartner Ireland Insurance Limited\n-and-\n Individual(s) submitting information via the eHandshake on partnerre.com\nPARTIES\n(1) Partner Ireland Insurance Limited of 5th Floor, Block 1, The Oval, 160 Shelbourne Road, Dublin 4, Ireland and registered in Ireland with company number 395190.\n(2) Individual(s) submitting information via the interactive e-handshake on partnerre.com Each a “Party” and collectively referred to as the “Parties”.\nBACKGROUND\nIn order to allow the Parties to engage in insurance mediation activities (the “Business Under Discussion”) the Parties have agreed to enter into this non-disclosure / confidentiality agreement (the “Agreement”) with respect to all Information (as hereinafter defined) furnished by one Party (the “Providing Party”) to the other (the “Receiving Party”). The execution of this Agreement does not constitute the creation of a business relationship.\nIT IS AGREED\n1. The Receiving Party agrees to treat all information provided by the Providing Party in connection with the Business Under Discussion to the Receiving Partner and/or any of its partners, directors, officers, employees, affiliates, insurers, agents, advisors or auditors (the “Representatives”), regardless of the manner in which it is so furnished, together with any analyses, compilations, data, studies or other documents or records, whether of an oral, written or electronically retrievable nature (collectively the “Information”), as strictly confidential.\n2. The Receiving Party shall limit the possession and use of the Information to a “need-to-know” basis among its Representatives.\n3. Information does not include, however, information which (a) is or becomes generally available to the public; (b) was available to the Receiving Party on a non-confidential basis prior to its disclosure by the Providing Party; (c) is independently developed by the Receiving Party; or (d) becomes available to the Receiving Party on a non-confidential basis after the date hereof from a third party which was not known by the Receiving Party to be subject to a confidentiality agreement with the Providing Party and which is not otherwise prohibited from transmitting the information to the Receiving Party.\n4. The Receiving Party agrees that the Information will be used solely for giving effect to the Business Under Discussion and further that it will not disclose to any person (i) the Information and (ii) the fact that the Information has been made available to the Receiving Party or that the Receiving Party have inspected any portion of the Information, for any reason or purpose whatsoever, unless the Providing Party has consented in writing to such disclosure or except as stated otherwise herein or as required by law, order, decree, regulation, or governmental agency request. The term “person” as used in these provisions shall be broadly interpreted to include without limitation any corporation, company, partnership, individual or group.\n5. In the event that the Receiving Party is required by applicable law or regulation or by legal process to disclose any of the Information, the Receiving Party agrees that it will provide the Providing Party with prompt written notice of such request(s) prior to the required disclosure and the Providing Party shall use reasonable efforts, at its own expense, to seek a protective order or other appropriate remedy. If a protective order or other remedy is not obtained and a waiver hereunder is not received, the Receiving Party shall disclose only that portion of the Information which is legally required and shall use its best efforts to obtain assurances that confidential treatment will be accorded to such Information.\n6. If any of the Parties determine that they do not wish to proceed or continue with the Business Under Discussion, it will promptly advise the other Party of that decision in writing or by email. Upon receipt of such communication the Receiving Party shall destroy promptly all documents furnished and will not retain any copies, extracts or other reproductions in whole or in part of such Information. Notwithstanding the foregoing, the Receiving Party shall be entitled to retain that portion of the Information for legal, regulatory or internal compliance purposes, which will continue to be treated as confidential on the terms hereof.\n7. The Parties agree and understand that, notwithstanding any pending or future disputes between them or any claims relating to or arising from such disputes, the provision of the Information is not intended to and should not be construed as a waiver of any confidentiality or privilege over such material for any other purpose and such confidentiality and privileges are expressly reserved.\n8. Any breach or threatened breach of this Agreement shall constitute a breach that may cause irreparable injury, not readily measurable in money, and for which the Providing Party, without waiving any other rights or remedies at law or in equity, shall be entitled to seek injunctive relief or other equitable relief. Any such right or remedy and any and all other rights or remedies provided for herein shall be cumulative and not exclusive and in addition to any and all other rights or remedies which the Providing Party may have under this Agreement or otherwise.\n9. The Parties agree that, in the event of loss or damage to the Providing Party as a result of breach of the provisions of this Agreement, the Receiving Party shall be liable only in respect of loss or damage resulting directly from the breach, and no liability will be accepted in respect of any special, indirect, incidental or consequential losses or damages whatsoever (including, but not limited to, lost profits or revenue) suffered by the Providing Party or any person connected with the Providing Party, arising out of the performance or breach of this Agreement, whether claims for said losses or damages are premised on contract, tort (including negligence), or otherwise.\n10. It is further understood and agreed that no failure or delay by any of the Parties to this Agreement in exercising any right, power or privilege hereunder shall operate as a waiver thereof, nor shall any single or partial exercise thereof preclude any other or further exercise thereof or the exercise of any right, power or privilege hereunder. No modification, amendment or waiver of this Agreement shall be binding unless it is in writing and signed by each of the Parties. There are no third party beneficiaries to this Agreement.\n11. This Agreement shall be governed in accordance with the laws of England and Wales without giving effect to conflict of law principles, and the Parties agree to submit to the non-exclusive jurisdiction of the English courts.\n12. This Agreement constitutes the entire and only agreement between the Parties relating to the non-disclosure of information.\n",
+          "source_path": "contract-nli/raw/eHandshake_Non_Disclosure_Agreement.pdf",
+          "url": "http://www.partnerre.com/assets/uploads/docs/eHandshake_Non_Disclosure_Agreement.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-027",
+      "question": "Is there a non-solicitation clause covering the disclosing party’s personnel?",
+      "sources": [
+        {
+          "id": "full",
+          "document_id": 127,
+          "file_name": "ICTSC-NDA-General-MandA-signed.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [],
+            "utf8_byte_spans": [
+              [
+                0,
+                5578
+              ]
+            ],
+            "coverage": "full_document"
+          },
+          "text": "Confidentiality & Non-Disclosure Agreement\n1. PARTIES AND DATE:\nThis agreement is made on: [Date] between:\n(1) [Company] of [Address] ; and\n(2) ICT Strategic Consulting, 56 Minnamorra Avenue, Earlwood NSW, 2206 Australia (“ICTSC”).\n2. BACKGROUND\nThe parties intend to investigate a Project or Business Opportunity concerning:\nPotential investment, sale or acquisition of ICT businesses in Australia.\nFor this purpose (“Purpose”), the parties intend to make confidential information available to each other, and wish to protect this information in accordance with this agreement.\n3. DEFINITIONS AND INTERPRETATIONS\n\"Confidential Information\" of a disclosing party (\"Discloser\") means the following, regardless of its form and including copies made by the receiving party (\"Recipient\"), whether the Recipient becomes aware of it before or after the date of this Agreement:\n all information treated by the Discloser as confidential; and\n disclosed by the Discloser to the Recipient or of which the Recipient becomes aware, including but not limited to, the information specified in Schedule 1;\nexcept where that information is:\n made public other than by the Recipient breaching this agreement;\n legally required to be disclosed by the Recipient;\n known to the Recipient free of any obligation to keep it confidential; or\n Independently developed by the Recipient without use, directly or indirectly of Confidential Information received from the Discloser.\n\"Unauthorised Persons\" means officers, employees or advisers of the Recipient who are not required to have access to the Confidential Information for the Purpose, and any other person who is not a party to this agreement.\nReferences to clauses and parties are references to clauses of, and parties to, this agreement; references to things include parts of those things; references to persons include legal and natural persons; and words importing the singular include the plural and vice versa.\n4. CONFIDENTIAL INFORMATION OBLIGATIONS\nIn consideration of each party disclosing its Confidential Information to the other party for the Purpose, the Recipient must ensure that Confidential Information is:\n maintained confidential with at least the standard of care that the Recipient maintains to protect its own confidential information;\n not disclosed to any Unauthorised Person;\n only used for the Purpose; and\n not reproduced in any form except as required for the purpose.\nThe Recipient must ensure that access to Confidential Information is only given to those of its officers, employees and advisers who require access for the Purpose, and that those officers, employees and advisers are informed of the confidential nature of the Confidential Information and keep that information confidential. Parties to whom the information is imparted must be warned that included ‘insider information,’ regarding publicly listed and traded shares may preclude them from such trade in those shares.\nThe Confidential Information remains at all times the property of the Discloser, and other than as provided in this agreement, no rights in respect of the Confidential Information are granted or conveyed to the Recipient.\nIn the event that the Recipient is legally required to disclose any Confidential Information, the Recipient must immediately notify the Discloser of that fact.\nWithin 7 days of a written request by the Discloser, the Recipient must return all Confidential Information, and provide a signed certificate stating that all Confidential Information in the Recipient's possession or control has been returned.\n5. RELATIONSHIP OF PARTIES\nThe parties are independent parties and nothing in this agreement constitutes a joint venture, partnership or agency. Neither party has, nor may hold itself out as having, any obligation to perform any activity or to enter into any business relationship in relation to the purpose for which confidential information was made available.\nNeither party may make any public announcement or press release concerning the purpose or this agreement without the prior written consent of the other party.\n6. GENERAL\nThe parties make no warranties or representations to each other in relation to any Confidential Information including (without limitation) as to the accuracy or completeness of any Confidential Information.\nA power or right in this agreement may only be waived in writing, signed by the party to be bound by the waiver, and this agreement may only be amended or supplemented in writing executed by both parties.\nThe obligations in this agreement survive the termination or purported termination of this agreement.\nThis agreement is governed by the laws of New South Wales, Australia. The parties submit to the non-exclusive jurisdiction of the courts of that State.\n7. SCHEDULE 1\n financial and business information;\n potential customers and partners names;\n pricing arrangements;\n specifications and drawings;\n accounting systems and management\ninformation systems;\n the fact that the parties are discussing a Project or Opportunity;\n data of any sort;\n proposed business deals;\n contracts or agreements;\n strategies;\n business plans, models, reports, and market projections;\n the status of the Project or Opportunity; and\n the fact that the parties have made information available to each other and are inspecting or evaluating that information;\n8. EXECUTION\nSIGNED for and on behalf of [Company] by\n[Sign]\n[Name] [Title]\n[Witness Sign]\n[Witness Name, Title, Co.]\nSIGNED for and on behalf of ICT Strategic Consulting by:\n Dr Paul D Hauck, Principal\n",
+          "source_path": "contract-nli/raw/ICTSC-NDA-General-MandA-signed.pdf",
+          "url": "http://ictstrategicservices.com.au/wp-content/uploads/2016/08/ICTSC-NDA-General-MandA-signed.pdf"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-028",
+      "question": "Does this confidentiality agreement prohibit hiring or soliciting the other party’s staff?",
+      "sources": [
+        {
+          "id": "full",
+          "document_id": 493,
+          "file_name": "1120792_0001019687-05-002206_morgan_10qex5-2.txt",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [],
+            "utf8_byte_spans": [
+              [
+                0,
+                8193
+              ]
+            ],
+            "coverage": "full_document"
+          },
+          "text": "MUTUAL NON-DISCLOSURE AGREEMENT\nThis Agreement made this 22 of March 2005, by and between Symmetrex Inc. (\"Symmetrex\") with an address of 850 Trafalgar Court, Suite 110, Maitland FL, 32751 and MORGAN BEAUMONT INC. with an address at 6015 31st Street East, Bradenton, FL 34203 (\"Other Party\").\nWHEREAS, SYMMETREX and Other Party (jointly the \"parties\") wish to disclose to each other certain information solely for the purpose of evaluating a proposed business arrangement between the parties (the \"Evaluation\"); and\nWHEREAS, in consideration of and as an inducement for and condition of such disclosure, each party hereby requires the other party to agree to the terms and conditions of this agreement.\nNOW, THEREFORE, for adequate consideration acknowledged to be received by each party, each party, intending to be legally bound, hereby agrees as follows:\n1. For all purposes of this agreement, the following definitions shall apply:\nA. \"Confidential Information\" of a party shall mean any trade secrets, know-how, inventions, products, designs, methods, techniques, systems, processes, software programs, works of authorship, business plans, customer lists, projects, plans, pricing, proposals and any other information which a party discloses to the Recipient Party that: (i) if disclosed in writing is clearly marked as confidential or carries a similar legend; or (ii) if disclosed verbally or in tangible form is identified as confidential at the time of disclosure, then summarized in a writing so marked by the Disclosing Party and delivered to the Recipient Party with fifteen (15) days. Confidential Information shall also include the terms of this agreement, the fact that the information is being made available to the parties hereunder and the fact that the parties are contemplating a possible business arrangement.\nB. \"Disclosing Party\" shall mean, with respect to any information disclosed by one party to the other, the party which, directly or through one of its agents, discloses such information.\nC. \"Recipient Party\" shall mean, with respect to any information disclosed by one party to the other, the party which receives such information.\n2. Each Recipient Party with respect to Confidential Information received by it hereunder shall:\nA. Hold such Confidential Information in strict confidence and protect it in accordance with a standard of care which shall be no less than the care it uses to protect its own information of like importance and in no event less than reasonable care.\nB. Not use such Confidential Information for any purpose except as is necessary for the Evaluation referenced above or as otherwise authorized in writing by the Disclosing Party of such information in advance.\nC. Not disclose Confidential Information to any person other than to one of the Recipient Party's directors, officers, employees, representatives, consultants or agents (collectively called \"Representatives\") who need to know such information for the purposes of the Evaluation, provided that each Representative shall be informed, directed and obligated by the Recipient Party to treat such information in accordance with the obligations of this agreement and the Recipient Party shall be liable for breach of any such obligation by any of its Representatives.\nD. Not copy or otherwise duplicate such Confidential Information, or knowingly allow anyone else to copy or otherwise duplicate any such Confidential Information without the Disclosing Party's prior written approval.\n3. Each Recipient Party shall notify the Disclosing Party in the event that any Confidential Information of the Disclosing Party is required to be disclosed by the Recipient Party by judicial, administrative or other govern mental order. Such notification shall be made reasonably promptly so that the Disclosing Party, at its expense, may seek a protective order or other appropriate remedy. Provided such notification is given, the Recipient Party is hereby authorized to comply with such judicial, administrative or governmental order. The Recipient Party shall provide the Disclosing Party reasonable cooperation (at the expense of the Disclosing Party) in connection with any protective order or other remedy sought by the Disclosing Party in connection with such order.\n4. The obligations imposed on a Recipient Party with respect to Confidential Information shall not apply to Confidential Information disclosed to it hereunder which (a) the Recipient Party can demonstrate is, at the time of disclosure, already known to the Recipient Party, (b) is or becomes generally known to the public or is otherwise deemed to be in the public domain through no wrongful act of the Recipient Party, (c) is received from a third party who has the legal right to so furnish such Confidential Information, or (d) the Recipient Party can demonstrate is independently developed by or for the Recipient Party without use of Confidential Information.\n5. Upon the written request of the Disclosing Party with respect to any Confidential Information disclosed by it hereunder, the Recipient Party shall return to the Disclosing Party any or all of such information and all copies, contracts or other reproductions in whole or in part thereof or, with the written permission of such Disclosing Party, effect the destruction of all of same and certify such destruction in writing to the Disclosing Party.\n6. Each party acknowledges that the other party has no legal obligation pursuant to this agreement to disclose information to it hereunder but is doing so as an accommodation to the Recipient Party in reliance upon the terms of this agreement and that all information received by the Recipient Party hereunder cannot be relied upon as a representation or warranty of the Disclosing Party and, accordingly, no Disclosing Party shall be liable for any reliance upon any information disclosed by it hereunder, unless otherwise agreed to in writing by the Disclosing Party.\n7. Nothing contained in this agreement shall be construed as granting to either party any right, title or interest in any information disclosed hereunder to it, except for the limited right to use and disclosure as expressly permitted hereunder.\n8. Each Recipient Party shall on any copies it may make of any information received hereunder maintain any and all copyright, patent or trademark notices which may appear on such information when so received.\n9. Each party represents that the disclosure by it of information hereunder does not violate the rights of any other entity.\n10. If either Party breaches its promises made in this Agreement, the non-breaching Party will have available to it all remedies available under law.\n11. This agreement shall become effective on the date it is fully executed and delivered by both parties and both this agreement and the duties of the parties hereunder shall continue for a period of two years after the last disclosure of information made hereunder.\n12. This agreement shall be binding upon and inure to the benefit of each party and its successors. No representations have been made to induce either party to enter this agreement other than those expressly stated herein. This agreement supersedes all prior or contemporaneous agreements or expressions of intent or understanding and is the entire agreement between the parties with respect to its subject matter. Neither party shall be charged with any waiver of any provision of this agreement unless such waiver is evidenced by a writing signed by an authorized officer of such party and any such waiver shall be limited to the terms of such writing. This agreement shall not be changed or terminated, except by a writing signed by an authorized officer of Symmetrex and an authorized officer of Other Party. This agreement shall be governed by the laws of the State of Florida, without regard to the conflicts of law principles of that state.\nIN WITNESS WHEREOF, the parties have executed this agreement as of the date stated above.\nMORGAN BEAUMONT, INC. SYMMETREX INC\nNAME: Erik Jensen NAME: Joseph W. Adams\nTITLE: President TITLE: President\nSIGNATURE: /s/ Erik Jensen SIGNATURE: /s/ Joseph W. Adams\nDATE: 3/22/2005 DATE: 3/22/05\n",
+          "source_path": "contract-nli/raw/1120792_0001019687-05-002206_morgan_10qex5-2.txt",
+          "url": "https://www.sec.gov/Archives/edgar/data/0001120792/000101968705002206/0001019687-05-002206.txt"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-029",
+      "question": "Does the contract prohibit reverse engineering of confidential information?",
+      "sources": [
+        {
+          "id": "full",
+          "document_id": 543,
+          "file_name": "1011344_0001193125-08-097987_dex99d5.htm",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [],
+            "utf8_byte_spans": [
+              [
+                0,
+                7276
+              ]
+            ],
+            "coverage": "full_document"
+          },
+          "text": "Exhibit (d)(5)\nPACKETEER, INC.\nTWO WAY NON-DISCLOSURE AND CONFIDENTIALITY AGREEMENT\nTHIS Agreement is made and entered into by and between PACKETEER, INC. (“Packeteer”) and Blue Coat Systems, Inc., a Delaware corporation, having offices at 420 North Mary Avenue, Sunnyvale, CA 94085, to assure the protection and preservation of the confidential and/or proprietary nature of each party’s confidential information. Each party will disclose such information solely for the purpose of evaluating the possibility of entering into a business relationship between the parties hereto (the “Purpose”). In reliance upon and in consideration of the following undertakings, the parties agree as follows:\n1. Definition. Subject to the limitations set forth in Section 2, all information (including but not limited to ideas, techniques, works of authorship, models, inventions, know-how, processes, equipment, algorithms, software source documents and formulae related to the current, future, and proposed products and services of each of the parties and information concerning research, development, financial information, procurement requirements, purchasing, manufacturing, customer lists, business forecasts, sales and merchandising, and marketing plans), disclosed by one party (the “Discloser”) to the other party (the “Recipient”) which is labeled or marked “Confidential” or with some other similar proprietary legend, or which, in the context of the disclosure, the Recipient has reason to believe is confidential, shall be deemed to be “Confidential Information.” If Confidential Information is disclosed in oral form, the Discloser shall identify it as confidential at the time of disclosure and thereafter summarize it in writing and transmit such summary to the Recipient within thirty (30) days of the oral disclosure.\n2. Exclusions. “Confidential Information” excludes information which: (a) is now or hereafter becomes generally known or available, through no act or failure to act on Recipient’s part; (b) Recipient independently knows at the time of receiving such information; (c) a third party hereafter furnishes to Recipient without restriction on disclosure and without breach of any confidentiality obligations; (d) Recipient has independently developed without using any Confidential Information or breaching this Agreement; or (e) Discloser gives written permission to Recipient to disclose.\n3. Restrictions/Obligations. Recipient shall: (a) only disclose the Confidential Information to those employees and contractors with a need to know; provided that Recipient binds those employees and contractors to terms at least as restrictive as those stated in this Agreement (or, with respect to professional advisors, advises them of its obligations with respect to the Confidential Information); (b) not disclose any Confidential Information to any third party, without Discloser’s prior written consent; (c) use such Confidential Information only to the extent required to accomplish the Purpose; (d) not reproduce Confidential Information in any form except as required to accomplish the Purpose; (e) not reverse engineer, decompile, or disassemble any software disclosed by the Discloser; (f) not directly or indirectly export or transmit any Confidential Information to any country to which such export or transmission is restricted by regulation or statute; and (g) promptly provide the Discloser with notice of any actual or threatened breach of the terms of this Agreement. However, Recipient may disclose Confidential Information in accordance with a judicial or other governmental order provided that Recipient shall give Discloser written notice prior to such disclosure. Subject to Recipient’s obligations of non-disclosure, Recipient shall be free to use the residuals resulting from the use or access to the Confidential Information of Discloser. The term “residuals” means information in intangible form which is retained in the unaided memory of persons who have had access to the Confidential Information, without reference to such information in tangible or fixed form. Solely with respect to non-technical Confidential Information, Recipient’s obligations under this Section 3 shall expire one (1) year from the date of disclosure of such non-technical Confidential Information.\n4. Ownership and Return of Confidential Information. All Confidential Information (including all copies thereof) shall remain the property of Discloser. All copies shall bear all proprietary markings contained on or in the originals. Upon the request of Discloser, Recipient shall, at Recipient’s option, either (a) return such materials to Discloser, or (b) certify the destruction thereof.\n5. Rights. No rights or licenses to trademarks, inventions, copyrights, patents or any other intellectual property rights are implied or granted under this Agreement. Subject to the obligations of this Agreement, neither party will be precluded from independently developing technology or pursuing business opportunities similar to those covered by the Confidential Information disclosed hereunder. Each party retains sole discretion to assign or reassign the job responsibilities of its employees. Each party acknowledges that the other party may currently or in the future be developing information internally, or receiving information from third parties, that is similar to the Confidential Information. Nothing in this Agreement will prohibit Recipient from developing or having developed for it products, concepts, systems or techniques that are similar to those contemplated by or embodied in the Confidential Information, provided the Recipient does not violate its obligations under this Agreement.\n6. Term and Termination. This Agreement shall remain in full force and effect for a period of three (3) years unless terminated sooner as set forth below. This Agreement may be terminated by either party upon thirty (30) days written notice, provided however, that Paragraphs 3, 4, 5, and 7 shall survive any termination of this Agreement.\n7. Miscellaneous. This Agreement shall be governed by the laws of the State of California. This Agreement contains the final, complete and exclusive agreement of the parties relative to the subject matter hereof and supersedes all prior and contemporaneous understandings and agreements relating to its subject matter and may not be changed, modified, amended or supplemented except by a written instrument signed by both parties. If any provision of this Agreement is found by a proper authority to be unenforceable, that provision shall be severed and the remainder of this Agreement will continue in full force and effect. Recipient hereby acknowledges and agrees that no remedy at law will afford Discloser adequate protection against, or appropriate compensation for, breach of Recipient’s obligations under this Agreement. Accordingly, Recipient agrees that Discloser shall be entitled to specific performance of Recipient’s obligations, as well as such further equitable relief as may be granted by a court of competent jurisdiction. PACKETEER, INC. OTHER PARTY:\nBy: /s/ Dave Côté /s/ Brian NeSmith\nBy: Dave Côté By: Brian NeSmith\nTitle: President & CEO Title: President & CEO\nDate: October 20, 2007 Date: October 28, 2007\n",
+          "source_path": "contract-nli/raw/1011344_0001193125-08-097987_dex99d5.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/0001011344/000119312508097987/dex99d5.htm"
+        }
+      ]
+    },
+    {
+      "id": "law-e4-030",
+      "question": "Must confidential information be returned or destroyed when the agreement terminates?",
+      "sources": [
+        {
+          "id": "full",
+          "document_id": 78,
+          "file_name": "Confidentiality_Non-Disclosure_Agreement.pdf",
+          "locator": {
+            "corpus": "stanford-contract-nli",
+            "split": "test",
+            "span_indices": [],
+            "utf8_byte_spans": [
+              [
+                0,
+                11066
+              ]
+            ],
+            "coverage": "full_document"
+          },
+          "text": "KITTY HAVEN SANCTUARY OF UTAH CONFIDENTIALITY AND NON-DISCLOSURE AGREEMENT\nThis Confidentiality and Non-Disclosure Agreement (this \"Agreement\") is entered into as of Kitty Haven Sanctuary of Utah, a Utah corporation and IRS 501(c)(3) nonprofit organization (Disclosing Company) and Volunteer Applicant (Recipient) (each referred to as a \"Party\" and collectively referred to as the \"Parties\"). In consideration of the premises and covenants herein set forth and other good and valuable consideration, the legal sufficiency of which is hereby acknowledged, the Parties hereby agree as follows:\n1. Treatment of Confidential Information. The Confidential Information (as defined in Section 2), whether transmitted orally, in writing or in any other form, and whether prepared by a Party or its employees, agents, advisors or other representatives, shall be preserved in strict confidence by the receiving Party, shall not be disclosed, disseminated or distributed by the receiving Party other than as expressly authorized herein, and shall be used exclusively for the purposes or transactions contemplated by this Agreement. Disclosure of the Confidential Information may be made only to employees, agents or independent contractors of a Party who are directly involved in consideration of the transaction, which is the subject of this Agreement and who are bound to maintain its confidence.\n2. Definition of Confidential Information. The term \"Confidential Information\" shall mean for purposes of this Agreement, any and all sensitive business, financial and technical information provided prior to the execution of this Agreement and to be provided after the execution of this Agreement by a transmitting Party to the receiving Party, including, without limitation, financial statements, reports and data, customer lists, trade secrets, technical data, proprietary information, and any other confidential information regarding the transmitting Party, its subsidiaries and its respective businesses. Confidential Information does not include information, which is shown by clear and convincing evidence to be (i) publicly available without breach by the receiving Party of its obligations to the disclosing Party under this Agreement; (ii) known to the receiving Party prior to the disclosing Party's disclosure of such information to the receiving Party; (iii) known to the receiving Party other than by the breach of an obligation of confidentiality owed to the disclosing Party under this Agreement from a source other than the disclosing Party; (iv) independently developed by the receiving Party; (v) disclosed by the disclosing Party to a third party free of any duty of confidentiality on the third party; (vi) disclosed under operation of law provided the receiving Party gives the disclosing Party reasonable notice prior to such disclosure and cooperates with the disclosing Party in its efforts to keep the Confidential Information confidential;\n(vii) disclosed by the receiving Party with the prior written approval of the disclosing Party; or (viii) inherently disclosed in products or services being developed or marketed by the receiving Party prior to the receipt of pertinent Confidential Information from the disclosing Party.\n3. Ownership of Confidential Information. The disclosing Party shall retain all right, title and interest in and to the Confidential Information, including all intellectual property represented thereby or associated therewith, and no license or assignment, by implication, estoppel or otherwise, is granted by the disclosing Party to the receiving Party to make, have made, use, or sell any product using the Confidential Information, or a license under any patent, patent application, utility model, copyright, trade secret, trademark, service mark or any other similar industrial or intellectual property right. At no time and under no circumstances shall the receiving Party reverse-engineer, decompile or disassemble any part of the Confidential Information .\n4. Responsibility for Breach. Each Party agrees to be responsible for any breach of this Agreement by any third party to whom such Party has provided Confidential Information, or any portion thereof. If a Party or any third party to whom such Party has provided Confidential Information becomes legally compelled (by oral question, deposition, interrogatory, request for documents, subpoena, civil investigative demand or similar process or by rule, regulation or other applicable law) to disclose any Confidential Information, such Party shall promptly notify the other Party of such requirement before any disclosure is made so that the other Party may seek a protective order or other appropriate remedy or may waive compliance with the terms of this Agreement. If such protective order or other remedy is not obtained, or if a Party waives compliance with the provisions hereof, each Party agrees that only that portion of the Confidential Information which it is legally required to disclose (as advised by a written opinion of counsel) will be disclosed, and each Party agrees to exercise its best efforts to obtain assurance that the Confidential Information will be treated confidentially upon disclosure.\n5. Term. This Agreement will continue in full force and effect until both parties agree in writing to terminate this agreement and for one-year thereafter. The Parties agree that if the negotiated transaction does not proceed within a reasonable time, or upon any request from either Party, each Party shall promptly deliver to the other Party all written Confidential Information and any other written material containing or reflecting Confidential Information and will not retain any copies, extracts or other reproductions in whole or in part of such written material. All documents, memoranda, notes and other writings whatsoever prepared by each Party, or respective representatives, based on the information included in the Confidential Information shall be promptly destroyed, and such destruction shall be ce1tified in writing by an authorized officer supervising such destruction. Notwithstanding the return or destruction of any Confidential Information, each Party shall continue to be bound by its obligations o f confidentiality and other obligations hereunder.\n6. Form of Relief. The Parties hereby acknowledge and agree that, in the event of any breach of this Agreement by either Party, including, without limitation, the actual or threatened disclosure of a Party's Confidential Information without the express prior written consent of that Paity, such Party will suffer irreparable harm and injury and no remedy at law will afford it adequate protection against, or appropriate compensation for, such injury. Accordingly, each Party hereby agrees that, in any such event, the harmed Party shall be entitled to seek specific performance of the other Party's obligations under this Agreement, as well as such further injunctive relief as may be granted by a court of competent jurisdiction.\n7. Confidentiality of Discussions. Unless otherwise required by law, without the prior written consent of the other Party, neither a Party nor its representatives shall disclose to any person (including any corporation, company, partnership or individual) either the fact that discussions or negotiations are taking place concerning a possible transaction between the Parties or any of the terms, conditions or other facts with respect to any such possible transaction, including the status thereof.\n8. Assignment. This Agreement and the rights and obligations of either Party under this Agreement may be assigned or transferred only upon the prior written approval of the other Party hereto. The rights and obligations of the Parties hereto will inure to the benefit of, will be binding upon, and will be enforceable by the Parties hereto, their representatives and their permitted successors and assigns.\n9. Modifications. No modifications of this Agreement or waiver of any of its terms will be effective unless set forth in writing signed by the Party against whom it is sought to be enforced.\n10. Choice of Law. THIS AGREEMENT SHALL BE GOVERNED BY THE LAWS OF THE STATE OF UTAH, EXCLUDING CHOICE OF LAW AND CONFLICTS OF LAW PRINCIPLES WHICH DIRECT THE APPLICATION OF THE LAWS OF A DIFFERENT STATE. The rule of construction that contracts are to be construed strictly against the drafter is expressly made inapplicable to this Agreement.\n11. Severability. If any provision of this Agreement is held by final judgment of a court of competent jurisdiction to be invalid, illegal or unenforceable, such invalid, illegal or unenforceable provision shall be severed from the remainder of this Agreement, and the remainder of this Agreement shall be enforced. In addition, the invalid, illegal or unenforceable provision shall be deemed to be automatically modified, and, as so modified, to be included in this Agreement, such modification being made to the minimum extent necessary to render the provision valid, legal and enforceable. Notwithstanding the foregoing, however, if the severed or modified provision concerns all or a portion of the essential consideration to be delivered under this Agreement by one Party to the other, the remaining provisions of this Agreement shall also be modified to the extent necessary to equitably adjust the Parties' respective rights and obligations hereunder.\n12. Counterparts. This Agreement may be executed in any number of counterparts and any Party hereto may execute any such counterpart, each of which when executed and delivered shall be deemed to be an original and all of which counterparts taken together shall constitute but one and the same instrument. This Agreement shall become binding when all counterparts taken together shall have been executed and delivered by the Parties. A telecopied facsimile of an executed counterpart of this Agreement shall be sufficient to evidence the binding agreement of each Party to the terms hereof.\n13. RELEASE. As consideration for being permitted by Kitty Haven to participate in activities and provide Services, I hereby agree that I, my assignees, heirs, distributees, guardians, and legal representatives will not make a claim against, sue, or attach the property of Kitty Haven Sanctuary of Utah for injury or damage resulting from any act, omission, negligence or other acts, howsoever caused, by any employee, agent, contractor, or representative of Kitty Haven as a result of my participation in activities and performance of the Services and any A-V Recordings. I hereby release Kitty Haven from all actions, claims, or demands that I, my assignees, heirs, distributees, guardians, and legal representatives now have or may hereafter have for injury or damage resulting from my participation in activities and performance of the Services and any A-V Recordings.\n ____________________________________________________ ___________________________\nSignature of Visitor or Volunteer Date\n_____________________________________________________\n",
+          "source_path": "contract-nli/raw/Confidentiality_Non-Disclosure_Agreement.pdf",
+          "url": "https://www.kittyhavenutah.org/assets/files/Confidentiality_Non-Disclosure_Agreement.pdf"
+        }
+      ]
+    }
+  ]
+}

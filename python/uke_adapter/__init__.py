@@ -1,0 +1,1 @@
+"""Epoch 4.1 source adapters: materialize frozen primary records to UKE markdown + adapter manifest."""

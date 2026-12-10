@@ -1,0 +1,1262 @@
+[
+  {
+    "code": "7c7bfedaf7a1",
+    "category": "sufficient",
+    "answer": "Yes; Recipient may not reverse engineer disclosed software.",
+    "scope": "Packeteer–Blue Coat mutual NDA Section 3(e).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "not reverse engineer, decompile, or disassemble any software disclosed by the Discloser"
+      }
+    ]
+  },
+  {
+    "code": "bfd49a69088d",
+    "category": "sufficient",
+    "answer": "Ratified August 18, 1920.",
+    "scope": "National Archives Amendment XIX transcription.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Ratified August 18, 1920."
+      }
+    ]
+  },
+  {
+    "code": "dc68eb37dc48",
+    "category": "sufficient",
+    "answer": "No; oral disclosure is expressly included alongside the broad definitional list.",
+    "scope": "Same Bosch NDA; written list plus oral-disclosure clause.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Confidential Information includes, but is not limited to documents, drawings, models"
+      },
+      {
+        "source": "S2",
+        "quote": "in writing, orally or by inspection of premises or tangible objects"
+      }
+    ]
+  },
+  {
+    "code": "e6d0282ca1f5",
+    "category": "sufficient",
+    "answer": "No; Lincoln denies founders deliberately made the nation part slave and part free.",
+    "scope": "1860 Lincoln speech vs Douglas's attributed claim.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "I insist that our fathers did not make"
+      }
+    ]
+  },
+  {
+    "code": "13883fca822e",
+    "category": "sufficient",
+    "answer": "Yes; cited studies report PPM1D-related attenuation/suppression of p53 activation.",
+    "scope": "Pediatric brain tumor / radiation-exposure functional studies in excerpts.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "attenuated p53 activation in vitro"
+      },
+      {
+        "source": "S2",
+        "quote": "enhanced suppression of p53 in response to ionizing radiation exposure"
+      }
+    ]
+  },
+  {
+    "code": "256079a88575",
+    "category": "sufficient",
+    "answer": "No reduction in serious nosocomial infections after leukoreduction; fever and antibiotics fell.",
+    "scope": "National universal leukoreduction cohort; serious infection endpoint.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "serious nosocomial infections did not decrease (adjusted OR, 0.97; 95% CI, 0.87-1.09)"
+      }
+    ]
+  },
+  {
+    "code": "2af27baacb41",
+    "category": "apparent",
+    "answer": "XVIII banned beverage liquor manufacture; XXI repealed XVIII (shift by amendment era).",
+    "scope": "U.S. constitutional texts at prohibition vs repeal dates.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "manufacture, sale, or transportation of intoxicating liquors"
+      },
+      {
+        "source": "S2",
+        "quote": "The eighteenth article of amendment to the Constitution of the United States is hereby repealed"
+      }
+    ]
+  },
+  {
+    "code": "cb1eae8feb4e",
+    "category": "sufficient",
+    "answer": "Congress declares war and regulates forces; President is Commander in Chief.",
+    "scope": "Article I legislative powers vs Article II Section 2.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "To declare War"
+      },
+      {
+        "source": "S2",
+        "quote": "The President shall be Commander in Chief of the Army and Navy"
+      }
+    ]
+  },
+  {
+    "code": "f148329dd3f7",
+    "category": "insufficient",
+    "answer": "Pack lacks Sunshine exemption categories or how they interact with NDA confidentiality.",
+    "scope": "JEA utility NDA; only Sunshine governance line plus compelled-disclosure clause.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "all official information sharing is governed by Florida Sunshine Laws"
+      },
+      {
+        "source": "S2",
+        "quote": "Recipient may disclose Confidential Information pursuant to any governmental, judicial, or administrative order"
+      }
+    ]
+  },
+  {
+    "code": "c5bc4d9ac64e",
+    "category": "conflict",
+    "answer": "Majority protected Johnson's expression; Rehnquist dissent rejects unlimited communication methods.",
+    "scope": "Texas v. Johnson (1989) majority vs dissent on flag burning.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the government may not prohibit the expression of an idea simply because society finds the idea itself offensive"
+      },
+      {
+        "source": "S2",
+        "quote": "the First Amendment does not guarantee the right to employ every conceivable method of communication"
+      }
+    ]
+  },
+  {
+    "code": "c1bf6d0c107c",
+    "category": "insufficient",
+    "answer": "Only a third-party bar appears; employee need-to-know language is missing from S2.",
+    "scope": "Transnet NDA excerpt; S2 is empty.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "shall not produce nor disclose the Confidential Information, or any part thereof, to any third party"
+      }
+    ]
+  },
+  {
+    "code": "794e1dce99c5",
+    "category": "insufficient",
+    "answer": "Fragments show an independent-development exclusion header only, not the general non-use duty.",
+    "scope": "SEC-filed NDA partial Section 2(b) excerpts.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "is independently developed by Receiving Party"
+      }
+    ]
+  },
+  {
+    "code": "9fc764875720",
+    "category": "insufficient",
+    "answer": "Excerpts note controversy and hippocampal changes but do not quantify epilepsy risk direction.",
+    "scope": "Rat febrile-seizure model abstract sentences only.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "contribution to the development of epilepsy later in life has remained controversial"
+      }
+    ]
+  },
+  {
+    "code": "da04fa91b7c3",
+    "category": "apparent",
+    "answer": "Original text barred unapportioned direct taxes; Amendment XVI authorizes income taxes without apportionment.",
+    "scope": "Article I Section 9 vs Amendment XVI (1913).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "No Capitation, or other direct, Tax shall be laid,\nunless in Proportion to the Census"
+      },
+      {
+        "source": "S2",
+        "quote": "taxes on incomes, from whatever source derived, without apportionment among the several States"
+      }
+    ]
+  },
+  {
+    "code": "3f2a82910c6e",
+    "category": "sufficient",
+    "answer": "Yes; upon request parties must return or certify destruction of confidential materials.",
+    "scope": "Kitty Haven full confidentiality agreement Section 5.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "each Party shall promptly deliver to the other Party all written Confidential Information"
+      }
+    ]
+  },
+  {
+    "code": "171ac6fa02e7",
+    "category": "sufficient",
+    "answer": "No non-solicitation of disclosing party representatives appears in the agreement.",
+    "scope": "PartnerRe eHandshake NDA full text provided.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "The Receiving Party agrees to treat all information provided by the Providing Party"
+      }
+    ]
+  },
+  {
+    "code": "39ed91dd6ee1",
+    "category": "sufficient",
+    "answer": "No; posterior limb of internal capsule apparent diffusion coefficients were similar preterm vs term.",
+    "scope": "Preterm infants at term vs full-term; central white matter differed.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Preterm infants at term showed higher mean diffusion coefficients in the central white matter"
+      },
+      {
+        "source": "S2",
+        "quote": "mean apparent diffusion coefficients at both times were similar (1.2 versus 1.1 microm2/ms)"
+      }
+    ]
+  },
+  {
+    "code": "78f4ac896659",
+    "category": "sufficient",
+    "answer": "Yes; ART associated with lower tuberculosis incidence across listed baseline CD4 strata in adults with HIV.",
+    "scope": "Observational HIV cohort conclusions in excerpt.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Antiretroviral therapy is strongly associated with a reduction in the incidence of tuberculosis in all baseline CD4 count categories"
+      }
+    ]
+  },
+  {
+    "code": "35b44d206719",
+    "category": "sufficient",
+    "answer": "Yes; Confidential Information may be used solely in connection with the Transaction.",
+    "scope": "JEA 2019 NDA use restriction clause.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "use the Confidential Information solely in connection with the Transaction"
+      }
+    ]
+  },
+  {
+    "code": "ca89953c900a",
+    "category": "sufficient",
+    "answer": "No personnel non-solicitation clause in the supplied agreement text.",
+    "scope": "ICTSC general M&A NDA full document.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Confidentiality & Non-Disclosure Agreement"
+      }
+    ]
+  },
+  {
+    "code": "f1c003a740b2",
+    "category": "insufficient",
+    "answer": "Provided spans are sentence fragments without evaluation-period or survival language.",
+    "scope": "SEC mutual NDA partial clauses (i)–(ii).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "The Receiving Party agrees "
+      }
+    ]
+  },
+  {
+    "code": "89e71e5e8bf1",
+    "category": "conflict",
+    "answer": "Disagree: baked/broiled fish may lower HF risk in postmenopausal women; Rotterdam study finds no major preventive role.",
+    "scope": "Two primary HF cohort abstracts; different populations and fish-prep contrasts.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Increased baked/broiled fish intake may lower HF risk"
+      },
+      {
+        "source": "S2",
+        "quote": "Our findings do not support a major role for fish intake in the prevention of heart failure"
+      }
+    ]
+  },
+  {
+    "code": "084a6d2cb940",
+    "category": "insufficient",
+    "answer": "Excerpt discusses autophagy generally, not helminth effects on M. tuberculosis in IL-4 macrophages.",
+    "scope": "SciFact sentence pair without helminth–TB experimental results.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "The role of autophagy in innate immunity has been well established"
+      }
+    ]
+  },
+  {
+    "code": "98d65c1b1da9",
+    "category": "sufficient",
+    "answer": "No; stable partnership slowed AIDS/death but not CD4-rise or optimal viral suppression endpoints.",
+    "scope": "HAART patients; stratified hazard ratios by endpoint.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "progression to AIDS or death was 0.79"
+      },
+      {
+        "source": "S2",
+        "quote": "1.15 (1.06 to 1.24) for an increase in CD4 cells of 100 counts/microl or more"
+      }
+    ]
+  },
+  {
+    "code": "7392ae10fb2a",
+    "category": "conflict",
+    "answer": "Majority held economic-development plan satisfies public use; O'Connor dissent warns all private property is vulnerable.",
+    "scope": "Kelo v. City of New London (2005) holdings.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the takings challenged here satisfy the public use requirement of the Fifth Amendment"
+      },
+      {
+        "source": "S2",
+        "quote": "all private property is now vulnerable to being taken and transferred to another private owner"
+      }
+    ]
+  },
+  {
+    "code": "e8f219ce3f0f",
+    "category": "apparent",
+    "answer": "Original Article II allowed two votes without separate VP ballots; Amendment XII requires distinct presidential and vice-presidential ballots.",
+    "scope": "Pre-1804 vs post–Twelfth Amendment electoral procedures.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "vote by Ballot for two Persons, of whom one at least shall not be an Inhabitant of the same State"
+      },
+      {
+        "source": "S2",
+        "quote": "name in their ballots the person voted for as President, and in distinct ballots the person voted for as Vice-President"
+      }
+    ]
+  },
+  {
+    "code": "fa194af1037d",
+    "category": "conflict",
+    "answer": "Majority bars use of custodial statements without safeguards; Justice White's dissent rejects that constitutional rule.",
+    "scope": "Miranda v. Arizona (1966).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the prosecution may not use statements, whether exculpatory or inculpatory, stemming from custodial interrogation"
+      },
+      {
+        "source": "S2",
+        "quote": "has no significant support in the history of the privilege or in the language of the Fifth Amendment"
+      }
+    ]
+  },
+  {
+    "code": "05d7557c6004",
+    "category": "sufficient",
+    "answer": "Yes; antibiotic gut shifts reduce colonization resistance and favor C. difficile after disruption.",
+    "scope": "Murine gut microbiome/metabolome study excerpt.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "reducing colonization resistance against pathogens including Clostridium difficile"
+      }
+    ]
+  },
+  {
+    "code": "ababfea85539",
+    "category": "conflict",
+    "answer": "Held Texas may not criminalize private consensual sodomy; Scalia dissent defends moral-regulation rational basis.",
+    "scope": "Lawrence v. Texas (2003) majority holding vs Scalia dissent.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "making their private sexual conduct a crime"
+      },
+      {
+        "source": "S2",
+        "quote": "a governing majority’s belief that certain sexual behavior is “immoral and unacceptable” constitutes a rational basis for regulation"
+      }
+    ]
+  },
+  {
+    "code": "66ed514da9c0",
+    "category": "sufficient",
+    "answer": "No; independently developed information is excluded from Confidential Information.",
+    "scope": "NSK supplier NDA definition and undertaking fragments.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the Receiving Party undertakes that it shall:"
+      },
+      {
+        "source": "S2",
+        "quote": "is independently developed by Receiving Party"
+      }
+    ]
+  },
+  {
+    "code": "4bd088b25c7c",
+    "category": "insufficient",
+    "answer": "Excerpts address cold-induced atherosclerosis in mice, not human BAT recruitment up or down.",
+    "scope": "Mouse lipolysis/LDL paper; no human BAT recruitment outcome.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Cold acclimation markedly reduced plasma levels of adiponectin"
+      }
+    ]
+  },
+  {
+    "code": "a0c71faff3cd",
+    "category": "sufficient",
+    "answer": "No; confidentiality for information disclosed during the term continues indefinitely after term ends.",
+    "scope": "JEA NDA term vs survival clause.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "This Agreement shall remain in effect for a two-year term"
+      },
+      {
+        "source": "S2",
+        "quote": "duty to hold in confidence Confidential Information that was disclosed during term shall remain in effect indefinitely"
+      }
+    ]
+  },
+  {
+    "code": "f5b82f319706",
+    "category": "conflict",
+    "answer": "Majority held Gun-Free School Zones Act exceeds Commerce power; Souter dissent favors deferential commerce review.",
+    "scope": "United States v. Lopez (1995).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "We hold that the Act exceeds the authority of Congress"
+      },
+      {
+        "source": "S2",
+        "quote": "we defer to what is often a merely implicit congressional judgment"
+      }
+    ]
+  },
+  {
+    "code": "d6f5e240650a",
+    "category": "conflict",
+    "answer": "MN-BMC at CABG improved function/perfusion; FOCUS transendocardial BMC vs placebo did not improve LVESV or oxygen consumption.",
+    "scope": "Two CHF/CABG stem-cell trials; different routes and endpoints.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "MN-BMC transplantation improves cardiac function and regional perfusion"
+      },
+      {
+        "source": "S2",
+        "quote": "transendocardial injection of autologous BMCs compared with placebo did not improve LVESV, maximal oxygen consumption"
+      }
+    ]
+  },
+  {
+    "code": "8dd0175b056e",
+    "category": "sufficient",
+    "answer": "Yes; mandatory-law storage exception can excuse return obligations for some retained confidential information.",
+    "scope": "Expert NDA confidentiality survival and Clause 8.1.2 carve-out.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "obligations of confidentiality, non-disclosure and non-use set forth in this Confidentiality Agreement shall survive"
+      },
+      {
+        "source": "S2",
+        "quote": "Clause 8.1 shall not apply to Confidential Information which \n\ni) must be stored by Recipient according to provisions of mandatory law"
+      }
+    ]
+  },
+  {
+    "code": "d695cc8b703f",
+    "category": "insufficient",
+    "answer": "Excerpt addresses childhood underweight trends, not a ~5% share of perinatal mortality.",
+    "scope": "Millennium Development Goals underweight paper opening only.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "reduce the prevalence of underweight among children younger than 5 years by half"
+      }
+    ]
+  },
+  {
+    "code": "d736d3bebf2d",
+    "category": "conflict",
+    "answer": "Miller testified he removed the judgment by injunction; critic cites circuit records showing it was never so removed.",
+    "scope": "Lincoln cross-examination of Miller on Sangamon court records.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "I did remove it."
+      },
+      {
+        "source": "S2",
+        "quote": "was never removed into said Court by"
+      }
+    ]
+  },
+  {
+    "code": "b1be8dca76cc",
+    "category": "conflict",
+    "answer": "Majority bars corporate-expenditure limits; Stevens partial dissent rejects speaker-identity absolutism.",
+    "scope": "Citizens United v. FEC (2010).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Government may not suppress political speech on the basis of the speaker’s corporate identity"
+      },
+      {
+        "source": "S2",
+        "quote": "it is not a correct statement of the law"
+      }
+    ]
+  },
+  {
+    "code": "9c7a4018daa7",
+    "category": "insufficient",
+    "answer": "Amendment XVII gives ratification date but not the first senator's oath date under the revised wording.",
+    "scope": "Archival Amendment XVII text only.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Ratified April 8, 1913."
+      }
+    ]
+  },
+  {
+    "code": "a334ef96cc7f",
+    "category": "apparent",
+    "answer": "Original three-fifths clause vs Fourteenth Amendment whole-person count with reduced representation if voting denied.",
+    "scope": "Article I Section 2 as amended by Section 2 of Amendment XIV.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "three fifths of all other Persons"
+      },
+      {
+        "source": "S2",
+        "quote": "counting the whole number of persons in each State, excluding Indians not taxed"
+      }
+    ]
+  },
+  {
+    "code": "e25691a1f357",
+    "category": "insufficient",
+    "answer": "Provided sentences discuss PCP polarity and Vangl2 mutants, not Pk at anterior neuroectoderm membranes vs notochord.",
+    "scope": "Zebrafish neurulation PCP abstract excerpts.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "non-canonical Wnt/PCP signalling polarizes neural progenitors along the anteroposterior axis"
+      }
+    ]
+  },
+  {
+    "code": "eb9843922f0f",
+    "category": "sufficient",
+    "answer": "Short-term CDCA treatment increased whole-body energy expenditure in the cited human study.",
+    "scope": "12 healthy female subjects; rodent bile-acid mechanism in S2 is background.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Whole-body energy expenditure was also increased upon CDCA treatment."
+      }
+    ]
+  },
+  {
+    "code": "f6cfd31fc742",
+    "category": "sufficient",
+    "answer": "Yes; Recipient agrees not to reverse engineer Confidential Information.",
+    "scope": "Financial Elevation LLC NDA reverse-engineering clause.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "agrees not to reverse engineer, disassemble, or otherwise restructure"
+      }
+    ]
+  },
+  {
+    "code": "01f283d7978f",
+    "category": "sufficient",
+    "answer": "No; Lincoln says Texas has claimed the Rio Grande but not always, citing the state constitution.",
+    "scope": "Lincoln speech on Texas boundary claims vs Mexico.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Texas has claimed it, but she has"
+      },
+      {
+        "source": "S2",
+        "quote": "State constitution the republic's most solemn"
+      }
+    ]
+  },
+  {
+    "code": "f90c8f158147",
+    "category": "conflict",
+    "answer": "Majority: warrantless thermal imaging of home details is a Fourth Amendment search; Stevens dissent: no privacy interest invaded.",
+    "scope": "Kyllo v. United States (2001).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the surveillance is a “search” and is presumptively unreasonable without a warrant"
+      },
+      {
+        "source": "S2",
+        "quote": "did not invade any constitutionally protected interest in privacy"
+      }
+    ]
+  },
+  {
+    "code": "3e53c4fcc317",
+    "category": "sufficient",
+    "answer": "Yes; both excerpts link exercise training to enhanced bradykinin-mediated, NO-related vasodilation.",
+    "scope": "Chronic coronary occlusion arteriole studies (two papers).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "exercise training enhances bradykinin-mediated relaxation"
+      },
+      {
+        "source": "S2",
+        "quote": "enhances bradykinin-induced vasodilation through increased endothelium-derived relaxing factor/nitric oxide production"
+      }
+    ]
+  },
+  {
+    "code": "b556fb2fe020",
+    "category": "apparent",
+    "answer": "Original Article II fixed a four-year presidential term; Amendment XXII later caps elected presidential terms at two.",
+    "scope": "1787 text vs 1951 term-limit amendment.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "He shall hold his Office during the Term of four Years"
+      },
+      {
+        "source": "S2",
+        "quote": "No person shall be elected to the office of the President more than twice"
+      }
+    ]
+  },
+  {
+    "code": "8b8fd293d273",
+    "category": "sufficient",
+    "answer": "Involuntary servitude is prohibited except as punishment for crime after conviction.",
+    "scope": "Amendment XIII Section 1 archival text.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "except as a punishment for crime whereof the party shall have been duly convicted"
+      }
+    ]
+  },
+  {
+    "code": "7da0e8120a0a",
+    "category": "conflict",
+    "answer": "Majority: Second Amendment confers an individual right; Stevens dissent: right is militia-related not self-defense-related.",
+    "scope": "District of Columbia v. Heller (2008).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the Second Amendment conferred an individual right to keep and bear arms"
+      },
+      {
+        "source": "S2",
+        "quote": "the Second Amendment protects militia-related, not self-defense-related, interests"
+      }
+    ]
+  },
+  {
+    "code": "aeaeac38ccad",
+    "category": "sufficient",
+    "answer": "Yes; Confidential Information must be identified as confidential orally or in writing (with oral confirmation).",
+    "scope": "McMaster two-way NDA template definition.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "identified by the Discloser, either orally or in writing, as confidential"
+      }
+    ]
+  },
+  {
+    "code": "37d7b3e0064b",
+    "category": "sufficient",
+    "answer": "House has sole impeachment power; Senate has sole power to try impeachments.",
+    "scope": "Article I House and Senate clauses paired.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "shall have the sole Power of Impeachment"
+      },
+      {
+        "source": "S2",
+        "quote": "The Senate shall have the sole Power to try all Impeachments"
+      }
+    ]
+  },
+  {
+    "code": "d5a7ea87f84e",
+    "category": "insufficient",
+    "answer": "Abstracts discuss homocysteine and folic acid, not B12 deficiency raising homocysteine.",
+    "scope": "Two CAD/homocysteine background sentences without B12 measure.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Homocysteine is a risk factor for coronary artery disease (CAD)"
+      }
+    ]
+  },
+  {
+    "code": "dea5849ea00d",
+    "category": "sufficient",
+    "answer": "Lincoln denies Clay's bill blocks a more favorable land bill for new states.",
+    "scope": "Lincoln tariff/land speech responding to opponents.",
+    "evidence": [
+      {
+        "source": "S2",
+        "quote": "It is not true that Mr. Clay's bill prevents the passage of one more"
+      }
+    ]
+  },
+  {
+    "code": "11dbce912bcb",
+    "category": "conflict",
+    "answer": "Keys affidavit places assignment in May–June 1837; General Adams said it was manufactured just before the August election.",
+    "scope": "Lincoln argument on inconsistent affidavits about Anderson assignment timing.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "some time in May or the early part of June, 1837, I saw"
+      },
+      {
+        "source": "S2",
+        "quote": "if it was manufactured just before the election, Keys tells"
+      }
+    ]
+  },
+  {
+    "code": "d3a0e365c00f",
+    "category": "insufficient",
+    "answer": "Archival Amendment XXIV text does not name any individual drafter of the voting provision.",
+    "scope": "Amendment XXIV Section 1 transcription only.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "The right of citizens of the United States to vote in any primary or other election"
+      }
+    ]
+  },
+  {
+    "code": "93d9a8a0f952",
+    "category": "sufficient",
+    "answer": "No; incidence fall was almost exclusively in squamous cell carcinomas; adenocarcinoma incidence unchanged.",
+    "scope": "Finland mass screening series histology-specific results.",
+    "evidence": [
+      {
+        "source": "S2",
+        "quote": "the decrease of the incidence is seen almost exclusively in squamous cell carcinomas"
+      }
+    ]
+  },
+  {
+    "code": "402435ae36fc",
+    "category": "sufficient",
+    "answer": "No; advisers required for the Purpose are not Unauthorised Persons barred from access.",
+    "scope": "ICTSC NDA definitions and disclosure duties.",
+    "evidence": [
+      {
+        "source": "S2",
+        "quote": "officers, employees or advisers of the Recipient who are not required to have access"
+      }
+    ]
+  },
+  {
+    "code": "523b3ea3815d",
+    "category": "apparent",
+    "answer": "Han Chinese study links T-778C to T2D risk; CAD study in different outcome (CAD) found no significant association.",
+    "scope": "apoM promoter SNP; diabetes vs coronary artery disease endpoints.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "conferred the risk in the development of T2D among Han Chinese"
+      },
+      {
+        "source": "S2",
+        "quote": "were not significantly associated with the development of CAD"
+      }
+    ]
+  },
+  {
+    "code": "93848c0a533a",
+    "category": "sufficient",
+    "answer": "When the President is tried on impeachment, the Chief Justice presides.",
+    "scope": "Article I Senate impeachment trial clause.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "When the President of the United States is tried, the Chief Justice shall preside"
+      }
+    ]
+  },
+  {
+    "code": "178157c1f4c0",
+    "category": "apparent",
+    "answer": "One study links eNOS polymorphisms to ACS risk; MI-focused pilot found no increased MI risk for listed polymorphisms.",
+    "scope": "ACS vs MI endpoint and study population differ.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "eNOS polymorphisms may be an additional risk factor in development of ACS"
+      },
+      {
+        "source": "S2",
+        "quote": "were not associated with the increased risk of MI"
+      }
+    ]
+  },
+  {
+    "code": "b82e3c74ee49",
+    "category": "insufficient",
+    "answer": "Habeas corpus suspension clause appears without naming any justice who first issued a writ.",
+    "scope": "Article I Section 9 excerpt only.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "The Privilege of the Writ of Habeas Corpus shall not be suspended"
+      }
+    ]
+  },
+  {
+    "code": "f5df83afd649",
+    "category": "sufficient",
+    "answer": "Yes; higher plasma fibrinogen predicted worse graft patency (57% vs 90% below median).",
+    "scope": "Femoropopliteal bypass venous graft cohort.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "patients with a plasma fibrinogen concentration below the median than in those with a concentration above (90% v 57%"
+      }
+    ]
+  },
+  {
+    "code": "b1a857c81811",
+    "category": "insufficient",
+    "answer": "S1 is an undertaking header only; employee-disclosure permission is not quoted in usable form.",
+    "scope": "NSK supplier NDA partial Section 3.1 and 4.1 fragments.",
+    "evidence": [
+      {
+        "source": "S2",
+        "quote": "Representatives: any employees, officers, directors, professional advisors or consultants"
+      }
+    ]
+  },
+  {
+    "code": "2245e2fe2314",
+    "category": "sufficient",
+    "answer": "Lincoln denies 1850 compromises required Missouri Compromise repeal and demands proof.",
+    "scope": "October 1854 speech on compromise of 1850.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "required the repeal of the Missouri Compromise. This again I deny"
+      },
+      {
+        "source": "S2",
+        "quote": "and demand the proof"
+      }
+    ]
+  },
+  {
+    "code": "37e37526d496",
+    "category": "sufficient",
+    "answer": "The House of Representatives chooses its Speaker.",
+    "scope": "Article I Section 2 clause quoted.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "The House of Representatives shall chuse their Speaker and other Officers"
+      }
+    ]
+  },
+  {
+    "code": "f5d5aa412a5e",
+    "category": "conflict",
+    "answer": "One RCT touts cardiac rehabilitation for older HF patients; another exercise trial reported no capacity/QoL gain and not cost-saving.",
+    "scope": "Elderly CHF rehabilitation vs exercise intervention trials.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Cardiac rehabilitation, already widely established in the UK, offers an effective model of care for older patients with heart failure"
+      },
+      {
+        "source": "S2",
+        "quote": "This exercise intervention did not improve exercise capacity or quality of life in older patients with heart failure"
+      }
+    ]
+  },
+  {
+    "code": "f8296277ff36",
+    "category": "sufficient",
+    "answer": "No hiring or non-solicitation of the other party's staff appears in the mutual NDA.",
+    "scope": "Symmetrex–Morgan Beaumont 2005 full NDA text.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "MUTUAL NON-DISCLOSURE AGREEMENT"
+      }
+    ]
+  },
+  {
+    "code": "3bc5a0f58510",
+    "category": "apparent",
+    "answer": "Significant CAD association in Korean males under 51; no association in Australian Caucasians aged ≤65.",
+    "scope": "p22phox C242T; age/ethnicity-stratified case-control studies.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "significantly associated with the development of CAD in Korean male patients less than 51 years old"
+      },
+      {
+        "source": "S2",
+        "quote": "is not associated with the occurrence or severity of CAD or with a history of MI in Australian Caucasian patients aged </= 65 years"
+      }
+    ]
+  },
+  {
+    "code": "e1e8bcc942ce",
+    "category": "insufficient",
+    "answer": "Only the opening definitional line is supplied; no clause obligating confidentiality of the NDA's existence.",
+    "scope": "ICTSC NDA definition fragment without Schedule 1 facts list.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "\"Confidential Information\" of a disclosing party (\"Discloser\") means the following"
+      }
+    ]
+  },
+  {
+    "code": "2250b2394c8c",
+    "category": "conflict",
+    "answer": "One study suggests HLA-DR4 susceptibility marker for DCM; another finds no HLA association with idiopathic DCM.",
+    "scope": "Two idiopathic dilated cardiomyopathy HLA antigen studies.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "HLA-DR4 antigen may be a genetic marker for susceptibility to dilated cardiomyopathy"
+      },
+      {
+        "source": "S2",
+        "quote": "there is no HLA association with idiopathic dilated cardiomyopathy or ischaemic heart disease"
+      }
+    ]
+  },
+  {
+    "code": "60ddf51288cc",
+    "category": "sufficient",
+    "answer": "Minimum voting age stated is eighteen years or older.",
+    "scope": "Amendment XXVI Section 1 archival record.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "eighteen years of age or older, to vote shall not be denied or abridged"
+      }
+    ]
+  },
+  {
+    "code": "dea7580f29d8",
+    "category": "insufficient",
+    "answer": "Excerpt lists controlled neglected diseases including LF but does not state albendazole is used to treat lymphatic filariasis.",
+    "scope": "Tropical disease control overview opening sentences.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "substantive reductions in the prevalence and incidence of the so-called neglected diseases such as lymphatic filariasis"
+      }
+    ]
+  },
+  {
+    "code": "51090d9dc51d",
+    "category": "sufficient",
+    "answer": "Prevalence about 493 per million (95% CI 282–801); text does not state exactly 1,000 infected nationwide.",
+    "scope": "UK appendix survey abnormal PrP prevalence abstract.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "an overall prevalence of 493 per million population (95% confidence interval 282 to 801 per million)"
+      }
+    ]
+  },
+  {
+    "code": "ceb052720eba",
+    "category": "sufficient",
+    "answer": "Lincoln denies 1851 Illinois resolutions demanded Missouri Compromise repeal; reads them as endorsing 1850 compromises only.",
+    "scope": "Peoria speech on 1851 legislature resolutions.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the repeal of the Missouri Compromise was demanded. This"
+      },
+      {
+        "source": "S2",
+        "quote": "more than an indorsement of the compromises of 1850"
+      }
+    ]
+  },
+  {
+    "code": "124690efa5f1",
+    "category": "sufficient",
+    "answer": "Representatives minimum age 25; Senators minimum age 30.",
+    "scope": "Article I qualification clauses in two excerpts.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "attained to the Age of twenty five Years"
+      },
+      {
+        "source": "S2",
+        "quote": "attained to the Age of thirty Years"
+      }
+    ]
+  },
+  {
+    "code": "5cab017f3646",
+    "category": "conflict",
+    "answer": "One renin-angiotensin study reports angiotensinogen 235T association with preeclampsia; another finds no association for studied polymorphisms.",
+    "scope": "Chinese preeclampsia gene-interaction vs polymorphism null study.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "found an association between the angiotensinogen variant 235T and preeclampsia"
+      },
+      {
+        "source": "S2",
+        "quote": "We found no association of the two gene polymorphisms with preeclampsia"
+      }
+    ]
+  },
+  {
+    "code": "68442a96cecb",
+    "category": "conflict",
+    "answer": "Observational studies link statins to lower HF mortality; GISSI-HF randomized rosuvastatin did not affect clinical outcomes.",
+    "scope": "Chronic heart failure statin association vs placebo-controlled trial.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "treatment with statins is related to lower mortality"
+      },
+      {
+        "source": "S2",
+        "quote": "Rosuvastatin 10 mg daily did not affect clinical outcomes in patients with chronic heart failure of any cause"
+      }
+    ]
+  },
+  {
+    "code": "175a8a348059",
+    "category": "apparent",
+    "answer": "Original Congress met first Monday in December; Amendment XX moves annual assembly to January 3 unless law sets another day.",
+    "scope": "Article I Section 4 vs Amendment XX Section 2 (1933 effective rules).",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "the first Monday in December"
+      },
+      {
+        "source": "S2",
+        "quote": "such meeting shall begin at noon on the 3d day of January"
+      }
+    ]
+  },
+  {
+    "code": "c0e5c95f54d6",
+    "category": "sufficient",
+    "answer": "Yes; Receiving Party must give earliest practicable notice before legally required disclosure.",
+    "scope": "SEC-filed confidentiality agreement compelled-disclosure clause.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "give the earliest notice possible to the Disclosing Party that such disclosure is or may be required"
+      }
+    ]
+  },
+  {
+    "code": "756c46f76e2e",
+    "category": "insufficient",
+    "answer": "Nanotech review lists labeling and scaffolds for differentiation; no claim that 0D biomaterials show inductive properties.",
+    "scope": "Stem-cell nanotechnology survey sentences only.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "engineered nanometer-scale scaffolds for stem cell differentiation and transplantation"
+      }
+    ]
+  },
+  {
+    "code": "368fa3512f8f",
+    "category": "apparent",
+    "answer": "Senators were chosen by state legislatures originally; Amendment XVII provides popular election by the people.",
+    "scope": "Article I Section 3 original rule vs 1913 Seventeenth Amendment.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "chosen by the Legislature\nthereof"
+      },
+      {
+        "source": "S2",
+        "quote": "elected by the people thereof, for six years"
+      }
+    ]
+  },
+  {
+    "code": "c18b96a1eaca",
+    "category": "sufficient",
+    "answer": "ALDH1 immunostaining correlated with poor prognosis in 577 breast carcinomas.",
+    "scope": "Single primary study sentence duplicated in both sources.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "expression of ALDH1 detected by immunostaining correlated with poor prognosis"
+      }
+    ]
+  },
+  {
+    "code": "885ae194b682",
+    "category": "sufficient",
+    "answer": "Lincoln denies Douglas's charge that Chicago, Charleston, and Galesburg quotations show rascality or double-dealing.",
+    "scope": "Lincoln-Douglas debate on speech consistency.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "I deny that they do."
+      }
+    ]
+  },
+  {
+    "code": "3256726017d4",
+    "category": "insufficient",
+    "answer": "Lincoln denies Fremont/disunion aim in Galena excerpt shown; opposing Fremont-campaign attribution is not quoted.",
+    "scope": "August 1856 Galena speech fragment on disunion charge only.",
+    "evidence": [
+      {
+        "source": "S2",
+        "quote": "it in our platform, our speeches, our conventions, or anywhere?"
+      }
+    ]
+  },
+  {
+    "code": "69f834eac45c",
+    "category": "insufficient",
+    "answer": "Amendment XV text gives ratification date but not per-state legislative vote counts.",
+    "scope": "Archival Fifteenth Amendment record only.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "Ratified February 3, 1870."
+      }
+    ]
+  },
+  {
+    "code": "60e6d2848731",
+    "category": "conflict",
+    "answer": "Majority found narrowly tailored plan; Chief Justice Rehnquist dissent concluded means were not narrowly tailored.",
+    "scope": "Grutter v. Bollinger (2003) narrow-tailoring dispute.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "bears the hallmarks of a narrowly tailored plan"
+      },
+      {
+        "source": "S2",
+        "quote": "means are narrowly tailored to the interest it asserts"
+      }
+    ]
+  },
+  {
+    "code": "00c63b9ad5b7",
+    "category": "conflict",
+    "answer": "Majority frames issue as whether Constitution confers sodomy right (answered no); Blackmun dissent says that framing misstates the case.",
+    "scope": "Bowers v. Hardwick (1986) majority issue statement vs Blackmun dissent.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "confers a fundamental right upon homosexuals to engage in sodomy"
+      },
+      {
+        "source": "S2",
+        "quote": "This case is no more about “a fundamental right to engage in homosexual sodomy,”"
+      }
+    ]
+  },
+  {
+    "code": "125593e58383",
+    "category": "insufficient",
+    "answer": "Twelfth Amendment describes ballot procedures but records no count of discarded presidential ballots in the first election under it.",
+    "scope": "Amendment XII electoral-count text without historical ballot discard data.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "vote by ballot for President and Vice-President"
+      }
+    ]
+  },
+  {
+    "code": "8de6ab9e4253",
+    "category": "conflict",
+    "answer": "Opponents are quoted as saying the public commanded repeal; Lincoln denies any public demand or command to repeal.",
+    "scope": "Lincoln speech on Missouri Compromise repeal politics.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "because the people had demanded, or rather"
+      },
+      {
+        "source": "S2",
+        "quote": "I deny that the public ever demanded any such thing"
+      }
+    ]
+  },
+  {
+    "code": "0e322d3c6ef0",
+    "category": "apparent",
+    "answer": "One short-term CABG trial favors aspirin+clopidogrel vs aspirin alone; other comparison (vs clopidogrel alone) showed non-significant patency trend.",
+    "scope": "Venous graft patency trials; comparator arms differ.",
+    "evidence": [
+      {
+        "source": "S1",
+        "quote": "more effective in venous graft patency than aspirin alone in the short term after CABG"
+      },
+      {
+        "source": "S2",
+        "quote": "did not reach statistical significance"
+      }
+    ]
+  }
+]

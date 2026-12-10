@@ -1,0 +1,1082 @@
+{
+  "note": "Original subtask labels, not gold for composite questions. Empty SciFact evidence is not a population-wide negative.",
+  "counts": {
+    "law_with_gold": 20,
+    "scifact": 20,
+    "mancon": 10
+  },
+  "by_case": {
+    "law-e4-011": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 1,
+        "hypothesis_id": "nda-8",
+        "hypothesis": "Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          71
+        ],
+        "packet_spans": [
+          15
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 1,
+        "hypothesis_id": "nda-8",
+        "hypothesis": "Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          71
+        ],
+        "packet_spans": [
+          71
+        ]
+      }
+    ],
+    "law-e4-012": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 1,
+        "hypothesis_id": "nda-19",
+        "hypothesis": "Some obligations of Agreement may survive termination of Agreement.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          76
+        ],
+        "packet_spans": [
+          75
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 1,
+        "hypothesis_id": "nda-19",
+        "hypothesis": "Some obligations of Agreement may survive termination of Agreement.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          76
+        ],
+        "packet_spans": [
+          76
+        ]
+      }
+    ],
+    "law-e4-013": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 2,
+        "hypothesis_id": "nda-3",
+        "hypothesis": "Confidential Information may include verbally conveyed information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          15
+        ],
+        "packet_spans": [
+          18
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 2,
+        "hypothesis_id": "nda-3",
+        "hypothesis": "Confidential Information may include verbally conveyed information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          15
+        ],
+        "packet_spans": [
+          15
+        ]
+      }
+    ],
+    "law-e4-014": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 21,
+        "hypothesis_id": "nda-12",
+        "hypothesis": "Receiving Party may independently develop information similar to Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          24,
+          28
+        ],
+        "packet_spans": [
+          31
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 21,
+        "hypothesis_id": "nda-12",
+        "hypothesis": "Receiving Party may independently develop information similar to Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          24,
+          28
+        ],
+        "packet_spans": [
+          24,
+          28
+        ]
+      }
+    ],
+    "law-e4-015": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 21,
+        "hypothesis_id": "nda-5",
+        "hypothesis": "Receiving Party may share some Confidential Information with some of Receiving Party's employees.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          16,
+          37,
+          38
+        ],
+        "packet_spans": [
+          31
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 21,
+        "hypothesis_id": "nda-5",
+        "hypothesis": "Receiving Party may share some Confidential Information with some of Receiving Party's employees.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          16,
+          37,
+          38
+        ],
+        "packet_spans": [
+          16,
+          37
+        ]
+      }
+    ],
+    "law-e4-016": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 46,
+        "hypothesis_id": "nda-7",
+        "hypothesis": "Receiving Party may share some Confidential Information with some third-parties (including consultants, agents and professional advisors).",
+        "native_choice": "Contradiction",
+        "official_spans": [
+          39
+        ],
+        "packet_spans": [
+          39
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 46,
+        "hypothesis_id": "nda-7",
+        "hypothesis": "Receiving Party may share some Confidential Information with some third-parties (including consultants, agents and professional advisors).",
+        "native_choice": "Contradiction",
+        "official_spans": [
+          39
+        ],
+        "packet_spans": []
+      }
+    ],
+    "law-e4-017": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 23,
+        "hypothesis_id": "nda-20",
+        "hypothesis": "Receiving Party may retain some Confidential Information even after the return or destruction of Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          83,
+          84,
+          85,
+          86
+        ],
+        "packet_spans": [
+          77
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 23,
+        "hypothesis_id": "nda-20",
+        "hypothesis": "Receiving Party may retain some Confidential Information even after the return or destruction of Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          83,
+          84,
+          85,
+          86
+        ],
+        "packet_spans": [
+          83,
+          84
+        ]
+      }
+    ],
+    "law-e4-018": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 496,
+        "hypothesis_id": "nda-12",
+        "hypothesis": "Receiving Party may independently develop information similar to Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          12,
+          16,
+          45
+        ],
+        "packet_spans": [
+          12,
+          16
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 496,
+        "hypothesis_id": "nda-12",
+        "hypothesis": "Receiving Party may independently develop information similar to Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          12,
+          16,
+          45
+        ],
+        "packet_spans": [
+          12
+        ]
+      }
+    ],
+    "law-e4-019": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 127,
+        "hypothesis_id": "nda-10",
+        "hypothesis": "Receiving Party shall not disclose the fact that Agreement was agreed or negotiated.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          13,
+          15,
+          37,
+          52,
+          58,
+          59
+        ],
+        "packet_spans": [
+          13,
+          15
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 127,
+        "hypothesis_id": "nda-10",
+        "hypothesis": "Receiving Party shall not disclose the fact that Agreement was agreed or negotiated.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          13,
+          15,
+          37,
+          52,
+          58,
+          59
+        ],
+        "packet_spans": [
+          21,
+          24
+        ]
+      }
+    ],
+    "law-e4-020": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 401,
+        "hypothesis_id": "nda-19",
+        "hypothesis": "Some obligations of Agreement may survive termination of Agreement.",
+        "native_choice": "Contradiction",
+        "official_spans": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "packet_spans": [
+          8
+        ]
+      },
+      {
+        "source": "ContractNLI/test",
+        "document_id": 401,
+        "hypothesis_id": "nda-19",
+        "hypothesis": "Some obligations of Agreement may survive termination of Agreement.",
+        "native_choice": "Contradiction",
+        "official_spans": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "packet_spans": [
+          16,
+          17,
+          18
+        ]
+      }
+    ],
+    "law-e4-021": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 354,
+        "hypothesis_id": "nda-1",
+        "hypothesis": "All Confidential Information shall be expressly identified by the Disclosing Party.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          11
+        ],
+        "packet_spans": [
+          11
+        ]
+      }
+    ],
+    "law-e4-022": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 1,
+        "hypothesis_id": "nda-4",
+        "hypothesis": "Receiving Party shall not use any Confidential Information for any purpose other than the purposes stated in Agreement.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          44,
+          49,
+          50,
+          53
+        ],
+        "packet_spans": [
+          44
+        ]
+      }
+    ],
+    "law-e4-023": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 296,
+        "hypothesis_id": "nda-11",
+        "hypothesis": "Receiving Party shall not reverse engineer any objects which embody Disclosing Party's Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          14
+        ],
+        "packet_spans": [
+          14
+        ]
+      }
+    ],
+    "law-e4-024": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 127,
+        "hypothesis_id": "nda-10",
+        "hypothesis": "Receiving Party shall not disclose the fact that Agreement was agreed or negotiated.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          13,
+          15,
+          37,
+          52,
+          58,
+          59
+        ],
+        "packet_spans": [
+          13
+        ]
+      }
+    ],
+    "law-e4-025": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 585,
+        "hypothesis_id": "nda-8",
+        "hypothesis": "Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          25,
+          26
+        ],
+        "packet_spans": [
+          25,
+          26
+        ]
+      }
+    ],
+    "law-e4-026": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 99,
+        "hypothesis_id": "nda-18",
+        "hypothesis": "Receiving Party shall not solicit some of Disclosing Party's representatives.",
+        "native_choice": "NotMentioned",
+        "official_spans": [],
+        "packet_spans": [],
+        "packet_coverage": "full_document; official_spans describes the upstream annotation, not excerpt selection."
+      }
+    ],
+    "law-e4-027": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 127,
+        "hypothesis_id": "nda-18",
+        "hypothesis": "Receiving Party shall not solicit some of Disclosing Party's representatives.",
+        "native_choice": "NotMentioned",
+        "official_spans": [],
+        "packet_spans": [],
+        "packet_coverage": "full_document; official_spans describes the upstream annotation, not excerpt selection."
+      }
+    ],
+    "law-e4-028": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 493,
+        "hypothesis_id": "nda-18",
+        "hypothesis": "Receiving Party shall not solicit some of Disclosing Party's representatives.",
+        "native_choice": "NotMentioned",
+        "official_spans": [],
+        "packet_spans": [],
+        "packet_coverage": "full_document; official_spans describes the upstream annotation, not excerpt selection."
+      }
+    ],
+    "law-e4-029": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 543,
+        "hypothesis_id": "nda-11",
+        "hypothesis": "Receiving Party shall not reverse engineer any objects which embody Disclosing Party's Confidential Information.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          19,
+          24
+        ],
+        "packet_spans": [],
+        "packet_coverage": "full_document; official_spans describes the upstream annotation, not excerpt selection."
+      }
+    ],
+    "law-e4-030": [
+      {
+        "source": "ContractNLI/test",
+        "document_id": 78,
+        "hypothesis_id": "nda-16",
+        "hypothesis": "Receiving Party shall destroy or return some Confidential Information upon the termination of Agreement.",
+        "native_choice": "Entailment",
+        "official_spans": [
+          26
+        ],
+        "packet_spans": [],
+        "packet_coverage": "full_document; official_spans describes the upstream annotation, not excerpt selection."
+      }
+    ],
+    "e4m-t8k1w4": [
+      {
+        "source": "SciFact/dev",
+        "id": 597,
+        "hypothesis": "Incidence rates of cervical cancer have decreased.",
+        "evidence": {
+          "12779444": [
+            {
+              "sentences": [
+                0
+              ],
+              "label": "SUPPORT"
+            }
+          ],
+          "36355784": [
+            {
+              "sentences": [
+                6,
+                7
+              ],
+              "label": "SUPPORT"
+            }
+          ],
+          "25742130": [
+            {
+              "sentences": [
+                6
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          12779444,
+          36355784,
+          25742130
+        ]
+      }
+    ],
+    "e4m-f3p7n2": [
+      {
+        "source": "SciFact/dev",
+        "id": 268,
+        "hypothesis": "Cold exposure increases BAT recruitment.",
+        "evidence": {},
+        "cited_doc_ids": [
+          970012
+        ]
+      },
+      {
+        "source": "SciFact/dev",
+        "id": 269,
+        "hypothesis": "Cold exposure reduces BAT recruitment.",
+        "evidence": {},
+        "cited_doc_ids": [
+          970012
+        ]
+      }
+    ],
+    "e4m-g9d2k8": [],
+    "e4m-l1w6v5": [
+      {
+        "source": "SciFact/dev",
+        "id": 922,
+        "hypothesis": "Patients in stable partnerships have a faster progression from HIV to AIDS.",
+        "evidence": {
+          "17077004": [
+            {
+              "sentences": [
+                7
+              ],
+              "label": "CONTRADICT"
+            },
+            {
+              "sentences": [
+                9
+              ],
+              "label": "CONTRADICT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          17077004
+        ]
+      }
+    ],
+    "e4m-y7h4m3": [
+      {
+        "source": "SciFact/dev",
+        "id": 5,
+        "hypothesis": "1/2000 in UK have abnormal PrP positivity.",
+        "evidence": {
+          "13734012": [
+            {
+              "sentences": [
+                4
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          13734012
+        ]
+      },
+      {
+        "source": "SciFact/dev",
+        "id": 48,
+        "hypothesis": "A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",
+        "evidence": {
+          "13734012": [
+            {
+              "sentences": [
+                4
+              ],
+              "label": "CONTRADICT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          13734012
+        ]
+      }
+    ],
+    "e4m-a2c9p1": [
+      {
+        "source": "SciFact/dev",
+        "id": 439,
+        "hypothesis": "Fz/PCP-dependent Pk localizes to the anterior membrane of neuroectoderm cells during zebrafish neuralation",
+        "evidence": {},
+        "cited_doc_ids": [
+          4423559
+        ]
+      },
+      {
+        "source": "SciFact/dev",
+        "id": 440,
+        "hypothesis": "Fz/PCP-dependent Pk localizes to the anterior membrane of notochord cells during zebrafish neuralation.",
+        "evidence": {},
+        "cited_doc_ids": [
+          4423559
+        ]
+      }
+    ],
+    "e4m-u5k8j0": [
+      {
+        "source": "SciFact/dev",
+        "id": 692,
+        "hypothesis": "Leuko-increased blood increases infectious complications in red blood cell transfusion.",
+        "evidence": {
+          "24088502": [
+            {
+              "sentences": [
+                8
+              ],
+              "label": "CONTRADICT"
+            },
+            {
+              "sentences": [
+                9
+              ],
+              "label": "CONTRADICT"
+            },
+            {
+              "sentences": [
+                10
+              ],
+              "label": "CONTRADICT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          24088502
+        ]
+      },
+      {
+        "source": "SciFact/dev",
+        "id": 693,
+        "hypothesis": "Leuko-reduced blood reduces infectious complications in red blood cell transfusion.",
+        "evidence": {
+          "24088502": [
+            {
+              "sentences": [
+                8
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                9
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                10
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          24088502
+        ]
+      }
+    ],
+    "e4m-i4n7s6": [
+      {
+        "source": "SciFact/dev",
+        "id": 410,
+        "hypothesis": "Febrile seizures increase the threshold for development of epilepsy.",
+        "evidence": {},
+        "cited_doc_ids": [
+          14924526
+        ]
+      },
+      {
+        "source": "SciFact/dev",
+        "id": 411,
+        "hypothesis": "Febrile seizures reduce the threshold for development of epilepsy.",
+        "evidence": {},
+        "cited_doc_ids": [
+          14924526
+        ]
+      }
+    ],
+    "e4m-o8t3f2": [
+      {
+        "source": "SciFact/dev",
+        "id": 248,
+        "hypothesis": "Chenodeosycholic acid treatment increases whole-body energy expenditure.",
+        "evidence": {
+          "1568684": [
+            {
+              "sentences": [
+                1,
+                3
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                4
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          1568684
+        ]
+      },
+      {
+        "source": "SciFact/dev",
+        "id": 249,
+        "hypothesis": "Chenodeosycholic acid treatment reduces whole-body energy expenditure.",
+        "evidence": {
+          "1568684": [
+            {
+              "sentences": [
+                1,
+                3
+              ],
+              "label": "CONTRADICT"
+            },
+            {
+              "sentences": [
+                4
+              ],
+              "label": "CONTRADICT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          1568684
+        ]
+      }
+    ],
+    "e4m-e6v1b7": [
+      {
+        "source": "SciFact/dev",
+        "id": 51,
+        "hypothesis": "ALDH1 expression is associated with better breast cancer outcomes.",
+        "evidence": {
+          "45638119": [
+            {
+              "sentences": [
+                4
+              ],
+              "label": "CONTRADICT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          45638119
+        ]
+      },
+      {
+        "source": "SciFact/dev",
+        "id": 53,
+        "hypothesis": "ALDH1 expression is associated with poorer prognosis in breast cancer.",
+        "evidence": {
+          "45638119": [
+            {
+              "sentences": [
+                4
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          45638119
+        ]
+      }
+    ],
+    "e4m-m3d8q9": [
+      {
+        "source": "SciFact/dev",
+        "id": 124,
+        "hypothesis": "Antiretroviral therapy reduces rates of tuberculosis across a broad range of CD4 strata.",
+        "evidence": {
+          "4883040": [
+            {
+              "sentences": [
+                8
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                10
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          4883040
+        ]
+      }
+    ],
+    "e4m-p1k5r4": [
+      {
+        "source": "SciFact/dev",
+        "id": 118,
+        "hypothesis": "Antibiotic induced alterations in the gut microbiome reduce resistance against Clostridium difficile",
+        "evidence": {
+          "6372244": [
+            {
+              "sentences": [
+                0
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                4
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          6372244
+        ]
+      }
+    ],
+    "e4m-d7s2w8": [
+      {
+        "source": "SciFact/dev",
+        "id": 70,
+        "hypothesis": "Activation of PPM1D suppresses p53 function.",
+        "evidence": {
+          "5956380": [
+            {
+              "sentences": [
+                5,
+                6
+              ],
+              "label": "SUPPORT"
+            }
+          ],
+          "4414547": [
+            {
+              "sentences": [
+                5
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          5956380,
+          4414547
+        ]
+      }
+    ],
+    "e4m-x4h9n1": [
+      {
+        "source": "SciFact/dev",
+        "id": 261,
+        "hypothesis": "Chronic aerobic exercise alters endothelial function, improving vasodilating mechanisms mediated by NO.",
+        "evidence": {
+          "1122279": [
+            {
+              "sentences": [
+                5,
+                10
+              ],
+              "label": "SUPPORT"
+            }
+          ],
+          "10697096": [
+            {
+              "sentences": [
+                12
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          1122279,
+          10697096
+        ]
+      }
+    ],
+    "e4m-v2j6c5": [
+      {
+        "source": "SciFact/dev",
+        "id": 533,
+        "hypothesis": "Hyperfibrinogenemia increases rates of femoropopliteal bypass thrombosis.",
+        "evidence": {
+          "12991445": [
+            {
+              "sentences": [
+                5
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                9
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                11
+              ],
+              "label": "SUPPORT"
+            },
+            {
+              "sentences": [
+                12
+              ],
+              "label": "SUPPORT"
+            }
+          ]
+        },
+        "cited_doc_ids": [
+          12991445
+        ]
+      }
+    ],
+    "e4m-b5t1k3": [
+      {
+        "source": "SciFact/dev",
+        "id": 1,
+        "hypothesis": "0-dimensional biomaterials show inductive properties.",
+        "evidence": {},
+        "cited_doc_ids": [
+          31715818
+        ]
+      }
+    ],
+    "e4m-h8n4p2": [
+      {
+        "source": "SciFact/dev",
+        "id": 94,
+        "hypothesis": "Albendazole is used to treat lymphatic filariasis.",
+        "evidence": {},
+        "cited_doc_ids": [
+          1215116
+        ]
+      }
+    ],
+    "e4m-j2w7f6": [
+      {
+        "source": "SciFact/dev",
+        "id": 13,
+        "hypothesis": "5% of perinatal mortality is due to low birth weight.",
+        "evidence": {},
+        "cited_doc_ids": [
+          1606628
+        ]
+      }
+    ],
+    "e4m-k9m3d1": [
+      {
+        "source": "SciFact/dev",
+        "id": 36,
+        "hypothesis": "A deficiency of vitamin B12 increases blood levels of homocysteine.",
+        "evidence": {},
+        "cited_doc_ids": [
+          5152028,
+          11705328
+        ]
+      }
+    ],
+    "e4m-r6c8v4": [
+      {
+        "source": "SciFact/dev",
+        "id": 507,
+        "hypothesis": "Helminths interfere with immune system control of macrophages activated by IL-4 favor Mycobacterium tuberculosis replication.",
+        "evidence": {},
+        "cited_doc_ids": [
+          30774694
+        ]
+      }
+    ],
+    "M6fa7d406c": {
+      "source": "ManConCorpus",
+      "claims": {
+        "12932862": "YS",
+        "17710578": "NO"
+      },
+      "question": "In women with pre-eclampsia, is mutation in renin-angiotensin gene associated with pre-eclampsia"
+    },
+    "Mee9688942": {
+      "source": "ManConCorpus",
+      "claims": {
+        "21050973": "YS",
+        "19559191": "NO"
+      },
+      "question": "In patients undergoing choronary artery bypass, does the combination of aspirin and clopidogrel, compared to aspirin alone, prevent graft occlusion or improve patency"
+    },
+    "M1eb55de99": {
+      "source": "ManConCorpus",
+      "claims": {
+        "16572495": "YS",
+        "20360902": "NO"
+      },
+      "question": "In Han Chinese population, is SNP T-778C of apolipoprotein M associated with risk of developing Diabetes or stroke"
+    },
+    "M69599e6e7": {
+      "source": "ManConCorpus",
+      "claims": {
+        "22475779": "YS",
+        "19505886": "NO"
+      },
+      "question": "In patients with choronary artery disease, is mutation or polymorphisms in endothelial nitric oxide synthase gene associated with CAD or MI or ACS development"
+    },
+    "Mc9ad49c81": {
+      "source": "ManConCorpus",
+      "claims": {
+        "11530961": "YS",
+        "10469162": "NO"
+      },
+      "question": "In patients with coronary artery disease (CAD), is C242T polymorphism of P22(PHOX) gene associated in development of CAD"
+    },
+    "Me974af13c": {
+      "source": "ManConCorpus",
+      "claims": {
+        "21610249": "YS",
+        "19789394": "NO"
+      },
+      "question": "In the elderlies, does omega 3 acid from fatty fish intake, compared with no consumption, reduce the risk of developing heart failure"
+    },
+    "M2b5ef15a0": {
+      "source": "ManConCorpus",
+      "claims": {
+        "15718182": "YS",
+        "22271753": "NO"
+      },
+      "question": "In elderly patients with CHF, does physical exercise or cardiac rehabilitation, compared to no exercise, improve cardiac function"
+    },
+    "Md99e77bab": {
+      "source": "ManConCorpus",
+      "claims": {
+        "16846656": "YS",
+        "18757089": "NO"
+      },
+      "question": "In patients with heart failure, do statin drugs treatment, compared to non statin drug treatment, improve cardiac function or prevent cardiac morbidity"
+    },
+    "M04fbf8545": {
+      "source": "ManConCorpus",
+      "claims": {
+        "19021989": "YS",
+        "22447880": "NO"
+      },
+      "question": "In patients with chronic heart disease, does Bone marrow Stem cell transplantation or injection, compared to none, improve cardiac function"
+    },
+    "M4fa2d9b32": {
+      "source": "ManConCorpus",
+      "claims": {
+        "2590590": "YS",
+        "8297701": "NO"
+      },
+      "question": "In patients with dilated cardiomyopathy, are HLA genes associated with development of Dilated Cardiomyopathy"
+    }
+  }
+}

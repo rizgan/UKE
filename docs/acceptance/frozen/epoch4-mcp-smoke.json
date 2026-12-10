@@ -1,0 +1,27 @@
+{
+  "database": "pilot300",
+  "corpus": "sinjar-300",
+  "binary_sha256": "8b99bd90b86f2acae9c8b0a99516c177eef6da9534fbfb4198af94f8a2a18d98",
+  "protocol": "2025-03-26",
+  "tools": [
+    "search_corpus",
+    "open_quote",
+    "list_claims",
+    "get_claim_bundle",
+    "set_claim_status",
+    "compare_perspectives",
+    "chapter_upsert_sentence",
+    "chapter_render",
+    "coverage_upsert",
+    "coverage_list",
+    "mark_source_changed",
+    "list_review_queue"
+  ],
+  "query": "سنجار",
+  "mode": "lexical",
+  "limit": 1,
+  "quote_uri": "uke://quote/sinjar-300/60163/9f5eb85f3499821a01b3313cc38cc9fd3631e5b05ead932c64ee55f1a2b97832/3383/3434",
+  "text_sha256": "62b125ddb3813147b32cbe66120baf6f8b18c19a5201b75f641ac36f145838fe",
+  "text_bytes": 51,
+  "search_text_equals_opened_quote": true
+}
