@@ -2,6 +2,8 @@
 
 UKE is a system for searching document collections and tracing results back to their sources. Import your own Markdown corpus, search it through the Rust CLI, or let an agent retrieve and cite evidence over MCP. Each citation identifies an exact passage in a stored document version. Updating a document keeps earlier versions available for citation.
 
+[Русское руководство](README.ru.md) · [Evaluation](#evaluation-results) · [MCP guide](docs/MCP.md)
+
 ## What UKE does
 
 - **Versioned ingestion.** Import UTF-8 Markdown by manifest. SurrealDB stores immutable versions keyed by SHA-256 and tracks the current version of each document.
@@ -38,21 +40,38 @@ For agent access, run `cargo run -- mcp` and configure your client as described 
 
 ## Evaluation results
 
-- **300-document Markdown pilot.** All 300 stored version hashes matched the original files. The audit verified exact source spans and quotation text for all 881 extracted claim candidates. Claim interpretation and attribution still require review. [Pilot report](docs/acceptance/stage7.md)
-- **Held-out evidence retrieval.** For 22 answerable questions with 23 expected evidence strings, the top five hybrid results contained 19 of 23 strings for Russian queries and 21 of 23 for Arabic queries against the same Arabic corpus. Median hybrid query time in that pilot was 0.74 seconds, including CLI startup. [Pilot report](docs/acceptance/stage7.md)
+### Finding Arabic evidence from Russian and Arabic queries
 
-### FRAMES question answering
+The [300-document pilot](docs/acceptance/stage7.md) checked 22 held-out questions in both languages. Each cell counts how many of the 23 expected Arabic text spans appeared in the first five results.
 
-| System and configuration | Answer model | Questions evaluated | Reported accuracy | Source |
-| --- | --- | ---: | ---: | --- |
-| UKE, optimized baseline | Qwen 3.8 Flash | 100 | **93% (93/100)** | UKE Epoch 3 |
-| UKE with supplemental lexical passages | Qwen 3.8 Flash | 100 | 92% (92/100) | UKE Epoch 3 |
-| UKE with supplemental HippoRAG 2 passages | Qwen 3.8 Flash | 100 | 90% (90/100) | UKE Epoch 3 |
-| RAGFlow, BM25 and grep | MiniMax M3 | Unspecified | 91% | [InfiniFlow paper](https://arxiv.org/html/2610.41172v1#S8) |
-| haiku.rag v0.114.0 | Inkling-2-Mini | 822 | 90.88% | [Project benchmark](https://ggozad.github.io/haiku.rag/benchmarks/#frames) |
-| FRAMES paper, multi-step retrieval | Gemini 1.5 Pro | 824 | 66% | [Original FRAMES paper](https://aclanthology.org/2025.naacl-long.243/) |
+| Query language | Lexical | Semantic | Hybrid |
+| --- | ---: | ---: | ---: |
+| Russian | 3/23 | **20/23** | 19/23 |
+| Arabic | 16/23 | **21/23** | **21/23** |
 
-The three UKE configurations used the same 100 previously evaluated questions, the same initial retrieval, and blind grading. The external scores come from separate studies. A head-to-head comparison would require the same questions, corpus, answer model, and grading protocol.
+**Source integrity.** All 300 document hashes matched the original files. All 881 extracted claim candidates had matching quotation text and byte ranges. These checks establish what the source says at a given location. Interpreting the passage and attributing a claim still require review.
+
+### Answering multi-source questions on FRAMES
+
+[UKE evaluation report](docs/acceptance/frames-epoch3-final.md) · 100 previously evaluated questions · Qwen 3.8 Flash · shared initial retrieval and blind grading
+
+| Configuration | Correct answers | Accuracy |
+| --- | ---: | ---: |
+| UKE | **93/100** | **93%** |
+| UKE with supplemental lexical passages | 92/100 | 92% |
+| UKE with supplemental HippoRAG 2 passages | 90/100 | 90% |
+
+The experiment tests how supplemental passages affect the UKE reader. It does not evaluate standalone HippoRAG 2. Compared with lexical supplementation, graph passages corrected three answers and introduced five errors. The difference was inconclusive.
+
+**External benchmarks.** [haiku.rag](https://ggozad.github.io/haiku.rag/benchmarks/#frames) reports 90.63% with Qwen4-35B-A3B-FP8 and 90.15% with Inkling-2-Mini on 822 cases. The [original FRAMES study](https://aclanthology.org/2025.naacl-long.243/) reports 66% for multi-step retrieval on 824 questions. Different question sets, models, corpora and grading protocols preclude ranking these systems against the UKE sample.
+
+### Experimental vector search
+
+A local DiskANN F16 trial used 10,000 real vectors with 1,024 dimensions. On 12 held-out questions in Russian and Arabic, the index recovered **479 of 480** exact F32 top-20 neighbors (99.79%). This measures agreement with exhaustive search.
+
+A separate historical test asked two questions in both languages. The standard hybrid path and the DiskANN hybrid variant returned identical ordered top-20 lists for all four queries. Both retrieved the complete evidence chain in **2/4** cases. All **320/320** citation checks across the tested paths matched the stored bytes. The missing second source remains an open retrieval problem.
+
+These figures come from a local experiment. DiskANN is experimental and the standard search configuration remains unchanged.
 
 ## Documentation
 
