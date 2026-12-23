@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import SYSTEM, decode_decision
+from ._usage import nonnegative_int
 from .metering import mark_attempt_terminal, preregister_attempt, reserve_attempt_dir, stamp_attempt_input_digests
 from .research_gate import closed_bench_enabled
 
@@ -34,12 +35,6 @@ _TOOL_ACTION_EVENT_HINTS = re.compile(
 )
 _CHATGPT_LOGIN_MARKER = "Logged in using ChatGPT"
 _CODEX_BIN = "codex"
-
-
-def _non_neg_int(value: Any) -> int | None:
-    if isinstance(value, bool) or value is None:
-        return None
-    return value if isinstance(value, int) and value >= 0 else None
 
 
 def _assert_model(model: str) -> str:
@@ -202,12 +197,12 @@ def _agent_message_text(event: dict[str, Any]) -> str | None:
 def _usage_receipt(usage: Any) -> tuple[dict[str, Any] | None, str | None, bool]:
     if not isinstance(usage, dict):
         return None, "usage_missing", False
-    input_t = _non_neg_int(usage.get("input_tokens"))
-    output_t = _non_neg_int(usage.get("output_tokens"))
-    total_t = _non_neg_int(usage.get("total_tokens"))
-    cached = _non_neg_int(usage.get("cached_input_tokens"))
+    input_t = nonnegative_int(usage.get("input_tokens"))
+    output_t = nonnegative_int(usage.get("output_tokens"))
+    total_t = nonnegative_int(usage.get("total_tokens"))
+    cached = nonnegative_int(usage.get("cached_input_tokens"))
     cache_write_known = "cache_write_input_tokens" in usage
-    cache_write = _non_neg_int(usage.get("cache_write_input_tokens")) if cache_write_known else None
+    cache_write = nonnegative_int(usage.get("cache_write_input_tokens")) if cache_write_known else None
     if None in (input_t, output_t, cached) or cached > input_t:
         return None, "usage_incomplete", cache_write_known
     if "total_tokens" not in usage:
@@ -224,7 +219,7 @@ def _usage_receipt(usage: Any) -> tuple[dict[str, Any] | None, str | None, bool]
             return None, "usage_component_sum_mismatch", cache_write_known
     reasoning = None
     if "reasoning_output_tokens" in usage:
-        reasoning = _non_neg_int(usage.get("reasoning_output_tokens"))
+        reasoning = nonnegative_int(usage.get("reasoning_output_tokens"))
         if reasoning is None or reasoning > output_t:
             return None, "reasoning_invalid", cache_write_known
     receipt: dict[str, Any] = {

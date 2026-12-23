@@ -2,6 +2,20 @@ use crate::paragraph::{floor_utf8_boundary, ceil_utf8_boundary, slice_utf8};
 use anyhow::{Context, Result, bail};
 use std::fmt;
 
+/// Normalize whitespace and keep at most 12 words and 120 characters for display.
+pub(crate) fn quote_context(text: &str) -> String {
+    let flat = text
+        .split_whitespace()
+        .take(12)
+        .collect::<Vec<_>>()
+        .join(" ");
+    if flat.chars().count() > 120 {
+        flat.chars().take(120).collect()
+    } else {
+        flat
+    }
+}
+
 /// Version-qualified durable quote URI.
 /// `uke://quote/{corpus_id}/{archive_id}/{version_sha256}/{byte_start}/{byte_end}`
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -122,6 +136,18 @@ mod tests {
     use crate::hash::sha256_hex;
     use crate::paragraph::{paragraph_spans, validate_utf8_quote_range};
     use std::path::PathBuf;
+
+    #[test]
+    fn quote_context_limits_words_and_unicode_characters() {
+        assert_eq!(quote_context(" \t\n"), "");
+        assert_eq!(quote_context("one\t two\nthree"), "one two three");
+        assert_eq!(
+            quote_context("1 2 3 4 5 6 7 8 9 10 11 12 13"),
+            "1 2 3 4 5 6 7 8 9 10 11 12"
+        );
+        assert_eq!(quote_context(&"я".repeat(120)), "я".repeat(120));
+        assert_eq!(quote_context(&"я".repeat(121)), "я".repeat(120));
+    }
 
     #[test]
     fn roundtrip_parse() {

@@ -88,6 +88,42 @@ impl SurrealHttp {
         parse_sql_response(&body)
     }
 
+    /// Membership comes from `doc_current` for this corpus (not the importer allowlist).
+    pub(crate) async fn fetch_current_versions(
+        &self,
+        corpus_id: &str,
+        archive_filter: Option<&str>,
+    ) -> Result<Vec<(String, String)>> {
+        let q = format!(
+            "SELECT archive_id, version_sha256 FROM doc_current WHERE corpus_id = {} ORDER BY archive_id;",
+            json_string(corpus_id),
+        );
+        let rows = self.sql(&q).await?;
+        let mut out = Vec::new();
+        if let Some(arr) = rows.first().and_then(|v| v.as_array()) {
+            for item in arr {
+                let aid = item
+                    .get("archive_id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let ver = item
+                    .get("version_sha256")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                if aid.is_empty() || ver.is_empty() {
+                    continue;
+                }
+                if let Some(want) = archive_filter {
+                    if aid != want {
+                        continue;
+                    }
+                }
+                out.push((aid.to_string(), ver.to_string()));
+            }
+        }
+        Ok(out)
+    }
+
     pub async fn sql_var(&self, statements: &str, vars: Value) -> Result<Vec<Value>> {
         let params = vec![Value::String(statements.to_string()), vars];
         self.rpc_query(params).await

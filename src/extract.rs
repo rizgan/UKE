@@ -8,17 +8,22 @@ use crate::manifest;
 use crate::paragraph::validate_utf8_quote_range;
 use crate::quote::QuoteUri;
 use crate::surreal::{SurrealHttp, json_string};
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::io::Write;
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Output, Stdio};
+use std::thread::{self, JoinHandle};
 use std::time::Duration;
 use uuid::Uuid;
 
 const TXN_MAX_ATTEMPTS: u32 = 6;
 const TXN_RETRY_BASE_MS: u64 = 40;
+// One budget per document, including all of its extraction chunks.
+const WORKER_EXCHANGE_LIMIT: Duration = Duration::from_secs(15 * 60);
+const WORKER_REAP_GRACE: Duration = Duration::from_secs(2);
+const WORKER_POLL_INTERVAL: Duration = Duration::from_millis(20);
 
 #[derive(Clone, Debug)]
 pub struct ExtractOptions {
@@ -231,7 +236,7 @@ async fn extract_one_doc(
         fetch_version_raw(db, &cfg.corpus_id, archive_id, &version_sha).await?;
     let text = std::str::from_utf8(&raw).context("doc_version raw is not UTF-8")?;
 
-    let worker = invoke_python_worker(opts, text)?;
+    let worker = invoke_python_worker(opts, text).await?;
     if !worker.ok {
         bail!(
             "langextract worker failed: {}",
@@ -416,7 +421,7 @@ fn candidate_id_for(
     sha256_hex(key.as_bytes())
 }
 
-fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<WorkerResponse> {
+async fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<WorkerResponse> {
     let req = json!({
         "text": text,
         "model_id": opts.model_id,
@@ -435,17 +440,24 @@ fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<WorkerRespo
         .env("PYTHONUTF8", "1")
         .env("PYTHONIOENCODING", "utf-8");
 
+    let request = serde_json::to_vec(&req)?;
     let mut child = cmd.spawn().with_context(|| {
         format!(
             "failed to spawn {} -m uke_extract (create .venv / set UKE_PYTHON)",
             opts.python.display()
         )
     })?;
-    {
-        let stdin = child.stdin.as_mut().context("worker stdin")?;
-        stdin.write_all(serde_json::to_string(&req)?.as_bytes())?;
+    let result = exchange_worker(&mut child, request, WORKER_EXCHANGE_LIMIT).await;
+    if result.is_err() && !matches!(child.try_wait(), Ok(Some(_))) {
+        // If the OS did not report exit in the grace period, keep reaping off
+        // the batch path. Report the cleanup failure rather than waiting here.
+        if let Err(error) = thread::Builder::new().spawn(move || {
+            let _ = child.wait();
+        }) {
+            eprintln!("could not schedule python worker reap: {error}");
+        }
     }
-    let output = child.wait_with_output().context("worker wait")?;
+    let output = result?;
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
     if stdout.trim().is_empty() {
@@ -467,6 +479,97 @@ fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<WorkerRespo
         );
     }
     Ok(parsed)
+}
+
+async fn exchange_worker(child: &mut Child, request: Vec<u8>, limit: Duration) -> Result<Output> {
+    let result = tokio::select! {
+        biased;
+        _ = tokio::time::sleep(limit) => Err(anyhow!("python worker exchange timed out after {limit:?}")),
+        result = collect_worker_output(child, request) => result,
+    };
+    match result {
+        Ok(output) => Ok(output),
+        Err(error) => match stop_worker(child).await {
+            Ok(()) => Err(error),
+            Err(cleanup) => Err(cleanup.context(error)),
+        },
+    }
+}
+
+async fn collect_worker_output(child: &mut Child, request: Vec<u8>) -> Result<Output> {
+    let mut stdin = child.stdin.take().context("worker stdin")?;
+    // Use independent threads for blocking pipes. In particular, a pipe still
+    // held open by another process must not block Tokio runtime shutdown.
+    let write = thread::Builder::new()
+        .spawn(move || {
+            let result = stdin.write_all(&request);
+            drop(stdin); // EOF is part of the one-shot request protocol.
+            result
+        })
+        .context("start worker stdin writer")?;
+    let stdout = read_worker_pipe(child.stdout.take().context("worker stdout")?)
+        .context("start worker stdout reader")?;
+    let stderr = read_worker_pipe(child.stderr.take().context("worker stderr")?)
+        .context("start worker stderr reader")?;
+
+    let status = loop {
+        let status = child.try_wait().context("worker wait")?;
+        if let (Some(status), true, true, true) = (
+            status,
+            write.is_finished(),
+            stdout.is_finished(),
+            stderr.is_finished(),
+        ) {
+            break status;
+        }
+        tokio::time::sleep(WORKER_POLL_INTERVAL).await;
+    };
+    finish_worker_io(write, "stdin")?;
+    Ok(Output {
+        status,
+        stdout: finish_worker_io(stdout, "stdout")?,
+        stderr: finish_worker_io(stderr, "stderr")?,
+    })
+}
+
+fn finish_worker_io<T>(task: JoinHandle<io::Result<T>>, pipe: &str) -> Result<T> {
+    task.join()
+        .map_err(|_| anyhow!("worker {pipe} thread panicked"))?
+        .with_context(|| format!("worker {pipe} I/O"))
+}
+
+fn read_worker_pipe(
+    mut pipe: impl Read + Send + 'static,
+) -> io::Result<JoinHandle<io::Result<Vec<u8>>>> {
+    thread::Builder::new().spawn(move || {
+        let mut bytes = Vec::new();
+        pipe.read_to_end(&mut bytes)?;
+        Ok(bytes)
+    })
+}
+
+async fn stop_worker(child: &mut Child) -> Result<()> {
+    if matches!(child.try_wait(), Ok(Some(_))) {
+        return Ok(()); // Already reaped (e.g. inherited output pipe still open).
+    }
+    let kill = child.kill();
+    // Even if kill raced with natural exit, still reap and confirm exit.
+    match tokio::time::timeout(WORKER_REAP_GRACE, async {
+        loop {
+            if child.try_wait()?.is_some() {
+                return Ok::<(), io::Error>(());
+            }
+            tokio::time::sleep(WORKER_POLL_INTERVAL).await;
+        }
+    })
+    .await
+    {
+        Ok(status) => status.context("reap python worker"),
+        Err(_) => {
+            kill.context("kill python worker")?;
+            bail!("python worker not reaped within {WORKER_REAP_GRACE:?} after kill");
+        }
+    }
 }
 
 fn python_root() -> PathBuf {
@@ -494,6 +597,7 @@ fn is_material_failure(err: &anyhow::Error) -> bool {
     s.contains("llm backend")
         || s.contains("langextract worker failed")
         || s.contains("failed to spawn")
+        || s.contains("python worker exchange timed out")
         || s.contains("python worker produced no stdout")
 }
 
@@ -1748,6 +1852,80 @@ mod tests {
             .unwrap_or("")
             .to_string();
         assert_eq!(st, "accepted");
+    }
+
+    fn python_worker_fixture(script: &str) -> std::process::Child {
+        Command::new(default_python())
+            .args(["-c", script])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("start controlled Python worker")
+    }
+
+    #[tokio::test]
+    async fn worker_exchange_preserves_response_and_stderr() {
+        let mut child = python_worker_fixture(
+            "import json, sys\n\
+             sys.stdout.buffer.write(b' ' * 1048576)\n\
+             sys.stdout.buffer.flush()\n\
+             sys.stderr.buffer.write(b'x' * 1048576)\n\
+             sys.stderr.buffer.flush()\n\
+             request = json.load(sys.stdin)\n\
+             print(json.dumps({'ok': len(request['text']) == 1048576, 'model_id': request['model_id']}))",
+        );
+        let request =
+            serde_json::to_vec(&json!({"model_id": "fixture", "text": "a".repeat(1 << 20)}))
+                .unwrap();
+        let output = exchange_worker(&mut child, request, Duration::from_secs(5))
+            .await
+            .unwrap();
+        assert!(output.status.success());
+        let response: WorkerResponse = serde_json::from_slice(&output.stdout).unwrap();
+        assert!(response.ok);
+        assert_eq!(response.model_id.as_deref(), Some("fixture"));
+        assert_eq!(output.stderr, vec![b'x'; 1 << 20]);
+    }
+
+    #[tokio::test]
+    async fn worker_exchange_timeout_is_material() {
+        for (stage, script) in [
+            ("stdin", "import time; time.sleep(5)"),
+            (
+                "stdout",
+                "import os, sys, time; sys.stdin.buffer.read(); os.close(2); time.sleep(5)",
+            ),
+            (
+                "stderr",
+                "import os, sys, time; sys.stdin.buffer.read(); os.close(1); time.sleep(5)",
+            ),
+            (
+                "exit",
+                r#"import os, sys, time; sys.stdin.buffer.read(); print('{"ok": true}', flush=True); os.close(1); os.close(2); time.sleep(5)"#,
+            ),
+        ] {
+            let mut child = python_worker_fixture(script);
+            let started = std::time::Instant::now();
+            let request = vec![b'x'; 1024 * 1024];
+            let result = exchange_worker(&mut child, request, Duration::from_secs(1)).await;
+            assert!(
+                started.elapsed() < Duration::from_secs(4),
+                "blocked on {stage}: {result:?}"
+            );
+            let error = result.unwrap_err();
+            assert!(
+                error.to_string().contains("timed out"),
+                "{stage}: {error:#}"
+            );
+            // The caller must be able to observe exit immediately, without blocking.
+            let status = child
+                .try_wait()
+                .unwrap()
+                .expect("worker exited before return");
+            assert!(!status.success(), "{stage}: worker was not killed");
+            assert!(is_material_failure(&error), "{stage}: {error:#}");
+        }
     }
 
     #[test]

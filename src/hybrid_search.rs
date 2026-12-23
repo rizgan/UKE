@@ -9,6 +9,7 @@ use crate::embed_math::{cosine_similarity, decode_vector_b64, l2_normalize, reci
 use crate::markdown_score::{display_snippet, paragraph_scorable_text};
 use crate::normalize::{language_matches_filter, tokenize};
 use crate::paragraph::{slice_utf8, validate_utf8_quote_range};
+use crate::quote::quote_context;
 use crate::search::{
     search_paragraphs_ex, SearchFilters, SearchResponse, source_lang_has_corpus,
 };
@@ -664,19 +665,6 @@ async fn load_current_embeddings(
         }
     }
     Ok(out)
-}
-
-fn quote_context(text: &str) -> String {
-    let flat: String = text
-        .split_whitespace()
-        .take(12)
-        .collect::<Vec<_>>()
-        .join(" ");
-    if flat.chars().count() > 120 {
-        flat.chars().take(120).collect()
-    } else {
-        flat
-    }
 }
 
 fn empty(query: &str, limit: usize, mode: &str) -> HybridSearchResponse {

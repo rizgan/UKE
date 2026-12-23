@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ._usage import nonnegative_int
+
 USAGE_CUSTOM_TYPE = "pi-cursor-sdk:usage-v1"
 USAGE_ORIGIN_CUSTOM_TYPE = "pi-cursor-sdk:usage-origin-v1"
 USAGE_EVENT_TYPE = "entry_appended"
@@ -38,14 +40,6 @@ def _diagnostic_journal_line(line: str) -> bool:
     return bool(_DIAGNOSTIC_INFO.match(line) or _DIAGNOSTIC_MANAGED_SKILLS_REMOVED.match(line))
 
 
-def _non_neg_int(value: Any) -> int | None:
-    if isinstance(value, bool) or value is None:
-        return None
-    if isinstance(value, int):
-        return value if value >= 0 else None
-    return None
-
-
 def _exact_version(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value == USAGE_VERSION
 
@@ -56,11 +50,11 @@ def _usage_components_block(block: dict[str, Any], *, allow_reasoning: bool = Fa
     Proven Pi receipt: input+output+cacheRead+cacheWrite == total.
     reasoningTokens (when present) is a subset of output and must not be added again.
     """
-    total = _non_neg_int(block.get("totalTokens", block.get("total")))
-    inp = _non_neg_int(block.get("inputTokens", block.get("input")))
-    out = _non_neg_int(block.get("outputTokens", block.get("output")))
-    cache_r = _non_neg_int(block.get("cacheReadTokens", block.get("cacheRead")))
-    cache_w = _non_neg_int(block.get("cacheWriteTokens", block.get("cacheWrite")))
+    total = nonnegative_int(block.get("totalTokens", block.get("total")))
+    inp = nonnegative_int(block.get("inputTokens", block.get("input")))
+    out = nonnegative_int(block.get("outputTokens", block.get("output")))
+    cache_r = nonnegative_int(block.get("cacheReadTokens", block.get("cacheRead")))
+    cache_w = nonnegative_int(block.get("cacheWriteTokens", block.get("cacheWrite")))
     if None in (total, inp, out, cache_r, cache_w):
         return None
     if total == 0:
@@ -68,11 +62,11 @@ def _usage_components_block(block: dict[str, Any], *, allow_reasoning: bool = Fa
     if inp + out + cache_r + cache_w != total:
         return None
     if allow_reasoning and "reasoningTokens" in block:
-        reasoning = _non_neg_int(block.get("reasoningTokens"))
+        reasoning = nonnegative_int(block.get("reasoningTokens"))
         if reasoning is None or reasoning > out:
             return None
     elif allow_reasoning and "reasoning" in block:
-        reasoning = _non_neg_int(block.get("reasoning"))
+        reasoning = nonnegative_int(block.get("reasoning"))
         if reasoning is None or reasoning > out:
             return None
     return {k: v for k, v in zip(RECEIPT_KEYS, (total, inp, out, cache_r, cache_w))}
@@ -172,7 +166,7 @@ def _assistant_from_event(event: dict[str, Any], *, line_ordinal: int) -> dict[s
             usage = comps
             usage_status = "positive_usage"
         else:
-            tt = _non_neg_int(u.get("totalTokens"))
+            tt = nonnegative_int(u.get("totalTokens"))
             if tt == 0:
                 usage_status = "error" if _stop_class(msg.get("stopReason"), msg.get("errorMessage")) == "abnormal" else "zero_usage"
             elif tt is None and not any(k in u for k in ("input", "output", "cacheRead", "cacheWrite", "totalTokens")):

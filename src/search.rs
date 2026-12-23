@@ -10,7 +10,7 @@ use crate::rank::{
 };
 use crate::normalize::{normalize_token, tokenize};
 use crate::paragraph::slice_utf8;
-use crate::quote::QuoteUri;
+use crate::quote::{quote_context, QuoteUri};
 use crate::statement_retrieval::{parse_query_intent, StatementAnalysis};
 use crate::surreal::{SurrealHttp, json_string};
 use anyhow::{Context, Result, bail};
@@ -97,7 +97,9 @@ pub async fn search_paragraphs_ex(
         bail!("--lang must be ar, ru, or all");
     }
 
-    let currents = fetch_current_versions(db, cfg, filters.archive_id.as_deref()).await?;
+    let currents = db
+        .fetch_current_versions(&cfg.corpus_id, filters.archive_id.as_deref())
+        .await?;
     if currents.is_empty() {
         return Ok(empty_response(query, limit, json_out && !quiet, quiet));
     }
@@ -317,19 +319,6 @@ fn prepare_query_terms(raw_tokens: &[String], aliases: &AliasIndex, _lang: &str)
     aliases.expand_query_tokens(&norms)
 }
 
-fn quote_context(text: &str) -> String {
-    let flat: String = text
-        .split_whitespace()
-        .take(12)
-        .collect::<Vec<_>>()
-        .join(" ");
-    if flat.chars().count() > 120 {
-        flat.chars().take(120).collect()
-    } else {
-        flat
-    }
-}
-
 fn should_keep_candidate(score: f64, statement: &StatementAnalysis, query: &crate::statement_retrieval::QueryIntent) -> bool {
     if score > 0.0 {
         return true;
@@ -404,44 +393,6 @@ async fn build_preprocess_from_db(
         ));
     }
     build_preprocess(&para_inputs, &raw_by_archive, aliases, lang)
-}
-
-/// Membership comes from `doc_current` for this corpus (not the default importer allowlist).
-async fn fetch_current_versions(
-    db: &SurrealHttp,
-    cfg: &Config,
-    archive_filter: Option<&str>,
-) -> Result<Vec<(String, String)>> {
-    let q = format!(
-        "SELECT archive_id, version_sha256 FROM doc_current WHERE corpus_id = {} ORDER BY archive_id;",
-        json_string(&cfg.corpus_id),
-    );
-    let rows = db.sql(&q).await?;
-    let mut out = Vec::new();
-    if let Some(arr) = rows.first().and_then(|v| v.as_array()) {
-        for item in arr {
-            let aid = item
-                .get("archive_id")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            let ver = item
-                .get("version_sha256")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            if aid.is_empty() || ver.is_empty() {
-                continue;
-            }
-            if let Some(want) = archive_filter {
-                if aid != want {
-                    continue;
-                }
-            }
-            out.push((aid, ver));
-        }
-    }
-    Ok(out)
 }
 
 struct BulkPara {
@@ -596,12 +547,6 @@ mod tests {
             strong_evidence: false,
             statement,
         }
-    }
-
-    #[test]
-    fn quote_context_short() {
-        let c = quote_context("one two three");
-        assert!(c.contains("one"));
     }
 
     #[test]

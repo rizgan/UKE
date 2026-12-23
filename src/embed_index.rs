@@ -87,8 +87,16 @@ pub async fn index_corpus(
     )
     .await?;
 
-    let currents = fetch_current_versions(db, cfg, opts.archive_id.as_deref()).await?;
+    let currents = db
+        .fetch_current_versions(&cfg.corpus_id, opts.archive_id.as_deref())
+        .await?;
     if currents.is_empty() {
+        if let Some(want) = opts.archive_id.as_deref() {
+            bail!(
+                "archive_id {want} is not in doc_current for corpus {}",
+                cfg.corpus_id
+            );
+        }
         bail!("no current document versions to index (import first)");
     }
 
@@ -508,48 +516,6 @@ async fn load_current_index_inputs(
         }
     }
     Ok((raw_by_key, paras))
-}
-
-async fn fetch_current_versions(
-    db: &SurrealHttp,
-    cfg: &Config,
-    archive_filter: Option<&str>,
-) -> Result<Vec<(String, String)>> {
-    let q = format!(
-        "SELECT archive_id, version_sha256 FROM doc_current WHERE corpus_id = {} ORDER BY archive_id;",
-        json_string(&cfg.corpus_id),
-    );
-    let rows = db.sql(&q).await?;
-    let mut out = Vec::new();
-    if let Some(arr) = rows.first().and_then(|v| v.as_array()) {
-        for item in arr {
-            let aid = item
-                .get("archive_id")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            let ver = item
-                .get("version_sha256")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            if aid.is_empty() || ver.is_empty() {
-                continue;
-            }
-            if let Some(want) = archive_filter {
-                if aid != want {
-                    continue;
-                }
-            }
-            out.push((aid, ver));
-        }
-    }
-    if let Some(want) = archive_filter {
-        if out.is_empty() {
-            bail!("archive_id {want} is not in doc_current for corpus {}", cfg.corpus_id);
-        }
-    }
-    Ok(out)
 }
 
 #[cfg(test)]

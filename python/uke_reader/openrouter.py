@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import SYSTEM, decode_decision
+from ._usage import nonnegative_int
 from .metering import mark_attempt_terminal, preregister_attempt, reserve_attempt_dir
 from .research_gate import closed_bench_enabled
 
@@ -45,12 +46,6 @@ def _cost_acceptable(cost: Any) -> bool:
             return False
         return cost <= int(_MAX_FINITE_COST)
     return False
-
-
-def _nn_int(value: Any) -> int | None:
-    if isinstance(value, bool) or value is None:
-        return None
-    return value if isinstance(value, int) and value >= 0 else None
 
 
 def _assert_selector(name: str, value: str) -> str:
@@ -97,26 +92,26 @@ def _usage_receipt(usage: Any) -> tuple[dict[str, Any] | None, str | None]:
     if not isinstance(usage, dict):
         return None, "usage_missing"
     total, prompt_t, completion_t = (
-        _nn_int(usage.get("total_tokens")),
-        _nn_int(usage.get("prompt_tokens")),
-        _nn_int(usage.get("completion_tokens")),
+        nonnegative_int(usage.get("total_tokens")),
+        nonnegative_int(usage.get("prompt_tokens")),
+        nonnegative_int(usage.get("completion_tokens")),
     )
     if None in (total, prompt_t, completion_t) or prompt_t + completion_t != total:
         return None, "usage_incomplete"
     details = usage.get("prompt_tokens_details")
     if not isinstance(details, dict) or "cached_tokens" not in details:
         return None, "cached_tokens_missing"
-    cache_read = _nn_int(details.get("cached_tokens"))
+    cache_read = nonnegative_int(details.get("cached_tokens"))
     if cache_read is None or cache_read > prompt_t:
         return None, "cache_read_invalid"
-    cache_write = _nn_int(details.get("cache_write_tokens"))
+    cache_write = nonnegative_int(details.get("cache_write_tokens"))
     if cache_write is None or cache_read + cache_write > prompt_t:
         return None, "cache_write_invalid"
     input_t = prompt_t - cache_read - cache_write
     comp_details = usage.get("completion_tokens_details")
     reasoning = None
     if isinstance(comp_details, dict) and "reasoning_tokens" in comp_details:
-        reasoning = _nn_int(comp_details.get("reasoning_tokens"))
+        reasoning = nonnegative_int(comp_details.get("reasoning_tokens"))
         if reasoning is None or reasoning > completion_t:
             return None, "reasoning_invalid"
     if input_t + completion_t + cache_read + cache_write != total:
