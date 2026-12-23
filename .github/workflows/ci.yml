@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked
+
+  python:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .venv
+      - run: .\.venv\Scripts\python.exe -m pip install -r python/requirements-dev.txt
+      - name: Run Python tests
+        env:
+          PYTHONPATH: python
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: .\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -q python/tests

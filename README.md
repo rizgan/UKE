@@ -1,5 +1,7 @@
 # UKE — Universal Knowledge Engine
 
+[![CI](https://github.com/rizgan/UKE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rizgan/UKE/actions/workflows/ci.yml)
+
 UKE is a system for searching document collections and tracing results back to their sources. Import your own Markdown corpus, search it through the Rust CLI, or let an agent retrieve and cite evidence over MCP. Each citation identifies an exact passage in a stored document version. Updating a document keeps earlier versions available for citation.
 
 [Русское руководство](README.ru.md) · [Evaluation](#evaluation-results) · [MCP guide](docs/MCP.md)
