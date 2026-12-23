@@ -78,3 +78,4 @@ These figures come from a local experiment. DiskANN is experimental and the stan
 - [Corpus manifests and offline evaluation](docs/STAGE7_PILOT.md)
 - [Lexical retrieval and ranking](docs/LEXICAL_RETRIEVAL.md)
 - [MCP setup and tools](docs/MCP.md)
+- [Development guide](docs/DEVELOPMENT.md) · [Project status](docs/STATUS.md) · [Agent rules](AGENTS.md)

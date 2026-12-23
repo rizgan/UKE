@@ -1,0 +1,33 @@
+# Project status
+
+Update this file when a meaningful step is finished. Newest first.
+
+## 2026-12-23 — repository cleanup
+
+- `main` = `origin/main`; only branch `main`. Stale `ao/*`, `automation/*`, `orchestrator/*` branches and worktree `uke-123` removed.
+- `9e65e22`: shared `SurrealHttp::fetch_current_versions` and `quote_context`, shared `nonnegative_int` in `uke_reader`, 15-min bound on the extract Python worker exchange.
+- `2c337a9`: accepted Epoch 4.1 delivery history merged with `-s ours` (main keeps its later 4.1 implementation from `34f92e5`); added `docs/acceptance/epoch4-1-closure.md` and `frozen/epoch4-41-clean-reproduction.json`.
+
+## Epochs
+
+| Epoch | State | Reference |
+|---|---|---|
+| FRAMES 1–3 | Accepted (UKE reader 93/100 on FRAMES sample) | `docs/acceptance/frames-epoch3-final.md` |
+| 4.0 | Done | `docs/acceptance/epoch4-0.md` |
+| 4.1 Source adapter, manifests, provenance | Accepted 2026-12-07 | `docs/acceptance/epoch4-1-closure.md` |
+| 4.2 Three extraction profiles (history/law/medicine) | **Open** — engineering done, blind acceptance (≥90% precision, ≥80% recall per profile, ≥4/5 insufficiency refusals) not passed | `docs/acceptance/epoch4-2.md` |
+
+## Where 4.2 stopped (2026-12-14)
+
+Work happens outside git in `tmp/epoch42-*` under the CTO writer guard.
+
+- Preregistration frozen: `tmp/epoch42-fresh-accept/PREREGISTRATION.DRAFT.md` (SHA `1f99764d…`).
+- Source pool: `tmp/epoch42-source-pool/` (121 ContractNLI references).
+- Blind annotation: first 30 B done; one B attempt failed with `ECONNRESET`; owner allowed exactly one technical repeat.
+- One-use repeat adapter in `tmp/epoch42-annotation-recovery/technical-repeat/owner-repeat/` (`owner_repeat.py` `a13f6cc7…`, `provision.py` `f75d838b…`; 21 synthetic tests). Prospective and `--plan` worked under guard with no spend.
+
+**Next steps:**
+1. Independent review of the latest `owner_repeat.py` (plan r1 does not authorize it).
+2. New `--plan`, Astra receipt (must also cover that startup/auth refresh cannot POST outside the fence).
+3. Single live B attempt and finalization; then score 4.2 against preregistration.
+4. Resolve the sticky `running` guard marker via `-Inspect`/`-Reconcile`.
