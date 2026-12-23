@@ -1,0 +1,11 @@
+# Checks that ADeveloper (github.com/rizgan/adeveloper) runs before every pull request.
+# `setup` runs with network on `main`; `verify` runs on the change, without network.
+# A machine may override `setup` in its ADeveloper config, e.g. with the full path of Python 3.12.
+setup = [
+  "python -m venv .venv && .venv\\Scripts\\python -m pip install -q --no-compile -r python/requirements-dev.txt",
+  "set TIKTOKEN_CACHE_DIR=.tiktoken-cache&& .venv\\Scripts\\python -c \"import tiktoken; tiktoken.get_encoding('o200k_harmony')\"",
+]
+verify = [
+  "cargo test --locked",
+  "set PYTHONPATH=python&& set PYTHONDONTWRITEBYTECODE=1&& set TIKTOKEN_CACHE_DIR=.tiktoken-cache&& .venv\\Scripts\\python -m pytest -p no:cacheprovider -q python/tests",
+]

@@ -12,3 +12,5 @@ python/**/__pycache__/
 *.md.bak
 Эталон*.md
 .superpowers/
+.tiktoken-cache/
+.adeveloper-tmp/
