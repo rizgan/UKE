@@ -1,9 +1,19 @@
+import os
+
 import pytest
 
 from uke_reader.followup import choose, generate, validate_query
+from uke_reader.joint_pack import encoder
 
 
 def test_frozen_reservation_noop_preserves_original_order():
+    if not os.getenv("TIKTOKEN_CACHE_DIR"):
+        pytest.skip("Set TIKTOKEN_CACHE_DIR to a cache containing tiktoken o200k_harmony")
+    try:
+        encoder()
+    except FileNotFoundError:
+        pytest.skip("Missing tiktoken o200k_harmony in TIKTOKEN_CACHE_DIR")
+
     original = [{"id": 0, "title": "Café", "text": "آزادی", "quote_uri": "a"}]
     assert choose("Who?", "Café", original, original)["status"] == "reservation_no_op"
 
