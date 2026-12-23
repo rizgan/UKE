@@ -2,6 +2,15 @@
 
 Update this file when a meaningful step is finished. Newest first.
 
+## 2026-12-24 — clean environment, ADeveloper, accuracy roadmap
+
+- `2bd63e7`: `beautifulsoup4` and `tiktoken` added to `requirements-lock.txt` (imported by `uke_wikipedia` and
+  `uke_reader`); `pytest` in the new `requirements-dev.txt`. A fresh `.venv` now runs the Python tests:
+  175 passed, 29 skipped, offline with the tiktoken encoding cached.
+- `.adeveloper.toml`: checks ADeveloper runs before every pull request (Plane project `UKE`).
+- `docs/ROADMAP.md`: how UKE gets ahead of RAGFlow / LightRAG / RAG-Anything on accuracy for the
+  Arabic–Russian book; stage A (book evaluation set and a like-for-like comparison) comes first.
+
 ## 2026-12-23 — repository cleanup
 
 - `main` = `origin/main`; only branch `main`. Stale `ao/*`, `automation/*`, `orchestrator/*` branches and worktree `uke-123` removed.
