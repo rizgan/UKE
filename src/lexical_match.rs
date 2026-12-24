@@ -41,9 +41,7 @@ fn levenshtein_bounded(a: &str, b: &str, max: u32) -> Option<u32> {
         let mut row_min = cur[0];
         for (j, &bc) in b_chars.iter().enumerate() {
             let cost = if ac == bc { 0 } else { 1 };
-            cur[j + 1] = (prev[j + 1] + 1)
-                .min(cur[j] + 1)
-                .min(prev[j] + cost);
+            cur[j + 1] = (prev[j + 1] + 1).min(cur[j] + 1).min(prev[j] + cost);
             row_min = row_min.min(cur[j + 1]);
         }
         if row_min > max {
@@ -52,7 +50,11 @@ fn levenshtein_bounded(a: &str, b: &str, max: u32) -> Option<u32> {
         std::mem::swap(&mut prev, &mut cur);
     }
     let d = prev[b_len];
-    if d <= max { Some(d) } else { None }
+    if d <= max {
+        Some(d)
+    } else {
+        None
+    }
 }
 
 /// True when two tokens are close enough for transliteration / spelling drift (Cyrillic only).

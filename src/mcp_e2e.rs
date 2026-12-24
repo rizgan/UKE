@@ -117,12 +117,21 @@ async fn e2e_mcp_search_chapter_coverage_and_invalid_args() -> Result<()> {
 
     // Unrelated archive must not mark this sentence.
     let unrelated = chapter::mark_source_changed(&state.db, &state.cfg, "62253").await?;
-    let marked = unrelated["marked_review"].as_array().cloned().unwrap_or_default();
-    assert!(marked.is_empty(), "unrelated archive must not mark review: {unrelated}");
+    let marked = unrelated["marked_review"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    assert!(
+        marked.is_empty(),
+        "unrelated archive must not mark review: {unrelated}"
+    );
 
     // Current-version match: no stale refs → no mark.
     let still_current = chapter::mark_source_changed(&state.db, &state.cfg, "99593").await?;
-    let marked = still_current["marked_review"].as_array().cloned().unwrap_or_default();
+    let marked = still_current["marked_review"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     assert!(
         marked.is_empty(),
         "matching current version must not mark: {still_current}"
@@ -146,7 +155,8 @@ async fn e2e_mcp_search_chapter_coverage_and_invalid_args() -> Result<()> {
     assert_eq!(rendered.sentences[0].links[0].href, uri_s);
 
     // Manual correction supersedes but keeps historical; cite the new current version.
-    let sha2 = import_doc::resolve_current_version(&state.db, &state.cfg.corpus_id, "99593").await?;
+    let sha2 =
+        import_doc::resolve_current_version(&state.db, &state.cfg.corpus_id, "99593").await?;
     let (raw2, _) =
         import_doc::fetch_version_raw(&state.db, &state.cfg.corpus_id, "99593", &sha2).await?;
     let mut byte_end2 = raw2.len().min(80).max(1);

@@ -1,14 +1,18 @@
 use crate::aliases::{AliasIndex, PhraseMatch};
 use crate::normalize::{normalize_token, tokenize};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
 #[cfg(test)]
 use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 /// Cue words normalized once; they are compared with every token of every paragraph.
-static REPORTING_CUES_NORMALIZED: LazyLock<Vec<String>> =
-    LazyLock::new(|| REPORTING_CUES.iter().map(|c| normalize_token(c.token)).collect());
+static REPORTING_CUES_NORMALIZED: LazyLock<Vec<String>> = LazyLock::new(|| {
+    REPORTING_CUES
+        .iter()
+        .map(|c| normalize_token(c.token))
+        .collect()
+});
 
 static CONTENT_CUES_NORMALIZED: LazyLock<Vec<(&'static str, Vec<String>)>> = LazyLock::new(|| {
     CONTENT_CUES
@@ -50,7 +54,8 @@ impl StatementAnalysis {
             0
         };
         let has_content_signal = content_matches > 0 || intent_family_matches > 0;
-        let tier = if subject_matches > 0 && (query.content_labels.is_empty() || has_content_signal) {
+        let tier = if subject_matches > 0 && (query.content_labels.is_empty() || has_content_signal)
+        {
             3
         } else if subject_matches > 0 {
             2
@@ -145,72 +150,371 @@ enum SpeakerGender {
 }
 
 const REPORTING_CUES: &[ReportingCue] = &[
-    ReportingCue { token: "قال", label: "reporting" },
-    ReportingCue { token: "قالت", label: "reporting" },
-    ReportingCue { token: "يقول", label: "reporting" },
-    ReportingCue { token: "ترى", label: "stance" },
-    ReportingCue { token: "يرى", label: "stance" },
-    ReportingCue { token: "ذكرت", label: "reporting" },
-    ReportingCue { token: "ذكر", label: "reporting" },
-    ReportingCue { token: "اضاف", label: "reporting" },
-    ReportingCue { token: "اضافت", label: "reporting" },
-    ReportingCue { token: "اوضح", label: "reporting" },
-    ReportingCue { token: "اوضحت", label: "reporting" },
-    ReportingCue { token: "صرح", label: "reporting" },
-    ReportingCue { token: "صرحت", label: "reporting" },
-    ReportingCue { token: "شدد", label: "stance" },
-    ReportingCue { token: "شددت", label: "stance" },
-    ReportingCue { token: "اعتبر", label: "stance" },
-    ReportingCue { token: "اعتبرت", label: "stance" },
-    ReportingCue { token: "اكد", label: "stance" },
-    ReportingCue { token: "اكدت", label: "stance" },
-    ReportingCue { token: "نفى", label: "stance" },
-    ReportingCue { token: "نفت", label: "stance" },
-    ReportingCue { token: "اتهم", label: "stance" },
-    ReportingCue { token: "اتهمت", label: "stance" },
-    ReportingCue { token: "دعا", label: "stance" },
-    ReportingCue { token: "دعت", label: "stance" },
-    ReportingCue { token: "طالب", label: "stance" },
-    ReportingCue { token: "طالبت", label: "stance" },
-    ReportingCue { token: "ناشد", label: "stance" },
-    ReportingCue { token: "ناشدت", label: "stance" },
-    ReportingCue { token: "حث", label: "stance" },
-    ReportingCue { token: "حثت", label: "stance" },
-    ReportingCue { token: "طلب", label: "stance" },
-    ReportingCue { token: "طلبت", label: "stance" },
-    ReportingCue { token: "said", label: "reporting" },
-    ReportingCue { token: "says", label: "reporting" },
-    ReportingCue { token: "stated", label: "reporting" },
-    ReportingCue { token: "reported", label: "reporting" },
-    ReportingCue { token: "according", label: "stance" },
-    ReportingCue { token: "view", label: "stance" },
-    ReportingCue { token: "заявил", label: "reporting" },
-    ReportingCue { token: "заявила", label: "reporting" },
-    ReportingCue { token: "сказал", label: "reporting" },
-    ReportingCue { token: "сказала", label: "reporting" },
-    ReportingCue { token: "сообщил", label: "reporting" },
-    ReportingCue { token: "сообщила", label: "reporting" },
-    ReportingCue { token: "считает", label: "stance" },
-    ReportingCue { token: "считала", label: "stance" },
-    ReportingCue { token: "подчеркнул", label: "stance" },
-    ReportingCue { token: "подчеркнула", label: "stance" },
-    ReportingCue { token: "подтвердил", label: "stance" },
-    ReportingCue { token: "подтвердила", label: "stance" },
-    ReportingCue { token: "отрицал", label: "stance" },
-    ReportingCue { token: "отрицала", label: "stance" },
+    ReportingCue {
+        token: "قال",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "قالت",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "يقول",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "ترى",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "يرى",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "ذكرت",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "ذكر",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "اضاف",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "اضافت",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "اوضح",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "اوضحت",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "صرح",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "صرحت",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "شدد",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "شددت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "اعتبر",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "اعتبرت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "اكد",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "اكدت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "نفى",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "نفت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "اتهم",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "اتهمت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "دعا",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "دعت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "طالب",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "طالبت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "ناشد",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "ناشدت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "حث",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "حثت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "طلب",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "طلبت",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "said",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "says",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "stated",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "reported",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "according",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "view",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "заявил",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "заявила",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "сказал",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "сказала",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "сообщил",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "сообщила",
+        label: "reporting",
+    },
+    ReportingCue {
+        token: "считает",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "считала",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "подчеркнул",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "подчеркнула",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "подтвердил",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "подтвердила",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "отрицал",
+        label: "stance",
+    },
+    ReportingCue {
+        token: "отрицала",
+        label: "stance",
+    },
 ];
 
 const CONTENT_CUES: &[(&str, &[&str])] = &[
-    ("reason", &["سبب", "بسبب", "لان", "لانه", "لذلك", "причин", "изза", "потому", "задержк"]),
-    ("priority", &["اولو", "اولويه", "اعطي", "اعطاء", "عاجل", "الاهم", "важн", "срочн", "priorit", "приоритет", "первоочеред"]),
-    ("action", &["خطه", "خطة", "اجراء", "تنفيذ", "اخلاء", "مهمه", "مهام", "эвакуац", "план", "действ", "мер", "задач", "task"]),
-    ("condition", &["اذا", "ان", "لو", "حاله", "если", "услов", "при", "when", "if"]),
-    ("demand", &["طالب", "طالبت", "دعا", "دعت", "ناشد", "ناشدت", "حث", "حثت", "طلب", "طلبت", "призва", "потребова", "попрос", "urge", "call", "request", "demand"]),
-    ("necessity", &["ضرور", "يجب", "ينبغي", "لازم", "must", "should", "need", "necessary", "необходим", "следует", "долж", "обяз"]),
-    ("objective", &["هدف", "اهداف", "غايه", "цель", "цел", "goal", "objective"]),
-    ("recommendation", &["اوص", "نصح", "وصى", "рекоменд", "совет", "suggest", "recommend"]),
-    ("judgment", &["اعتبر", "اعتبرت", "يرى", "ترى", "حذر", "حذرت", "انتقد", "انتقدت", "critic", "warn", "считает", "оцен", "предупред"]),
-    ("question", &["سؤال", "مساله", "مسألة", "استفس", "تساءل", "سأل", "question", "asked", "спрос", "вопрос"]),
+    (
+        "reason",
+        &[
+            "سبب",
+            "بسبب",
+            "لان",
+            "لانه",
+            "لذلك",
+            "причин",
+            "изза",
+            "потому",
+            "задержк",
+        ],
+    ),
+    (
+        "priority",
+        &[
+            "اولو",
+            "اولويه",
+            "اعطي",
+            "اعطاء",
+            "عاجل",
+            "الاهم",
+            "важн",
+            "срочн",
+            "priorit",
+            "приоритет",
+            "первоочеред",
+        ],
+    ),
+    (
+        "action",
+        &[
+            "خطه",
+            "خطة",
+            "اجراء",
+            "تنفيذ",
+            "اخلاء",
+            "مهمه",
+            "مهام",
+            "эвакуац",
+            "план",
+            "действ",
+            "мер",
+            "задач",
+            "task",
+        ],
+    ),
+    (
+        "condition",
+        &[
+            "اذا",
+            "ان",
+            "لو",
+            "حاله",
+            "если",
+            "услов",
+            "при",
+            "when",
+            "if",
+        ],
+    ),
+    (
+        "demand",
+        &[
+            "طالب",
+            "طالبت",
+            "دعا",
+            "دعت",
+            "ناشد",
+            "ناشدت",
+            "حث",
+            "حثت",
+            "طلب",
+            "طلبت",
+            "призва",
+            "потребова",
+            "попрос",
+            "urge",
+            "call",
+            "request",
+            "demand",
+        ],
+    ),
+    (
+        "necessity",
+        &[
+            "ضرور",
+            "يجب",
+            "ينبغي",
+            "لازم",
+            "must",
+            "should",
+            "need",
+            "necessary",
+            "необходим",
+            "следует",
+            "долж",
+            "обяз",
+        ],
+    ),
+    (
+        "objective",
+        &["هدف", "اهداف", "غايه", "цель", "цел", "goal", "objective"],
+    ),
+    (
+        "recommendation",
+        &[
+            "اوص",
+            "نصح",
+            "وصى",
+            "рекоменд",
+            "совет",
+            "suggest",
+            "recommend",
+        ],
+    ),
+    (
+        "judgment",
+        &[
+            "اعتبر",
+            "اعتبرت",
+            "يرى",
+            "ترى",
+            "حذر",
+            "حذرت",
+            "انتقد",
+            "انتقدت",
+            "critic",
+            "warn",
+            "считает",
+            "оцен",
+            "предупред",
+        ],
+    ),
+    (
+        "question",
+        &[
+            "سؤال",
+            "مساله",
+            "مسألة",
+            "استفس",
+            "تساءل",
+            "سأل",
+            "question",
+            "asked",
+            "спрос",
+            "вопрос",
+        ],
+    ),
 ];
 
 #[cfg(test)]
@@ -227,8 +531,14 @@ impl StatementSignals {
         Self {
             doc_id: doc_id.to_string(),
             base_score,
-            speaker_subjects: speaker_subjects.into_iter().map(|s| s.to_string()).collect(),
-            mentioned_objects: mentioned_objects.into_iter().map(|s| s.to_string()).collect(),
+            speaker_subjects: speaker_subjects
+                .into_iter()
+                .map(|s| s.to_string())
+                .collect(),
+            mentioned_objects: mentioned_objects
+                .into_iter()
+                .map(|s| s.to_string())
+                .collect(),
             content_labels: content_labels.into_iter().map(|s| s.to_string()).collect(),
             attribution: attribution.map(|(cue, kind)| AttributionSignal {
                 cue: cue.to_string(),
@@ -237,7 +547,6 @@ impl StatementSignals {
             }),
         }
     }
-
 }
 
 pub fn parse_query_intent(query: &str, aliases: &AliasIndex) -> QueryIntent {
@@ -296,7 +605,10 @@ pub fn analyze_statement_with_context(
 }
 
 #[cfg(test)]
-pub fn rerank_statement_candidates(candidates: &[StatementSignals], query: &QueryIntent) -> Vec<String> {
+pub fn rerank_statement_candidates(
+    candidates: &[StatementSignals],
+    query: &QueryIntent,
+) -> Vec<String> {
     let mut scored: Vec<(String, f64, usize)> = candidates
         .iter()
         .enumerate()
@@ -321,10 +633,7 @@ pub fn rerank_statement_candidates(candidates: &[StatementSignals], query: &Quer
         .retrieval_slate(query);
         b_slate
             .cmp(&a_slate)
-            .then_with(|| {
-                b.1.partial_cmp(&a.1)
-                    .unwrap_or(Ordering::Equal)
-            })
+            .then_with(|| b.1.partial_cmp(&a.1).unwrap_or(Ordering::Equal))
             .then_with(|| a.2.cmp(&b.2))
     });
     scored.into_iter().map(|(id, _, _)| id).collect()
@@ -461,8 +770,9 @@ fn resolve_speaker_for_cue(
         });
     }
     if cue_supports_inherited_subject(cue, tokens, mentions) {
-        return resolve_contextual_speaker(context)
-            .filter(|speaker| speaker.gender.is_none() || cue_gender(tokens, cue) == speaker.gender);
+        return resolve_contextual_speaker(context).filter(|speaker| {
+            speaker.gender.is_none() || cue_gender(tokens, cue) == speaker.gender
+        });
     }
     None
 }
@@ -577,7 +887,11 @@ fn cue_supports_inherited_subject(
             .any(|m| m.start > cue.start && m.start.saturating_sub(cue.start) <= 3)
 }
 
-fn attribution_cue_at(tokens: &[String], idx: usize, mentions: &[PersonMention]) -> Option<CueMatch> {
+fn attribution_cue_at(
+    tokens: &[String],
+    idx: usize,
+    mentions: &[PersonMention],
+) -> Option<CueMatch> {
     let reporting = REPORTING_CUES_NORMALIZED
         .iter()
         .position(|cue| token_matches_cue(&tokens[idx], cue))
@@ -596,34 +910,44 @@ fn attribution_cue_at(tokens: &[String], idx: usize, mentions: &[PersonMention])
     }
     if idx + 1 < tokens.len() {
         match (tokens[idx].as_str(), tokens[idx + 1].as_str()) {
-            ("по", "словам") => return Some(CueMatch {
-                text: "по словам".to_string(),
-                label: "stance",
-                start: idx,
-                end: idx + 2,
-                mode: CueMode::Perspective,
-            }),
-            ("по", "мнению") => return Some(CueMatch {
-                text: "по мнению".to_string(),
-                label: "stance",
-                start: idx,
-                end: idx + 2,
-                mode: CueMode::Perspective,
-            }),
-            ("في", "راي") => return Some(CueMatch {
-                text: "في راي".to_string(),
-                label: "stance",
-                start: idx,
-                end: idx + 2,
-                mode: CueMode::Perspective,
-            }),
+            ("по", "словам") => {
+                return Some(CueMatch {
+                    text: "по словам".to_string(),
+                    label: "stance",
+                    start: idx,
+                    end: idx + 2,
+                    mode: CueMode::Perspective,
+                })
+            }
+            ("по", "мнению") => {
+                return Some(CueMatch {
+                    text: "по мнению".to_string(),
+                    label: "stance",
+                    start: idx,
+                    end: idx + 2,
+                    mode: CueMode::Perspective,
+                })
+            }
+            ("في", "راي") => {
+                return Some(CueMatch {
+                    text: "في راي".to_string(),
+                    label: "stance",
+                    start: idx,
+                    end: idx + 2,
+                    mode: CueMode::Perspective,
+                })
+            }
             _ => {}
         }
     }
     None
 }
 
-fn perspective_cue_at(tokens: &[String], idx: usize, mentions: &[PersonMention]) -> Option<CueMatch> {
+fn perspective_cue_at(
+    tokens: &[String],
+    idx: usize,
+    mentions: &[PersonMention],
+) -> Option<CueMatch> {
     if tokens[idx] == "بالنسبه" {
         if idx + 1 < tokens.len() && matches!(tokens[idx + 1].as_str(), "الى" | "الي") {
             return Some(CueMatch {
@@ -662,7 +986,11 @@ fn perspective_cue_at(tokens: &[String], idx: usize, mentions: &[PersonMention])
             mode: CueMode::Perspective,
         });
     }
-    if idx + 2 < tokens.len() && tokens[idx] == "من" && tokens[idx + 1] == "وجهه" && tokens[idx + 2] == "نظر" {
+    if idx + 2 < tokens.len()
+        && tokens[idx] == "من"
+        && tokens[idx + 1] == "وجهه"
+        && tokens[idx + 2] == "نظر"
+    {
         return Some(CueMatch {
             text: "من وجهة نظر".to_string(),
             label: "stance",
@@ -689,7 +1017,17 @@ fn has_direct_quote_marks(text: &str) -> bool {
 fn is_object_preposition(token: &str) -> bool {
     matches!(
         token,
-        "عن" | "الى" | "الي" | "حول" | "بشان" | "بشأن" | "ل" | "о" | "об" | "обо" | "про" | "к"
+        "عن" | "الى"
+            | "الي"
+            | "حول"
+            | "بشان"
+            | "بشأن"
+            | "ل"
+            | "о"
+            | "об"
+            | "обо"
+            | "про"
+            | "к"
     )
 }
 
@@ -754,7 +1092,8 @@ fn has_perspective_proposition(tokens: &[String], mention_end: usize) -> bool {
     if tail[0] == "فان" || tail[0] == "ان" {
         return true;
     }
-    tail.iter().any(|token| !is_non_propositional_tail_token(token))
+    tail.iter()
+        .any(|token| !is_non_propositional_tail_token(token))
 }
 
 fn continuation_has_clear_complement(tokens: &[String], cue: &CueMatch) -> bool {
@@ -767,7 +1106,9 @@ fn continuation_has_clear_complement(tokens: &[String], cue: &CueMatch) -> bool 
     let normalized = normalize_token(next);
     matches_normalized_token(
         &normalized,
-        &["ان", "فان", "بان", "الى", "الي", "على", "عن", "حول", "بشان", "بشأن"],
+        &[
+            "ان", "فان", "بان", "الى", "الي", "على", "عن", "حول", "بشان", "بشأن",
+        ],
     ) || normalized
         .strip_prefix('ب')
         .is_some_and(|rest| rest.chars().count() >= 3)
@@ -779,8 +1120,7 @@ fn continuation_has_clear_complement(tokens: &[String], cue: &CueMatch) -> bool 
 fn is_non_propositional_tail_token(token: &str) -> bool {
     matches!(
         token,
-        "في"
-            | "الى"
+        "في" | "الى"
             | "الي"
             | "عن"
             | "على"
@@ -922,8 +1262,10 @@ fn classify_content_labels(tokens: &[String]) -> Vec<String> {
 
 fn cue_matches_condition_token(token: &str) -> bool {
     let normalized = normalize_token(token);
-    matches!(normalized.as_str(), "اذا" | "لو" | "حاله" | "если" | "при" | "when" | "if")
-        || normalized.contains("услов")
+    matches!(
+        normalized.as_str(),
+        "اذا" | "لو" | "حاله" | "если" | "при" | "when" | "if"
+    ) || normalized.contains("услов")
 }
 
 fn cue_matches_forms(forms: &[String], cues: &[String]) -> bool {
@@ -1006,10 +1348,19 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
             "قالت أميرة حداد إن سالم درويش عطّل الخطة بسبب نقص الوقود.",
             &aliases,
         );
-        assert_eq!(sig.attribution.as_ref().map(|a| a.kind.as_str()), Some("indirect"));
-        assert_eq!(sig.attribution.as_ref().map(|a| a.cue.as_str()), Some("قالت"));
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.kind.as_str()),
+            Some("indirect")
+        );
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.cue.as_str()),
+            Some("قالت")
+        );
         assert!(sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"));
-        assert!(sig.mentioned_objects.iter().any(|s| s == "pg:salim_darwish"));
+        assert!(sig
+            .mentioned_objects
+            .iter()
+            .any(|s| s == "pg:salim_darwish"));
         assert!(sig.content_labels.iter().any(|s| s == "reason"));
         assert!(sig.content_labels.iter().any(|s| s == "action"));
     }
@@ -1028,10 +1379,7 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
 
     #[test]
     fn reranker_prefers_subject_speaker_over_mentioned_object_role_reversal() {
-        let query = parse_query_intent(
-            "ماذا قالت أميرة حداد عن سبب التأخير",
-            &invented_aliases(),
-        );
+        let query = parse_query_intent("ماذا قالت أميرة حداد عن سبب التأخير", &invented_aliases());
         let subject = StatementSignals::invented(
             "subject",
             4.0,
@@ -1108,8 +1456,10 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
             vec!["question", "priority"],
             Some(("сказала", "indirect")),
         );
-        let order =
-            rerank_statement_candidates(&[mention_swamp, genuine_off_intent, genuine_relevant], &query);
+        let order = rerank_statement_candidates(
+            &[mention_swamp, genuine_off_intent, genuine_relevant],
+            &query,
+        );
         assert_eq!(
             order,
             vec![
@@ -1135,10 +1485,7 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
     #[test]
     fn conjunction_prefixed_arabic_reporting_cue_is_detected() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "وقالت أميرة حداد إن الأولوية الآن للإجلاء.",
-            &aliases,
-        );
+        let sig = analyze_statement("وقالت أميرة حداد إن الأولوية الآن للإجلاء.", &aliases);
         assert!(sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"));
         assert!(sig.attribution.is_some(), "{sig:?}");
     }
@@ -1146,42 +1493,45 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
     #[test]
     fn curly_quotes_mark_direct_speech_without_colon_heuristic() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "قالت أميرة حداد “سنمنح الإجلاء أولوية قصوى”.",
-            &aliases,
+        let sig = analyze_statement("قالت أميرة حداد “سنمنح الإجلاء أولوية قصوى”.", &aliases);
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.kind.as_str()),
+            Some("direct")
         );
-        assert_eq!(sig.attribution.as_ref().map(|a| a.kind.as_str()), Some("direct"));
     }
 
     #[test]
     fn closing_curly_quotes_also_mark_direct_speech() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "قالت أميرة حداد ”سنمنح الإجلاء أولوية قصوى”.",
-            &aliases,
+        let sig = analyze_statement("قالت أميرة حداد ”سنمنح الإجلاء أولوية قصوى”.", &aliases);
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.kind.as_str()),
+            Some("direct")
         );
-        assert_eq!(sig.attribution.as_ref().map(|a| a.kind.as_str()), Some("direct"));
     }
 
     #[test]
     fn colon_alone_does_not_mark_direct_speech() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "قالت أميرة حداد: سيتم الإجلاء عند فتح الطريق.",
-            &aliases,
+        let sig = analyze_statement("قالت أميرة حداد: سيتم الإجلاء عند فتح الطريق.", &aliases);
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.kind.as_str()),
+            Some("indirect")
         );
-        assert_eq!(sig.attribution.as_ref().map(|a| a.kind.as_str()), Some("indirect"));
     }
 
     #[test]
     fn prepositional_object_after_reporting_cue_is_not_treated_as_speaker() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "قالت عن سالم درويش أميرة حداد إن الخطة تأخرت.",
-            &aliases,
+        let sig = analyze_statement("قالت عن سالم درويش أميرة حداد إن الخطة تأخرت.", &aliases);
+        assert!(
+            sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"),
+            "{sig:?}"
         );
-        assert!(sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"), "{sig:?}");
-        assert!(!sig.speaker_subjects.iter().any(|s| s == "pg:salim_darwish"), "{sig:?}");
+        assert!(
+            !sig.speaker_subjects.iter().any(|s| s == "pg:salim_darwish"),
+            "{sig:?}"
+        );
     }
 
     #[test]
@@ -1198,8 +1548,17 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
             &aliases,
             &mut ctx,
         );
-        assert!(first.speaker_subjects.iter().any(|s| s == "pg:layla_abd_alhamid"));
-        assert!(second.speaker_subjects.iter().any(|s| s == "pg:layla_abd_alhamid"), "{second:?}");
+        assert!(first
+            .speaker_subjects
+            .iter()
+            .any(|s| s == "pg:layla_abd_alhamid"));
+        assert!(
+            second
+                .speaker_subjects
+                .iter()
+                .any(|s| s == "pg:layla_abd_alhamid"),
+            "{second:?}"
+        );
     }
 
     #[test]
@@ -1214,124 +1573,135 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
     #[test]
     fn arabic_complementizer_an_is_not_treated_as_condition() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "قالت أميرة حداد أن سبب التأخير هو إغلاق الطريق.",
-            &aliases,
-        );
+        let sig = analyze_statement("قالت أميرة حداد أن سبب التأخير هو إغلاق الطريق.", &aliases);
         assert!(sig.content_labels.iter().any(|s| s == "reason"), "{sig:?}");
-        assert!(!sig.content_labels.iter().any(|s| s == "condition"), "{sig:?}");
+        assert!(
+            !sig.content_labels.iter().any(|s| s == "condition"),
+            "{sig:?}"
+        );
     }
 
     #[test]
     fn perspective_frame_bilnisba_ila_attributes_grounded_speaker() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "بالنسبة إلى أميرة حداد فإن الأولوية للإجلاء.",
-            &aliases,
+        let sig = analyze_statement("بالنسبة إلى أميرة حداد فإن الأولوية للإجلاء.", &aliases);
+        assert!(
+            sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"),
+            "{sig:?}"
         );
-        assert!(sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"), "{sig:?}");
-        assert_eq!(sig.attribution.as_ref().map(|a| a.cue.as_str()), Some("بالنسبة إلى"));
-        assert_eq!(sig.attribution.as_ref().map(|a| a.basis.as_str()), Some("explicit"));
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.cue.as_str()),
+            Some("بالنسبة إلى")
+        );
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.basis.as_str()),
+            Some("explicit")
+        );
     }
 
     #[test]
     fn perspective_frame_bilnisba_li_attributes_grounded_speaker() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "بالنسبة لأميرة حداد فإن الخطة ضرورية الآن.",
-            &aliases,
+        let sig = analyze_statement("بالنسبة لأميرة حداد فإن الخطة ضرورية الآن.", &aliases);
+        assert!(
+            sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"),
+            "{sig:?}"
         );
-        assert!(sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"), "{sig:?}");
-        assert_eq!(sig.attribution.as_ref().map(|a| a.cue.as_str()), Some("بالنسبة ل"));
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.cue.as_str()),
+            Some("بالنسبة ل")
+        );
     }
 
     #[test]
     fn perspective_frame_uses_contextual_surname_suffix_with_proposition_for_feminine_speaker() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قالت أميرة حداد إن الطريق مفتوح.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قالت أميرة حداد إن الطريق مفتوح.", &aliases, &mut ctx);
         let sig = analyze_statement_with_context(
             "بالنسبة إلى حداد فإن الخطة ضرورية الآن.",
             &aliases,
             &mut ctx,
         );
-        assert!(sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"), "{sig:?}");
-        assert_eq!(sig.attribution.as_ref().map(|a| a.cue.as_str()), Some("بالنسبة إلى"));
-        assert_eq!(sig.attribution.as_ref().map(|a| a.basis.as_str()), Some("explicit"));
+        assert!(
+            sig.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"),
+            "{sig:?}"
+        );
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.cue.as_str()),
+            Some("بالنسبة إلى")
+        );
+        assert_eq!(
+            sig.attribution.as_ref().map(|a| a.basis.as_str()),
+            Some("explicit")
+        );
     }
 
     #[test]
     fn perspective_frame_uses_contextual_surname_suffix_with_proposition_for_masculine_speaker() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قال سالم درويش إن الطريق مفتوح.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قال سالم درويش إن الطريق مفتوح.", &aliases, &mut ctx);
         let sig = analyze_statement_with_context(
             "بالنسبة إلى درويش فإن الإجلاء يجب أن يبدأ اليوم.",
             &aliases,
             &mut ctx,
         );
-        assert!(sig.speaker_subjects.iter().any(|s| s == "pg:salim_darwish"), "{sig:?}");
-        assert!(sig.content_labels.iter().any(|s| s == "necessity"), "{sig:?}");
+        assert!(
+            sig.speaker_subjects.iter().any(|s| s == "pg:salim_darwish"),
+            "{sig:?}"
+        );
+        assert!(
+            sig.content_labels.iter().any(|s| s == "necessity"),
+            "{sig:?}"
+        );
     }
 
     #[test]
     fn plain_object_prepositions_do_not_create_speaker_attribution() {
         let aliases = invented_aliases();
-        let sig = analyze_statement(
-            "تحدث المبعوث إلى أميرة حداد عن الخطة اليوم.",
-            &aliases,
-        );
+        let sig = analyze_statement("تحدث المبعوث إلى أميرة حداد عن الخطة اليوم.", &aliases);
         assert!(sig.speaker_subjects.is_empty(), "{sig:?}");
         assert!(sig.attribution.is_none(), "{sig:?}");
-        assert!(sig.mentioned_objects.iter().any(|s| s == "pg:amira_haddad"), "{sig:?}");
+        assert!(
+            sig.mentioned_objects.iter().any(|s| s == "pg:amira_haddad"),
+            "{sig:?}"
+        );
     }
 
     #[test]
     fn inherited_demand_continuation_requires_immediately_preceding_explicit_statement() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        let first = analyze_statement_with_context(
-            "قالت أميرة حداد إن الطريق مفتوح.",
-            &aliases,
-            &mut ctx,
+        let first =
+            analyze_statement_with_context("قالت أميرة حداد إن الطريق مفتوح.", &aliases, &mut ctx);
+        let second =
+            analyze_statement_with_context("ودعت إلى فتح ممر آمن فوراً.", &aliases, &mut ctx);
+        assert_eq!(
+            first.attribution.as_ref().map(|a| a.basis.as_str()),
+            Some("explicit")
         );
-        let second = analyze_statement_with_context(
-            "ودعت إلى فتح ممر آمن فوراً.",
-            &aliases,
-            &mut ctx,
+        assert!(
+            second
+                .speaker_subjects
+                .iter()
+                .any(|s| s == "pg:amira_haddad"),
+            "{second:?}"
         );
-        assert_eq!(first.attribution.as_ref().map(|a| a.basis.as_str()), Some("explicit"));
-        assert!(second.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"), "{second:?}");
-        assert_eq!(second.attribution.as_ref().map(|a| a.basis.as_str()), Some("inherited"));
+        assert_eq!(
+            second.attribution.as_ref().map(|a| a.basis.as_str()),
+            Some("inherited")
+        );
     }
 
     #[test]
     fn inherited_demand_continuation_stops_after_unrelated_material() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قالت أميرة حداد إن الطريق مفتوح.",
-            &aliases,
-            &mut ctx,
-        );
-        analyze_statement_with_context(
-            "شهدت المدينة أمطاراً غزيرة مساءً.",
-            &aliases,
-            &mut ctx,
-        );
-        let third = analyze_statement_with_context(
-            "ودعت إلى فتح ممر آمن فوراً.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قالت أميرة حداد إن الطريق مفتوح.", &aliases, &mut ctx);
+        analyze_statement_with_context("شهدت المدينة أمطاراً غزيرة مساءً.", &aliases, &mut ctx);
+        let third =
+            analyze_statement_with_context("ودعت إلى فتح ممر آمن فوراً.", &aliases, &mut ctx);
         assert!(third.speaker_subjects.is_empty(), "{third:?}");
         assert!(third.attribution.is_none(), "{third:?}");
     }
@@ -1340,16 +1710,9 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
     fn inherited_demand_continuation_rejects_gender_mismatch() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قالت أميرة حداد إن الطريق مفتوح.",
-            &aliases,
-            &mut ctx,
-        );
-        let second = analyze_statement_with_context(
-            "ودعا إلى فتح ممر آمن فوراً.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قالت أميرة حداد إن الطريق مفتوح.", &aliases, &mut ctx);
+        let second =
+            analyze_statement_with_context("ودعا إلى فتح ممر آمن فوراً.", &aliases, &mut ctx);
         assert!(second.speaker_subjects.is_empty(), "{second:?}");
         assert!(second.attribution.is_none(), "{second:?}");
     }
@@ -1358,11 +1721,7 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
     fn inherited_continuation_requires_omitted_subject_not_new_common_noun_subject() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قالت أميرة حداد إن الطريق مفتوح.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قالت أميرة حداد إن الطريق مفتوح.", &aliases, &mut ctx);
         let second = analyze_statement_with_context(
             "وشدد المدير على ضرورة فتح ممر آمن فوراً.",
             &aliases,
@@ -1370,33 +1729,38 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
         );
         assert!(second.speaker_subjects.is_empty(), "{second:?}");
         assert!(second.attribution.is_none(), "{second:?}");
-        assert!(second.content_labels.iter().any(|s| s == "necessity"), "{second:?}");
+        assert!(
+            second.content_labels.iter().any(|s| s == "necessity"),
+            "{second:?}"
+        );
     }
 
     #[test]
     fn article_context_resolves_joined_compound_surname_from_grounded_alias_variants() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قالت ليلى عبد الحميد إن الطريق مفتوح.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قالت ليلى عبد الحميد إن الطريق مفتوح.", &aliases, &mut ctx);
         let second = analyze_statement_with_context(
             "وأضافت عبدالحميد أن الأولوية للإجلاء.",
             &aliases,
             &mut ctx,
         );
-        assert!(second.speaker_subjects.iter().any(|s| s == "pg:layla_abd_alhamid"), "{second:?}");
+        assert!(
+            second
+                .speaker_subjects
+                .iter()
+                .any(|s| s == "pg:layla_abd_alhamid"),
+            "{second:?}"
+        );
     }
 
     #[test]
     fn demand_query_prefers_matching_attributed_answer_over_name_heavy_filler() {
-        let query = parse_query_intent(
-            "ما الذي طالبت به أميرة حداد",
-            &invented_aliases(),
+        let query = parse_query_intent("ما الذي طالبت به أميرة حداد", &invented_aliases());
+        assert!(
+            query.content_labels.iter().any(|s| s == "demand"),
+            "{query:?}"
         );
-        assert!(query.content_labels.iter().any(|s| s == "demand"), "{query:?}");
         let filler = StatementSignals::invented(
             "filler",
             20.0,
@@ -1438,9 +1802,18 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
             "ماذا قالت أميرة حداد ورنا يوسف عن ضرورة الإجلاء",
             &invented_aliases(),
         );
-        assert!(query.speaker_keys.iter().any(|s| s == "pg:amira_haddad"), "{query:?}");
-        assert!(query.speaker_keys.iter().any(|s| s == "pg:rana_yusuf"), "{query:?}");
-        assert!(query.content_labels.iter().any(|s| s == "necessity"), "{query:?}");
+        assert!(
+            query.speaker_keys.iter().any(|s| s == "pg:amira_haddad"),
+            "{query:?}"
+        );
+        assert!(
+            query.speaker_keys.iter().any(|s| s == "pg:rana_yusuf"),
+            "{query:?}"
+        );
+        assert!(
+            query.content_labels.iter().any(|s| s == "necessity"),
+            "{query:?}"
+        );
     }
 
     #[test]
@@ -1449,37 +1822,44 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
             "ماذا قالت أميرة حداد عن المتطلبات الفنية",
             &invented_aliases(),
         );
-        assert!(!query.content_labels.iter().any(|s| s == "demand"), "{query:?}");
+        assert!(
+            !query.content_labels.iter().any(|s| s == "demand"),
+            "{query:?}"
+        );
     }
 
     #[test]
     fn inherited_continuation_accepts_normalized_preposition_complements() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قالت أميرة حداد إن الوقت حان للتجديد.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قالت أميرة حداد إن الوقت حان للتجديد.", &aliases, &mut ctx);
         let second = analyze_statement_with_context(
             "وشددت على ضرورة تجديد المقاعد فوراً.",
             &aliases,
             &mut ctx,
         );
-        assert!(second.speaker_subjects.iter().any(|s| s == "pg:amira_haddad"), "{second:?}");
-        assert_eq!(second.attribution.as_ref().map(|a| a.basis.as_str()), Some("inherited"));
-        assert!(second.content_labels.iter().any(|s| s == "necessity"), "{second:?}");
+        assert!(
+            second
+                .speaker_subjects
+                .iter()
+                .any(|s| s == "pg:amira_haddad"),
+            "{second:?}"
+        );
+        assert_eq!(
+            second.attribution.as_ref().map(|a| a.basis.as_str()),
+            Some("inherited")
+        );
+        assert!(
+            second.content_labels.iter().any(|s| s == "necessity"),
+            "{second:?}"
+        );
     }
 
     #[test]
     fn inherited_continuation_rejects_unknown_new_feminine_subject() {
         let aliases = invented_aliases();
         let mut ctx = ArticleAliasContext::default();
-        analyze_statement_with_context(
-            "قالت أميرة حداد إن الوقت حان للتجديد.",
-            &aliases,
-            &mut ctx,
-        );
+        analyze_statement_with_context("قالت أميرة حداد إن الوقت حان للتجديد.", &aliases, &mut ctx);
         let second = analyze_statement_with_context(
             "وشددت المعلمة على ضرورة تجديد المقاعد فوراً.",
             &aliases,
@@ -1493,13 +1873,16 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
     fn priority_query_and_requirement_statement_share_actionable_intent_family() {
         let aliases = invented_aliases();
         let query = parse_query_intent("ما أولويات أميرة حداد بشأن تجديد المقاعد", &aliases);
-        let statement = analyze_statement(
-            "قالت أميرة حداد: يجب تجديد المقاعد فوراً.",
-            &aliases,
-        );
+        let statement = analyze_statement("قالت أميرة حداد: يجب تجديد المقاعد فوراً.", &aliases);
         let slate = statement.retrieval_slate(&query);
-        assert!(query.content_labels.iter().any(|s| s == "priority"), "{query:?}");
-        assert!(statement.content_labels.iter().any(|s| s == "necessity"), "{statement:?}");
+        assert!(
+            query.content_labels.iter().any(|s| s == "priority"),
+            "{query:?}"
+        );
+        assert!(
+            statement.content_labels.iter().any(|s| s == "necessity"),
+            "{statement:?}"
+        );
         assert_eq!(slate.tier, 3, "{slate:?}");
         assert_eq!(slate.content_matches, 0, "{slate:?}");
         assert!(slate.intent_family_matches > 0, "{slate:?}");
@@ -1511,6 +1894,9 @@ variants = ["ليلى عبد الحميد", "ليلى عبدالحميد"]
             "какие задачи ставила Амира Хаддад по обновлению мест",
             &invented_aliases(),
         );
-        assert!(query.content_labels.iter().any(|s| s == "action"), "{query:?}");
+        assert!(
+            query.content_labels.iter().any(|s| s == "action"),
+            "{query:?}"
+        );
     }
 }

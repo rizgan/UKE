@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use std::env;
 use std::path::PathBuf;
 
@@ -34,23 +34,20 @@ impl Config {
         let surreal_pass = env_var("UKE_SURREAL_PASS")
             .or_else(|| env_var("SURREAL_PASS"))
             .context("UKE_SURREAL_PASS or SURREAL_PASS must be set in .env")?;
-        let corpus_id =
-            env_var("UKE_CORPUS_ID").unwrap_or_else(|| "sinjar-pilot-8".to_string());
+        let corpus_id = env_var("UKE_CORPUS_ID").unwrap_or_else(|| "sinjar-pilot-8".to_string());
         let data_dir = env::var("UKE_DATA_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("tmp"));
-        let llm_base_url = env_var("UKE_LLM_BASE_URL")
-            .unwrap_or_else(|| "http://127.0.0.1:28742/v1".to_string());
-        let llm_model_id =
-            env_var("UKE_LLM_MODEL").unwrap_or_else(|| "uke-extract".to_string());
+        let llm_base_url =
+            env_var("UKE_LLM_BASE_URL").unwrap_or_else(|| "http://127.0.0.1:28742/v1".to_string());
+        let llm_model_id = env_var("UKE_LLM_MODEL").unwrap_or_else(|| "uke-extract".to_string());
         let llm_api_key = env_var("UKE_LLM_API_KEY").unwrap_or_else(|| "local".to_string());
         let embed_base_url = env_var("UKE_EMBED_BASE_URL")
             .unwrap_or_else(|| crate::embed_client::DEFAULT_EMBED_BASE_URL.to_string());
         let embed_model_id = env_var("UKE_EMBED_MODEL")
             .unwrap_or_else(|| crate::embed_client::DEFAULT_EMBED_MODEL.to_string());
-        let embed_model_sha256 = env_var("UKE_EMBED_MODEL_SHA256").unwrap_or_else(|| {
-            crate::embed_client::DEFAULT_EMBED_MODEL_SHA256.to_string()
-        });
+        let embed_model_sha256 = env_var("UKE_EMBED_MODEL_SHA256")
+            .unwrap_or_else(|| crate::embed_client::DEFAULT_EMBED_MODEL_SHA256.to_string());
         let embed_api_key = env_var("UKE_EMBED_API_KEY").unwrap_or_else(|| "local".to_string());
         let embed_dims = env_var("UKE_EMBED_DIMS")
             .and_then(|s| s.parse().ok())

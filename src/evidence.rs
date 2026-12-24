@@ -180,11 +180,7 @@ pub fn default_events_path() -> PathBuf {
         .unwrap_or_else(|_| PathBuf::from("evidence/events.toml"))
 }
 
-pub async fn load_source_links_file(
-    db: &SurrealHttp,
-    cfg: &Config,
-    path: &Path,
-) -> Result<usize> {
+pub async fn load_source_links_file(db: &SurrealHttp, cfg: &Config, path: &Path) -> Result<usize> {
     let raw = std::fs::read_to_string(path)
         .with_context(|| format!("read source links {}", path.display()))?;
     let file: SourceLinksFile = toml::from_str(&raw).context("parse source_links.toml")?;
@@ -267,15 +263,19 @@ async fn validate_source_link_quote(
             uri.archive_id
         );
     }
-    let (raw, byte_len) =
-        crate::import_doc::fetch_version_raw(db, &uri.corpus_id, &uri.archive_id, &uri.version_sha256)
-            .await
-            .with_context(|| {
-                format!(
-                    "source link quote version missing: {}/{}",
-                    uri.archive_id, uri.version_sha256
-                )
-            })?;
+    let (raw, byte_len) = crate::import_doc::fetch_version_raw(
+        db,
+        &uri.corpus_id,
+        &uri.archive_id,
+        &uri.version_sha256,
+    )
+    .await
+    .with_context(|| {
+        format!(
+            "source link quote version missing: {}/{}",
+            uri.archive_id, uri.version_sha256
+        )
+    })?;
     uri.validate_against_version(byte_len, &uri.version_sha256)?;
     crate::paragraph::validate_utf8_quote_range(&raw, uri.byte_start, uri.byte_end)?;
     Ok(())
@@ -533,10 +533,7 @@ pub async fn list_source_links(
     Ok(out)
 }
 
-pub async fn fetch_source_links(
-    db: &SurrealHttp,
-    cfg: &Config,
-) -> Result<Vec<SourceLinkRecord>> {
+pub async fn fetch_source_links(db: &SurrealHttp, cfg: &Config) -> Result<Vec<SourceLinkRecord>> {
     let q = format!(
         "SELECT link_id, corpus_id, from_archive_id, to_archive_id, relation, quote_uri, note \
          FROM source_link WHERE corpus_id = {} ORDER BY link_id;",
@@ -617,10 +614,7 @@ pub async fn fetch_events(
                 action_status: str_field(item, "action_status"),
                 archive_id: str_field(item, "archive_id"),
                 version_sha256: str_field(item, "version_sha256"),
-                byte_start: item
-                    .get("byte_start")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as usize,
+                byte_start: item.get("byte_start").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
                 byte_end: item.get("byte_end").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
                 quote_uri: str_field(item, "quote_uri"),
                 note: opt_str(item, "note"),
@@ -781,7 +775,10 @@ pub fn cluster_perspectives(
             if !archives.contains(from) || derivative.contains(from) {
                 continue;
             }
-            if tos.iter().any(|t| derivative.contains(t) || archives.contains(t)) {
+            if tos
+                .iter()
+                .any(|t| derivative.contains(t) || archives.contains(t))
+            {
                 // from derives from something in the cluster → derivative
                 derivative.insert(from.clone());
                 changed = true;
@@ -939,12 +936,19 @@ mod tests {
 
     #[test]
     fn event_times_must_appear_in_source() {
-        validate_event_times_in_source("2023", Some("15 آذار 2024"), "in 2023 plan", "15 آذار 2024 rest")
-            .unwrap();
-        assert!(validate_event_times_in_source("2099", None, "in 2023", "in 2023")
-            .unwrap_err()
-            .to_string()
-            .contains("event_time"));
+        validate_event_times_in_source(
+            "2023",
+            Some("15 آذار 2024"),
+            "in 2023 plan",
+            "15 آذار 2024 rest",
+        )
+        .unwrap();
+        assert!(
+            validate_event_times_in_source("2099", None, "in 2023", "in 2023")
+                .unwrap_err()
+                .to_string()
+                .contains("event_time")
+        );
     }
 
     #[test]
@@ -962,8 +966,14 @@ mod tests {
             e.event_time_as_written,
             e.article_date_as_written.clone().unwrap()
         );
-        assert_eq!(ActionStatus::parse("proposed").unwrap().as_str(), "proposed");
-        assert_eq!(ActionStatus::parse("completed").unwrap().as_str(), "completed");
+        assert_eq!(
+            ActionStatus::parse("proposed").unwrap().as_str(),
+            "proposed"
+        );
+        assert_eq!(
+            ActionStatus::parse("completed").unwrap().as_str(),
+            "completed"
+        );
     }
 
     #[test]

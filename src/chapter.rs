@@ -162,9 +162,8 @@ pub fn dependent_sentence_ids_for_claim(
     sentences
         .iter()
         .filter(|(_, refs)| {
-            refs.iter().any(|r| {
-                matches!(r.kind, RefKind::Claim) && r.id == candidate_id
-            })
+            refs.iter()
+                .any(|r| matches!(r.kind, RefKind::Claim) && r.id == candidate_id)
         })
         .map(|(id, _)| id.clone())
         .collect()
@@ -358,10 +357,7 @@ pub async fn verify_refs(db: &SurrealHttp, cfg: &Config, refs: &[EvidenceRef]) -
                 let row = fetch_candidate_row(db, cfg, &r.id)
                     .await
                     .with_context(|| format!("claim/candidate not in corpus: {}", r.id))?;
-                let corp = row
-                    .get("corpus_id")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let corp = row.get("corpus_id").and_then(|v| v.as_str()).unwrap_or("");
                 if corp != cfg.corpus_id {
                     bail!("candidate {} belongs to another corpus", r.id);
                 }
@@ -369,10 +365,7 @@ pub async fn verify_refs(db: &SurrealHttp, cfg: &Config, refs: &[EvidenceRef]) -
             RefKind::Event => {
                 let q = "SELECT event_id FROM event_fact WHERE corpus_id = $corpus_id AND event_id = $event_id LIMIT 1;";
                 let rows = db
-                    .sql_var(
-                        q,
-                        json!({ "corpus_id": cfg.corpus_id, "event_id": r.id }),
-                    )
+                    .sql_var(q, json!({ "corpus_id": cfg.corpus_id, "event_id": r.id }))
                     .await?;
                 let found = rows
                     .first()
@@ -737,9 +730,8 @@ async fn load_event_version_meta(
         where_sql.push_str(" AND archive_id = $archive_id");
         vars["archive_id"] = json!(a);
     }
-    let q = format!(
-        "SELECT event_id, archive_id, version_sha256 FROM event_fact WHERE {where_sql};"
-    );
+    let q =
+        format!("SELECT event_id, archive_id, version_sha256 FROM event_fact WHERE {where_sql};");
     let rows = db.sql_var(&q, vars).await?;
     let arr = rows
         .first()
@@ -800,7 +792,9 @@ pub async fn load_current_sentences(
     chapter_id: Option<&str>,
 ) -> Result<Vec<Value>> {
     let mut vars = json!({ "corpus_id": cfg.corpus_id });
-    let mut where_sql = "corpus_id = $corpus_id AND (review_status = 'current' OR review_status = 'needs_review')".to_string();
+    let mut where_sql =
+        "corpus_id = $corpus_id AND (review_status = 'current' OR review_status = 'needs_review')"
+            .to_string();
     if let Some(ch) = chapter_id {
         where_sql.push_str(" AND chapter_id = $chapter_id");
         vars["chapter_id"] = json!(ch);
@@ -1026,7 +1020,8 @@ pub async fn reconcile_active_sentences(
             Some(s) => s.to_string(),
             None => continue,
         };
-        let refs = match refs_from_json(r.get("refs_json").and_then(|v| v.as_str()).unwrap_or("[]")) {
+        let refs = match refs_from_json(r.get("refs_json").and_then(|v| v.as_str()).unwrap_or("[]"))
+        {
             Ok(v) => v,
             Err(_) => continue,
         };
@@ -1059,13 +1054,8 @@ pub async fn reconcile_active_sentences(
             }
             let cur = current_cache.get(&arch).and_then(|c| c.as_deref());
             let pairs = vec![(sid.clone(), refs.clone())];
-            let hit = dependent_sentence_ids_for_archive(
-                &pairs,
-                &arch,
-                &claim_meta,
-                &event_meta,
-                cur,
-            );
+            let hit =
+                dependent_sentence_ids_for_archive(&pairs, &arch, &claim_meta, &event_meta, cur);
             if !hit.is_empty() {
                 stale_ids.push(sid.clone());
                 break;
@@ -1184,10 +1174,7 @@ pub async fn upsert_coverage(
         Some(c) if !c.is_empty() => format!("chapter_id = {},", json_string(c)),
         _ => "chapter_id = NONE,".to_string(),
     };
-    let rid = record_id(
-        "coverage_question",
-        &format!("{}_{}", cfg.corpus_id, qid),
-    );
+    let rid = record_id("coverage_question", &format!("{}_{}", cfg.corpus_id, qid));
     let sql = format!(
         "UPSERT {rid} SET \
            question_id = {}, corpus_id = {}, {ch_sql} \
@@ -1221,9 +1208,7 @@ pub async fn list_coverage(
         where_sql.push_str(" AND chapter_id = $chapter_id");
         vars["chapter_id"] = json!(ch);
     }
-    let q = format!(
-        "SELECT * FROM coverage_question WHERE {where_sql} ORDER BY question_id;"
-    );
+    let q = format!("SELECT * FROM coverage_question WHERE {where_sql} ORDER BY question_id;");
     let rows = db.sql_var(&q, vars).await?;
     let arr = rows
         .first()
@@ -1390,11 +1375,10 @@ mod tests {
         assert!(validate_coverage_evidence(COVERAGE_SUPPORTED, &[]).is_err());
         assert!(validate_coverage_evidence(COVERAGE_SUPPORTED, &[claim_ref("c1")]).is_ok());
         assert!(validate_coverage_evidence(COVERAGE_DISPUTED, &[claim_ref("c1")]).is_err());
-        assert!(validate_coverage_evidence(
-            COVERAGE_DISPUTED,
-            &[claim_ref("c1"), claim_ref("c2")]
-        )
-        .is_ok());
+        assert!(
+            validate_coverage_evidence(COVERAGE_DISPUTED, &[claim_ref("c1"), claim_ref("c2")])
+                .is_ok()
+        );
         assert!(validate_coverage_evidence(COVERAGE_UNANSWERED, &[]).is_ok());
     }
 
@@ -1403,7 +1387,10 @@ mod tests {
         assert!(parse_coverage_status("maybe").is_err());
         assert!(parse_sentence_kind("poem").is_err());
         assert!(parse_claim_status("invented").is_err());
-        assert_eq!(parse_coverage_status("Disputed").unwrap(), COVERAGE_DISPUTED);
+        assert_eq!(
+            parse_coverage_status("Disputed").unwrap(),
+            COVERAGE_DISPUTED
+        );
     }
 
     #[test]

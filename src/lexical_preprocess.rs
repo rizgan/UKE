@@ -21,7 +21,9 @@ use crate::markdown_score::{
     role_term_weight, ParagraphRole,
 };
 use crate::normalize::{detect_source_lang, language_matches_filter, tokenize};
-use crate::statement_retrieval::{analyze_statement_with_context, ArticleAliasContext, StatementAnalysis};
+use crate::statement_retrieval::{
+    analyze_statement_with_context, ArticleAliasContext, StatementAnalysis,
+};
 use anyhow::{bail, Context, Result};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
@@ -167,8 +169,7 @@ pub fn resolve_cache_dir(cfg: &Config) -> Option<PathBuf> {
         .map(PathBuf::from)
         .filter(|p| !p.as_os_str().is_empty());
     let target = PathBuf::from("target").join("uke-lexical-cache");
-    let project_target_ok =
-        PathBuf::from("target").is_dir() || fs::create_dir_all(&target).is_ok();
+    let project_target_ok = PathBuf::from("target").is_dir() || fs::create_dir_all(&target).is_ok();
     durable_cache_dir_choice(override_dir, project_target_ok, &cfg.data_dir)
 }
 
@@ -383,7 +384,8 @@ pub fn cache_path_for_key(dir: &Path, key_hex: &str) -> PathBuf {
 }
 
 pub fn store_snapshot(dir: &Path, cache_key: &str, prep: &LexicalPreprocess) -> Result<PathBuf> {
-    fs::create_dir_all(dir).with_context(|| format!("create lexical cache dir {}", dir.display()))?;
+    fs::create_dir_all(dir)
+        .with_context(|| format!("create lexical cache dir {}", dir.display()))?;
     let path = cache_path_for_key(dir, cache_key);
     // UUID temp names so concurrent same-key writers never clobber each other's temps.
     let tmp = dir.join(format!("{cache_key}.{}.tmp", uuid::Uuid::new_v4()));
@@ -430,7 +432,10 @@ pub fn load_snapshot(dir: &Path, cache_key: &str) -> Result<Option<LexicalPrepro
 }
 
 /// Try process-memory then durable file cache. `None` means caller must rebuild.
-pub fn try_get_cached(cfg: &Config, key: &LexicalCacheKeyParts) -> Result<Option<Arc<LexicalPreprocess>>> {
+pub fn try_get_cached(
+    cfg: &Config,
+    key: &LexicalCacheKeyParts,
+) -> Result<Option<Arc<LexicalPreprocess>>> {
     if !cache_enabled() {
         return Ok(None);
     }
@@ -478,7 +483,11 @@ fn remember_cached(key_hex: &str, prep: LexicalPreprocess) -> Arc<LexicalPreproc
 ///
 /// Best-effort shared immutable durable cache: only the `create_new` lock owner writes and
 /// removes the lock. Contending callers keep process-memory cache and skip durable write.
-pub fn put_cached(cfg: &Config, key: &LexicalCacheKeyParts, prep: LexicalPreprocess) -> Result<Arc<LexicalPreprocess>> {
+pub fn put_cached(
+    cfg: &Config,
+    key: &LexicalCacheKeyParts,
+    prep: LexicalPreprocess,
+) -> Result<Arc<LexicalPreprocess>> {
     let key_hex = key.fingerprint();
     if cache_enabled() {
         if let Some(dir) = resolve_cache_dir(cfg) {
@@ -593,7 +602,13 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         .unwrap()
     }
 
-    fn synthetic_corpus(n_docs: usize, paras_per: usize) -> (HashMap<String, Vec<u8>>, Vec<(CachedParagraphRow, String, Vec<u8>)>) {
+    fn synthetic_corpus(
+        n_docs: usize,
+        paras_per: usize,
+    ) -> (
+        HashMap<String, Vec<u8>>,
+        Vec<(CachedParagraphRow, String, Vec<u8>)>,
+    ) {
         let mut raw_by_archive = HashMap::new();
         let mut paras = Vec::new();
         for d in 0..n_docs {
@@ -748,8 +763,10 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         let key2 = make_key(&cfg, "all", None, &versions, "fp-b");
         assert_ne!(key1.fingerprint(), key2.fingerprint());
 
-        let _ = get_or_build_cached(&cfg, &key1, || build_preprocess(&paras, &raw, &aliases, "all"))
-            .unwrap();
+        let _ = get_or_build_cached(&cfg, &key1, || {
+            build_preprocess(&paras, &raw, &aliases, "all")
+        })
+        .unwrap();
         clear_process_cache();
         let builds = AtomicUsize::new(0);
         let (_, hit) = get_or_build_cached(&cfg, &key2, || {
@@ -789,9 +806,10 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         );
 
         let t0 = Instant::now();
-        let (prep, hit1) =
-            get_or_build_cached(&cfg, &key, || build_preprocess(&paras, &raw, &aliases, "all"))
-                .unwrap();
+        let (prep, hit1) = get_or_build_cached(&cfg, &key, || {
+            build_preprocess(&paras, &raw, &aliases, "all")
+        })
+        .unwrap();
         let build_ms = t0.elapsed().as_millis();
         assert!(!hit1);
         assert!(prep.indexed.len() > 100);
@@ -843,14 +861,16 @@ variants = ["سنجار", "Синджар", "Sinjar"]
             "proc",
         );
         let (raw, paras) = synthetic_corpus(1, 1);
-        let (_, hit1) =
-            get_or_build_cached(&cfg, &key, || build_preprocess(&paras, &raw, &aliases, "all"))
-                .unwrap();
+        let (_, hit1) = get_or_build_cached(&cfg, &key, || {
+            build_preprocess(&paras, &raw, &aliases, "all")
+        })
+        .unwrap();
         assert!(!hit1);
         // Remove durable file; process cache should still hit.
         let path = cache_path_for_key(&dir, &key.fingerprint());
         let _ = fs::remove_file(&path);
-        let (_, hit2) = get_or_build_cached(&cfg, &key, || bail!("process cache should hit")).unwrap();
+        let (_, hit2) =
+            get_or_build_cached(&cfg, &key, || bail!("process cache should hit")).unwrap();
         assert!(hit2);
 
         let _ = fs::remove_dir_all(&dir);
@@ -933,7 +953,9 @@ variants = ["سنجار", "Синджар", "Sinjar"]
             let cfg = cfg.clone();
             let key = key.clone();
             let prep = prep.clone();
-            handles.push(std::thread::spawn(move || put_cached(&cfg, &key, prep).unwrap()));
+            handles.push(std::thread::spawn(move || {
+                put_cached(&cfg, &key, prep).unwrap()
+            }));
         }
         for h in handles {
             let arc = h.join().expect("thread");
@@ -943,7 +965,10 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         let lock_path = dir.join(format!("{key_hex}.lock"));
         assert!(!lock_path.exists(), "no leftover lock after competing puts");
         let loaded = load_snapshot(&dir, &key_hex).unwrap();
-        assert!(loaded.is_some(), "shared immutable snapshot must remain readable");
+        assert!(
+            loaded.is_some(),
+            "shared immutable snapshot must remain readable"
+        );
         assert_eq!(loaded.unwrap().indexed.len(), prep.indexed.len());
 
         let _ = fs::remove_dir_all(&dir);

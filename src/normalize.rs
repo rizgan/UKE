@@ -209,10 +209,7 @@ mod tests {
 
     #[test]
     fn arabic_diacritics_and_tatweel_stay_in_word_token() {
-        assert_eq!(
-            tokenize("كِتــاب"),
-            vec![normalize_token("كِتــاب")]
-        );
+        assert_eq!(tokenize("كِتــاب"), vec![normalize_token("كِتــاب")]);
     }
 
     #[test]
@@ -220,10 +217,7 @@ mod tests {
         assert_eq!(detect_source_lang("سنجار وإعادة الإعمار"), "ar");
         assert_eq!(detect_source_lang("Синджар и восстановление"), "ru");
         assert_eq!(detect_source_lang("Sinjar 100 homes"), "und");
-        assert_eq!(
-            detect_source_lang("إعادة الإعمار في سنجار بالكامل"),
-            "ar"
-        );
+        assert_eq!(detect_source_lang("إعادة الإعمار في سنجار بالكامل"), "ar");
         assert_eq!(detect_source_lang("Восстановление Синджара"), "ru");
         assert!(language_matches_filter("ru", "ru"));
         assert!(!language_matches_filter("ar", "ru"));

@@ -9,8 +9,8 @@ use crate::evidence;
 use crate::hybrid_search::{self, SearchMode};
 use crate::search::SearchFilters;
 use crate::surreal::SurrealHttp;
-use anyhow::{Context, Result, bail};
-use serde_json::{Value, json};
+use anyhow::{bail, Context, Result};
+use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::sync::Arc;
 
@@ -755,10 +755,10 @@ mod tests {
             serde_json::json!("3"),
             serde_json::Value::Null,
         ] {
-            assert!(
-                super::reader_anchor_count(&serde_json::json!({"reader_anchor_count": invalid}))
-                    .is_err()
-            );
+            assert!(super::reader_anchor_count(
+                &serde_json::json!({"reader_anchor_count": invalid})
+            )
+            .is_err());
         }
     }
 

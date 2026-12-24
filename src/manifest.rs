@@ -30,11 +30,7 @@ pub fn parse_manifest_text(text: &str) -> Result<Vec<String>> {
     let mut seen = HashSet::new();
     for (lineno, raw_line) in text.lines().enumerate() {
         let line_no = lineno + 1;
-        let without_comment = raw_line
-            .split('#')
-            .next()
-            .unwrap_or("")
-            .trim();
+        let without_comment = raw_line.split('#').next().unwrap_or("").trim();
         if without_comment.is_empty() {
             continue;
         }

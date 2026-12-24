@@ -1,5 +1,5 @@
-use crate::paragraph::{floor_utf8_boundary, ceil_utf8_boundary, slice_utf8};
-use anyhow::{Context, Result, bail};
+use crate::paragraph::{ceil_utf8_boundary, floor_utf8_boundary, slice_utf8};
+use anyhow::{bail, Context, Result};
 use std::fmt;
 
 /// Normalize whitespace and keep at most 12 words and 120 characters for display.
@@ -72,11 +72,7 @@ impl QuoteUri {
         )
     }
 
-    pub fn validate_against_version(
-        &self,
-        version_len: usize,
-        version_sha256: &str,
-    ) -> Result<()> {
+    pub fn validate_against_version(&self, version_len: usize, version_sha256: &str) -> Result<()> {
         if self.version_sha256 != version_sha256 {
             bail!("URI version does not match document version");
         }
@@ -87,16 +83,10 @@ impl QuoteUri {
     }
 
     /// Ensure `context` appears in the file slice expanded by `margin` bytes (UTF-8 safe window).
-    pub fn validate_context(
-        &self,
-        raw: &[u8],
-        context: &str,
-        margin: usize,
-    ) -> Result<()> {
+    pub fn validate_context(&self, raw: &[u8], context: &str, margin: usize) -> Result<()> {
         self.validate_against_version(raw.len(), &self.version_sha256)?;
         let expanded_start = floor_utf8_boundary(raw, self.byte_start.saturating_sub(margin));
-        let expanded_end =
-            ceil_utf8_boundary(raw, (self.byte_end + margin).min(raw.len()));
+        let expanded_end = ceil_utf8_boundary(raw, (self.byte_end + margin).min(raw.len()));
         let window = slice_utf8(raw, expanded_start, expanded_end)?;
         if !window.contains(context) {
             bail!("context string not found within quote boundaries (with margin)");
@@ -195,6 +185,9 @@ mod tests {
             .expect("paragraph");
         let para_text = slice_utf8(&raw, para.byte_start, para.byte_end).unwrap();
         assert!(para_text.contains(context));
-        assert_eq!(uri.record_key(), QuoteUri::parse(&uri.to_string()).unwrap().record_key());
+        assert_eq!(
+            uri.record_key(),
+            QuoteUri::parse(&uri.to_string()).unwrap().record_key()
+        );
     }
 }

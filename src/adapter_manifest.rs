@@ -55,10 +55,7 @@ impl AdapterIndex {
 
     pub fn from_manifest(manifest: AdapterManifest) -> Result<Self> {
         if manifest.schema != "uke.epoch4.adapter_manifest.v1" {
-            bail!(
-                "unsupported adapter manifest schema: {:?}",
-                manifest.schema
-            );
+            bail!("unsupported adapter manifest schema: {:?}", manifest.schema);
         }
         if manifest.documents.is_empty() {
             bail!("adapter manifest contains no documents");
@@ -72,7 +69,10 @@ impl AdapterIndex {
                 bail!("external_id must not be empty (archive {})", doc.archive_id);
             }
             if doc.source_record.trim().is_empty() {
-                bail!("source_record must not be empty (archive {})", doc.archive_id);
+                bail!(
+                    "source_record must not be empty (archive {})",
+                    doc.archive_id
+                );
             }
             for (label, digest) in [
                 ("source_object_sha256", &doc.source_object_sha256),
@@ -83,7 +83,10 @@ impl AdapterIndex {
                 }
             }
             if by_archive.contains_key(&doc.archive_id) {
-                bail!("duplicate archive_id in adapter manifest: {}", doc.archive_id);
+                bail!(
+                    "duplicate archive_id in adapter manifest: {}",
+                    doc.archive_id
+                );
             }
             let ext_key = (manifest.corpus_id.clone(), doc.external_id.clone());
             if by_external.contains_key(&ext_key) {
@@ -204,9 +207,6 @@ mod tests {
             "external_id": "history/amendments.html",
             "original_locator_json": loc.to_string(),
         });
-        assert_eq!(
-            original_locator_status_for_provenance(&prov),
-            "derivative"
-        );
+        assert_eq!(original_locator_status_for_provenance(&prov), "derivative");
     }
 }

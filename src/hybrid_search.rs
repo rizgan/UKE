@@ -5,14 +5,14 @@
 use crate::aliases::AliasIndex;
 use crate::config::Config;
 use crate::embed_client::EmbedClient;
-use crate::embed_math::{cosine_similarity, decode_vector_b64, l2_normalize, reciprocal_rank_fusion};
+use crate::embed_math::{
+    cosine_similarity, decode_vector_b64, l2_normalize, reciprocal_rank_fusion,
+};
 use crate::markdown_score::{display_snippet, paragraph_scorable_text};
 use crate::normalize::{language_matches_filter, tokenize};
 use crate::paragraph::{slice_utf8, validate_utf8_quote_range};
 use crate::quote::quote_context;
-use crate::search::{
-    search_paragraphs_ex, SearchFilters, SearchResponse, source_lang_has_corpus,
-};
+use crate::search::{search_paragraphs_ex, source_lang_has_corpus, SearchFilters, SearchResponse};
 use crate::surreal::{json_string, SurrealHttp};
 use anyhow::{bail, Context, Result};
 use serde::Serialize;
@@ -199,8 +199,7 @@ async fn search_ex(
             let pool = limit.saturating_mul(3).max(limit);
             let lex =
                 search_paragraphs_ex(db, cfg, query, pool, filters, aliases, false, true).await?;
-            let sem =
-                semantic_search(db, cfg, query, pool, filters, client, model_sha256).await?;
+            let sem = semantic_search(db, cfg, query, pool, filters, client, model_sha256).await?;
             let fused = fuse_hybrid(&lex, &sem, limit);
             if !quiet {
                 emit(&fused, json_out);
@@ -248,7 +247,11 @@ fn from_lexical(resp: SearchResponse, mode: &str) -> HybridSearchResponse {
     }
 }
 
-fn fuse_hybrid(lex: &SearchResponse, sem: &HybridSearchResponse, limit: usize) -> HybridSearchResponse {
+fn fuse_hybrid(
+    lex: &SearchResponse,
+    sem: &HybridSearchResponse,
+    limit: usize,
+) -> HybridSearchResponse {
     let lexical: Vec<(String, f64)> = lex
         .hits
         .iter()
@@ -532,10 +535,7 @@ async fn fetch_version_raw_batch(
             if !wanted.contains(&(aid.clone(), ver.clone())) {
                 continue;
             }
-            let byte_len = item
-                .get("byte_len")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(0) as usize;
+            let byte_len = item.get("byte_len").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
             let raw = if let Some(b64) = item
                 .get("raw_b64")
                 .and_then(|v| v.as_str())
@@ -638,10 +638,7 @@ async fn load_current_embeddings(
                 .and_then(|v| v.as_str())
                 .context("vector_b64 missing")?;
             let vector = decode_vector_b64(vector_b64, dims)?;
-            let para_index = item
-                .get("para_index")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(0) as u32;
+            let para_index = item.get("para_index").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
             out.push(StoredSpan {
                 doc_id: doc_id(&archive_id, para_index),
                 archive_id,
@@ -657,10 +654,7 @@ async fn load_current_embeddings(
                     .and_then(|v| v.as_str())
                     .unwrap_or("")
                     .to_string(),
-                byte_start: item
-                    .get("byte_start")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as usize,
+                byte_start: item.get("byte_start").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
                 byte_end: item.get("byte_end").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
                 version_sha256,
                 vector,
@@ -825,9 +819,7 @@ mod tests {
     /// a longer original span and normalizing away CRLF/markdown.
     #[test]
     fn semantic_text_equals_original_span_bytes_not_snippet_preview() {
-        let mut original = String::from(
-            "مقدمة مع صورة ![وصف](https://example.com/a.jpg)\r\n\r\n",
-        );
+        let mut original = String::from("مقدمة مع صورة ![وصف](https://example.com/a.jpg)\r\n\r\n");
         original.push_str(&"نص طويل عن سنجار والعودة. ".repeat(20));
         original.push_str("متن.\r\n");
         let span_chars = original.chars().count();
@@ -853,7 +845,9 @@ mod tests {
     #[test]
     fn punctuation_only_spans_are_not_indexable() {
         assert!(!span_has_indexable_content(b"*** --- ... ,, ;;"));
-        assert!(!span_has_indexable_content(b"![x](https://example.com/y.jpg)"));
+        assert!(!span_has_indexable_content(
+            b"![x](https://example.com/y.jpg)"
+        ));
         assert!(!span_has_indexable_content(b"   \r\n\t  "));
         assert!(span_has_indexable_content(
             "أهالي سنجار يعودون إلى منازلهم".as_bytes()

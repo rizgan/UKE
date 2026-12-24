@@ -292,10 +292,7 @@ pub fn should_retire_auto_mention(
     mention_id: &str,
     active_mention_ids: &HashSet<String>,
 ) -> bool {
-    let is_auto = matches!(
-        source,
-        "auto_speaker" | "auto_alias" | "auto_gazetteer"
-    );
+    let is_auto = matches!(source, "auto_speaker" | "auto_alias" | "auto_gazetteer");
     if !is_auto {
         return false;
     }
@@ -398,13 +395,10 @@ pub fn pick_nearest_span(
         return None;
     }
     let prefer_mid = prefer_start.saturating_add(prefer_end) / 2;
-    spans
-        .iter()
-        .copied()
-        .min_by_key(|(s, e)| {
-            let mid = s.saturating_add(*e) / 2;
-            mid.abs_diff(prefer_mid)
-        })
+    spans.iter().copied().min_by_key(|(s, e)| {
+        let mid = s.saturating_add(*e) / 2;
+        mid.abs_diff(prefer_mid)
+    })
 }
 
 pub fn surface_key(surface: &str) -> String {
@@ -427,9 +421,7 @@ impl BuildAccum {
             .entry(draft.mention_id.clone())
             .and_modify(|existing| {
                 // Prefer curated alias suggestion over gazetteer/speaker when same span.
-                if existing.suggested_entity_id.is_none()
-                    && draft.suggested_entity_id.is_some()
-                {
+                if existing.suggested_entity_id.is_none() && draft.suggested_entity_id.is_some() {
                     *existing = draft.clone();
                 } else if existing.source == "auto_speaker" && draft.source == "auto_alias" {
                     *existing = draft.clone();
@@ -501,8 +493,7 @@ pub fn collect_auto_mentions_for_doc(
             continue;
         };
         let spans = find_exact_spans(raw, surface);
-        let Some((byte_start, byte_end)) =
-            pick_nearest_span(&spans, *prefer_start, *prefer_end)
+        let Some((byte_start, byte_end)) = pick_nearest_span(&spans, *prefer_start, *prefer_end)
         else {
             continue;
         };
@@ -602,9 +593,9 @@ pub fn collect_auto_mentions_for_doc(
 
 fn variant_looks_original(variant: &str) -> bool {
     // Prefer scripts that appear in pilot sources (Arabic); skip Russian/Latin query forms.
-    variant.chars().any(|c| {
-        ('\u{0600}'..='\u{06FF}').contains(&c) || ('\u{0750}'..='\u{077F}').contains(&c)
-    })
+    variant
+        .chars()
+        .any(|c| ('\u{0600}'..='\u{06FF}').contains(&c) || ('\u{0750}'..='\u{077F}').contains(&c))
 }
 
 fn phrase_keys(aliases: &AliasIndex) -> Vec<String> {
@@ -687,14 +678,9 @@ pub async fn build_mentions(
                 report.entities_upserted += 1;
             }
         }
-        report.retired_auto += retire_superseded_auto_mentions(
-            db,
-            cfg,
-            archive_id,
-            version_sha256,
-            &active_ids,
-        )
-        .await?;
+        report.retired_auto +=
+            retire_superseded_auto_mentions(db, cfg, archive_id, version_sha256, &active_ids)
+                .await?;
     }
     Ok(report)
 }
@@ -723,18 +709,13 @@ async fn retire_superseded_auto_mentions(
         .unwrap_or_default();
     let mut retired = 0usize;
     for row in arr {
-        let mid = row
-            .get("mention_id")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
+        let mid = row.get("mention_id").and_then(|v| v.as_str()).unwrap_or("");
         let source = row.get("source").and_then(|v| v.as_str()).unwrap_or("");
         let status = row
             .get("assignment_status")
             .and_then(|v| v.as_str())
             .unwrap_or("");
-        if mid.is_empty()
-            || !should_retire_auto_mention(source, status, mid, active_mention_ids)
-        {
+        if mid.is_empty() || !should_retire_auto_mention(source, status, mid, active_mention_ids) {
             continue;
         }
         // Remove superseded auto rows so a corrected kind/id does not coexist with
@@ -777,8 +758,7 @@ async fn fetch_current_docs(
             .context("version_sha256")?
             .to_string();
         let (raw, _) =
-            import_doc::fetch_version_raw(db, &cfg.corpus_id, &archive_id, &version_sha256)
-                .await?;
+            import_doc::fetch_version_raw(db, &cfg.corpus_id, &archive_id, &version_sha256).await?;
         out.push((archive_id, version_sha256, raw));
     }
     Ok(out)
@@ -858,10 +838,7 @@ async fn upsert_mention_preserving(
             .get("assignment_status")
             .and_then(|v| v.as_str())
             .unwrap_or("suggested");
-        let source = row
-            .get("source")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
+        let source = row.get("source").and_then(|v| v.as_str()).unwrap_or("");
         let eid = row
             .get("entity_id")
             .and_then(|v| v.as_str())
@@ -900,8 +877,7 @@ async fn upsert_mention_preserving(
         } else {
             draft.source.clone()
         };
-        let st = if row.get("assignment_status").and_then(|v| v.as_str()) == Some("accepted")
-        {
+        let st = if row.get("assignment_status").and_then(|v| v.as_str()) == Some("accepted") {
             "accepted".to_string()
         } else {
             assignment_status.clone()
@@ -1098,12 +1074,12 @@ pub async fn list_mentions(
         for row in arr {
             println!(
                 "{}\t{}\t{}\t{}\t{}",
-                row.get("mention_id").and_then(|v| v.as_str()).unwrap_or("?"),
+                row.get("mention_id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("?"),
                 row.get("kind").and_then(|v| v.as_str()).unwrap_or("?"),
                 row.get("surface").and_then(|v| v.as_str()).unwrap_or("?"),
-                row.get("entity_id")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("-"),
+                row.get("entity_id").and_then(|v| v.as_str()).unwrap_or("-"),
                 row.get("assignment_status")
                     .and_then(|v| v.as_str())
                     .unwrap_or("?"),
@@ -1151,10 +1127,7 @@ pub async fn open_mention(
         .get("quote_uri")
         .and_then(|v| v.as_str())
         .context("quote_uri missing")?;
-    let surface = row
-        .get("surface")
-        .and_then(|v| v.as_str())
-        .unwrap_or("");
+    let surface = row.get("surface").and_then(|v| v.as_str()).unwrap_or("");
     let parsed = QuoteUri::parse(uri)?;
     let (raw, byte_len) = import_doc::fetch_version_raw(
         db,
@@ -1345,11 +1318,7 @@ async fn ensure_entity_status(
         .and_then(|r| r.get("status"))
         .and_then(|v| v.as_str())
         == Some("accepted");
-    let status_out = if keep_accepted {
-        "accepted"
-    } else {
-        status
-    };
+    let status_out = if keep_accepted { "accepted" } else { status };
     let alias_sql = match alias_key {
         Some(k) => format!("alias_key = {},", json_string(k)),
         None => String::new(), // leave existing alias_key untouched when omitted
@@ -1534,9 +1503,7 @@ pub async fn resolve_surface(
             println!(
                 "  mention {} -> {}",
                 m.get("mention_id").and_then(|v| v.as_str()).unwrap_or("?"),
-                m.get("entity_id")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("-")
+                m.get("entity_id").and_then(|v| v.as_str()).unwrap_or("-")
             );
         }
         if result.entities.is_empty() && result.mentions.is_empty() {
@@ -1627,7 +1594,9 @@ pub async fn assign_mention(
     };
 
     let entity_status = if !create_entity {
-        let row = fetch_entity_exact(db, cfg, &to).await?.context("entity disappeared")?;
+        let row = fetch_entity_exact(db, cfg, &to)
+            .await?
+            .context("entity disappeared")?;
         if row.get("status").and_then(|v| v.as_str()) == Some("accepted") {
             "accepted".to_string()
         } else {
@@ -1690,8 +1659,10 @@ pub async fn merge_entities(
     if from_entity == into_entity {
         bail!("from and into must differ");
     }
-    let from_row = require_entity_in_corpus(fetch_entity(db, cfg, from_entity).await?, from_entity)?;
-    let into_row = require_entity_in_corpus(fetch_entity(db, cfg, into_entity).await?, into_entity)?;
+    let from_row =
+        require_entity_in_corpus(fetch_entity(db, cfg, from_entity).await?, from_entity)?;
+    let into_row =
+        require_entity_in_corpus(fetch_entity(db, cfg, into_entity).await?, into_entity)?;
     let from = from_row
         .get("entity_id")
         .and_then(|v| v.as_str())
@@ -1814,11 +1785,7 @@ pub async fn merge_entities(
     Ok(decision_id)
 }
 
-pub async fn undo_merge(
-    db: &SurrealHttp,
-    cfg: &Config,
-    decision_id: &str,
-) -> Result<()> {
+pub async fn undo_merge(db: &SurrealHttp, cfg: &Config, decision_id: &str) -> Result<()> {
     let q = format!(
         "SELECT * FROM entity_decision WHERE decision_id = {} AND corpus_id = {} LIMIT 1;",
         json_string(decision_id),
@@ -1838,8 +1805,7 @@ pub async fn undo_merge(
         .get("payload")
         .and_then(|v| v.as_str())
         .context("merge decision missing payload snapshot")?;
-    let snap: MergeSnapshot =
-        serde_json::from_str(payload).context("parse merge payload")?;
+    let snap: MergeSnapshot = serde_json::from_str(payload).context("parse merge payload")?;
 
     let from_row = require_entity_in_corpus(
         fetch_entity_exact(db, cfg, &snap.from_entity_id).await?,
@@ -2059,7 +2025,6 @@ async fn record_decision(
     Ok(())
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2133,11 +2098,15 @@ variants = ["سنجار"]
             &[],
         );
         assert!(
-            drafts.iter().any(|d| d.surface == "نادية مراد" && d.kind == "person"),
+            drafts
+                .iter()
+                .any(|d| d.surface == "نادية مراد" && d.kind == "person"),
             "expected person mention: {drafts:?}"
         );
         assert!(
-            drafts.iter().any(|d| d.surface == "سنجار" && d.kind == "place"),
+            drafts
+                .iter()
+                .any(|d| d.surface == "سنجار" && d.kind == "place"),
             "expected place mention: {drafts:?}"
         );
         assert!(drafts.iter().all(|d| d.quote_uri.contains("uke://quote/")));
@@ -2166,11 +2135,7 @@ variants = ["سنجار"]
             doc.as_bytes(),
             &aliases,
             &gazetteer,
-            &[(
-                "نادية مراد".to_string(),
-                second.0,
-                second.1,
-            )],
+            &[("نادية مراد".to_string(), second.0, second.1)],
         );
         let speaker = drafts
             .iter()
@@ -2214,14 +2179,8 @@ variants = ["سنجار"]
 
     #[test]
     fn speaker_institutional_cues_classify_as_organization() {
-        assert_eq!(
-            classify_speaker_kind("وزارة التربية"),
-            Some("organization")
-        );
-        assert_eq!(
-            classify_speaker_kind("منظمة الصحة"),
-            Some("organization")
-        );
+        assert_eq!(classify_speaker_kind("وزارة التربية"), Some("organization"));
+        assert_eq!(classify_speaker_kind("منظمة الصحة"), Some("organization"));
         assert_eq!(classify_speaker_kind("هيئة الأمم"), Some("organization"));
         assert_eq!(classify_speaker_kind("لجنة التحقيق"), Some("organization"));
         assert_eq!(classify_speaker_kind("مجلس الوزراء"), Some("organization"));
@@ -2244,7 +2203,14 @@ variants = ["سنجار"]
         assert_eq!(speaker.kind, "organization");
         assert_eq!(speaker.surface, "وزارة التربية");
         // Kind is part of mention_id — org must not share the old person id.
-        let person_id = mention_id("c", "a", "v", speaker.byte_start, speaker.byte_end, "person");
+        let person_id = mention_id(
+            "c",
+            "a",
+            "v",
+            speaker.byte_start,
+            speaker.byte_end,
+            "person",
+        );
         assert_ne!(speaker.mention_id, person_id);
     }
 
@@ -2299,7 +2265,12 @@ variants = ["سنجار"]
         );
         let active: HashSet<String> = drafts.iter().map(|d| d.mention_id.clone()).collect();
         assert!(
-            should_retire_auto_mention("auto_speaker", "suggested", &old_person.mention_id, &active),
+            should_retire_auto_mention(
+                "auto_speaker",
+                "suggested",
+                &old_person.mention_id,
+                &active
+            ),
             "old false person must retire when org classification replaces it"
         );
         assert!(!should_retire_auto_mention(
@@ -2340,10 +2311,7 @@ variants = ["سنجار"]
             entity_id_for_gazetteer("entity-fixture", "sinjar"),
             entity_id_for_gazetteer("entity-fixture-b", "sinjar")
         );
-        assert_eq!(
-            legacy_entity_id_for_gazetteer("sinjar"),
-            "ent_gz_sinjar"
-        );
+        assert_eq!(legacy_entity_id_for_gazetteer("sinjar"), "ent_gz_sinjar");
         assert_eq!(
             legacy_entity_id_for_alias_key("pg:nadia_murad"),
             "ent_pg_nadia_murad"

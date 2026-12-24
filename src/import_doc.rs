@@ -5,8 +5,8 @@ use crate::config::Config;
 use crate::hash::sha256_hex;
 use crate::manifest;
 use crate::paragraph::{paragraph_spans, slice_utf8};
-use crate::surreal::{SurrealHttp, json_string};
-use anyhow::{Context, Result, bail};
+use crate::surreal::{json_string, SurrealHttp};
+use anyhow::{bail, Context, Result};
 use base64::Engine;
 use serde_json::json;
 use std::collections::HashSet;
@@ -105,7 +105,10 @@ pub async fn import_corpus(db: &SurrealHttp, cfg: &Config) -> Result<ImportRepor
         db,
         cfg,
         preflight,
-        &format!("UKE pilot Sinjar ({} articles)", allowlist::ARCHIVE_IDS.len()),
+        &format!(
+            "UKE pilot Sinjar ({} articles)",
+            allowlist::ARCHIVE_IDS.len()
+        ),
         None,
     )
     .await
@@ -361,7 +364,9 @@ async fn import_one(
 
     if plan == ImportPlan::ReuseVersion {
         for attempt in 0..TXN_MAX_ATTEMPTS {
-            match repoint_current_transaction(db, cfg, archive_id, &version_sha256, adapter_doc).await {
+            match repoint_current_transaction(db, cfg, archive_id, &version_sha256, adapter_doc)
+                .await
+            {
                 Ok(()) => break,
                 Err(e) if is_transaction_conflict(&e) => {
                     if attempt + 1 == TXN_MAX_ATTEMPTS {
@@ -476,7 +481,10 @@ async fn update_existing_version(
     repoint: bool,
 ) -> Result<()> {
     let archive = record_id("archive", &format!("{}_{}", cfg.corpus_id, archive_id));
-    let version = record_id("doc_version", &format!("{}_{}_{}", cfg.corpus_id, archive_id, version_sha256));
+    let version = record_id(
+        "doc_version",
+        &format!("{}_{}_{}", cfg.corpus_id, archive_id, version_sha256),
+    );
     let current = record_id("doc_current", &format!("{}_{}", cfg.corpus_id, archive_id));
     let guard = binding_guard_sql(&archive, &version, adapter_doc);
     let provenance = if let Some(ad) = adapter_doc {
@@ -532,9 +540,7 @@ pub(crate) fn adapter_provenance_conflicts(
         || stored.get("profile").and_then(|v| v.as_str()) != Some(adapter_doc.profile.as_str())
         || stored.get("source_record").and_then(|v| v.as_str())
             != Some(adapter_doc.source_record.as_str())
-        || stored
-            .get("source_object_sha256")
-            .and_then(|v| v.as_str())
+        || stored.get("source_object_sha256").and_then(|v| v.as_str())
             != Some(adapter_doc.source_object_sha256.as_str())
         || stored_loc != expected_loc
 }
@@ -596,8 +602,7 @@ async fn assert_version_provenance_mutable(
     version_sha256: &str,
     adapter_doc: &AdapterDocument,
 ) -> Result<()> {
-    let Some(stored) =
-        fetch_version_provenance(db, corpus_id, archive_id, version_sha256).await?
+    let Some(stored) = fetch_version_provenance(db, corpus_id, archive_id, version_sha256).await?
     else {
         return Ok(());
     };
@@ -613,9 +618,15 @@ async fn assert_version_provenance_mutable(
 
 // Read and validate both identities in the transaction that writes them.
 fn binding_guard_sql(archive: &str, version: &str, doc: Option<&AdapterDocument>) -> String {
-    let Some(doc) = doc else { return String::new(); };
+    let Some(doc) = doc else {
+        return String::new();
+    };
     let external = json_string(&doc.external_id);
-    let locator = doc.original_locator.as_ref().map(|loc| json_string(&loc.to_string())).unwrap_or_else(|| "NONE".into());
+    let locator = doc
+        .original_locator
+        .as_ref()
+        .map(|loc| json_string(&loc.to_string()))
+        .unwrap_or_else(|| "NONE".into());
     format!("LET $a = (SELECT * FROM ONLY {archive}); LET $v = (SELECT * FROM ONLY {version});
         IF $a.external_id IS NOT NONE AND $a.external_id != {external} {{ THROW 'Archive binding immutable'; }};
         IF $v.external_id IS NOT NONE AND ($v.external_id != {external} OR $v.profile != {} OR $v.source_record != {} OR $v.source_object_sha256 != {} OR $v.original_locator_json != {locator}) {{ THROW 'Version provenance immutable'; }};",
@@ -669,7 +680,15 @@ async fn sync_document_provenance(
     version_sha256: &str,
     adapter_doc: &AdapterDocument,
 ) -> Result<()> {
-    update_existing_version(db, cfg, archive_id, version_sha256, Some(adapter_doc), false).await
+    update_existing_version(
+        db,
+        cfg,
+        archive_id,
+        version_sha256,
+        Some(adapter_doc),
+        false,
+    )
+    .await
 }
 
 pub async fn fetch_version_provenance(
@@ -729,7 +748,12 @@ pub async fn fetch_archive_provenance(
     let Some(row) = row else {
         return Ok(None);
     };
-    if row.get("external_id").and_then(|v| v.as_str()).unwrap_or("").is_empty() {
+    if row
+        .get("external_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .is_empty()
+    {
         return Ok(None);
     }
     Ok(Some(row.clone()))
@@ -821,11 +845,7 @@ pub(crate) fn paragraph_record_id(
     )
 }
 
-async fn fetch_current_sha256(
-    db: &SurrealHttp,
-    cfg: &Config,
-    archive_id: &str,
-) -> Result<String> {
+async fn fetch_current_sha256(db: &SurrealHttp, cfg: &Config, archive_id: &str) -> Result<String> {
     let q = format!(
         "SELECT version_sha256 FROM doc_current WHERE corpus_id = {} AND archive_id = {} LIMIT 1;",
         json_string(&cfg.corpus_id),
@@ -966,7 +986,10 @@ pub async fn fetch_version_raw(
         .and_then(|v| v.as_u64())
         .context("byte_len missing")? as usize;
 
-    if let Some(raw_b64) = row.get("raw_b64").and_then(|v| v.as_str()).filter(|s| !s.is_empty())
+    if let Some(raw_b64) = row
+        .get("raw_b64")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
     {
         let raw = base64::engine::general_purpose::STANDARD
             .decode(raw_b64)
@@ -1039,10 +1062,7 @@ mod tests {
 
     #[test]
     fn plan_reuse_and_noop() {
-        assert_eq!(
-            plan_import(Some("aaa"), "aaa", true),
-            ImportPlan::NoOp
-        );
+        assert_eq!(plan_import(Some("aaa"), "aaa", true), ImportPlan::NoOp);
         assert_eq!(
             plan_import(Some("bbb"), "aaa", true),
             ImportPlan::ReuseVersion
@@ -1069,7 +1089,10 @@ mod tests {
             writeln!(f, "999001").unwrap(); // missing under data_dir
         }
         let cfg = test_cfg(dir.clone());
-        let err = format!("{:#}", preflight_manifest_files(&cfg, &manifest_path).unwrap_err());
+        let err = format!(
+            "{:#}",
+            preflight_manifest_files(&cfg, &manifest_path).unwrap_err()
+        );
         assert!(err.contains("preflight failed"), "{err}");
         assert!(err.contains("999001"), "{err}");
         // Existing file alone would succeed — prove batch failed due to the missing peer.
@@ -1088,7 +1111,10 @@ mod tests {
             preflight_archive_ids(&cfg, &["not-a-digit".into()], "manifest").unwrap_err()
         );
         assert!(err.contains("preflight failed"), "{err}");
-        assert!(err.contains("not-a-digit") || err.contains("digit"), "{err}");
+        assert!(
+            err.contains("not-a-digit") || err.contains("digit"),
+            "{err}"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -69,9 +69,7 @@ impl EmbedClient {
             .await
             .context("embedding endpoint probe failed")?;
         if probe.len() != 1 || probe[0].len() != DEFAULT_EMBED_DIMS {
-            bail!(
-                "misconfigured embedding endpoint: expected 1x{DEFAULT_EMBED_DIMS} probe vector"
-            );
+            bail!("misconfigured embedding endpoint: expected 1x{DEFAULT_EMBED_DIMS} probe vector");
         }
         Ok(())
     }

@@ -97,7 +97,13 @@ impl EmbeddingKey {
 
 fn sanitize(s: &str) -> String {
     s.chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect()
 }
 
@@ -190,16 +196,8 @@ mod tests {
 
     #[test]
     fn rrf_prefers_items_high_in_both_lists() {
-        let lex = vec![
-            ("a".into(), 10.0),
-            ("b".into(), 9.0),
-            ("c".into(), 8.0),
-        ];
-        let sem = vec![
-            ("c".into(), 0.9),
-            ("a".into(), 0.8),
-            ("d".into(), 0.7),
-        ];
+        let lex = vec![("a".into(), 10.0), ("b".into(), 9.0), ("c".into(), 8.0)];
+        let sem = vec![("c".into(), 0.9), ("a".into(), 0.8), ("d".into(), 0.7)];
         let hits = reciprocal_rank_fusion(&lex, &sem, 60.0, 3);
         assert_eq!(hits[0].doc_id, "a");
         assert_eq!(hits[0].lexical_rank, Some(1));

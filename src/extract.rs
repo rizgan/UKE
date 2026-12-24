@@ -7,10 +7,10 @@ use crate::import_doc::{fetch_version_raw, resolve_current_version};
 use crate::manifest;
 use crate::paragraph::validate_utf8_quote_range;
 use crate::quote::QuoteUri;
-use crate::surreal::{SurrealHttp, json_string};
-use anyhow::{Context, Result, anyhow, bail};
+use crate::surreal::{json_string, SurrealHttp};
+use anyhow::{anyhow, bail, Context, Result};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
@@ -232,8 +232,7 @@ async fn extract_one_doc(
         return Ok(DocOutcome::Skipped);
     }
 
-    let (raw, _byte_len) =
-        fetch_version_raw(db, &cfg.corpus_id, archive_id, &version_sha).await?;
+    let (raw, _byte_len) = fetch_version_raw(db, &cfg.corpus_id, archive_id, &version_sha).await?;
     let text = std::str::from_utf8(&raw).context("doc_version raw is not UTF-8")?;
 
     let worker = invoke_python_worker(opts, text).await?;
@@ -472,7 +471,12 @@ async fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<Worke
             stdout.chars().take(400).collect::<String>()
         )
     })?;
-    if !parsed.ok && parsed.error.as_deref().is_some_and(|e| is_llm_transport_error(e)) {
+    if !parsed.ok
+        && parsed
+            .error
+            .as_deref()
+            .is_some_and(|e| is_llm_transport_error(e))
+    {
         bail!(
             "LLM backend unreachable or failed: {}",
             parsed.error.unwrap_or_default()
@@ -632,8 +636,10 @@ async fn persist_doc_transaction(
         {
             Ok(()) => return Ok(()),
             Err(e) if is_transaction_conflict(&e) && attempt < TXN_MAX_ATTEMPTS => {
-                tokio::time::sleep(Duration::from_millis(TXN_RETRY_BASE_MS * u64::from(attempt)))
-                    .await;
+                tokio::time::sleep(Duration::from_millis(
+                    TXN_RETRY_BASE_MS * u64::from(attempt),
+                ))
+                .await;
             }
             Err(e) => return Err(e),
         }
@@ -766,7 +772,12 @@ fn opt_str(v: Option<&str>) -> String {
     }
 }
 
-fn extraction_doc_rid(run_id: &str, corpus_id: &str, archive_id: &str, version_sha: &str) -> String {
+fn extraction_doc_rid(
+    run_id: &str,
+    corpus_id: &str,
+    archive_id: &str,
+    version_sha: &str,
+) -> String {
     let key = sha256_hex(format!("{run_id}|{corpus_id}|{archive_id}|{version_sha}").as_bytes());
     format!("extraction_doc:`{key}`")
 }
@@ -866,21 +877,14 @@ fn assert_run_compatible(
             base_url
         );
     }
-    if !existing.prompt_id.is_empty()
-        && !prompt_id.is_empty()
-        && existing.prompt_id != prompt_id
-    {
+    if !existing.prompt_id.is_empty() && !prompt_id.is_empty() && existing.prompt_id != prompt_id {
         bail!(
             "incompatible prompt_id for run: existing={} requested={}",
             existing.prompt_id,
             prompt_id
         );
     }
-    if !prompt_sha_compatible(
-        &existing.prompt_sha256,
-        prompt_sha256,
-        prompt_sha256_legacy,
-    ) {
+    if !prompt_sha_compatible(&existing.prompt_sha256, prompt_sha256, prompt_sha256_legacy) {
         bail!(
             "incompatible prompt_sha256 for run: existing={} requested={} (legacy={})",
             existing.prompt_sha256,
@@ -1296,12 +1300,7 @@ mod tests {
 
     #[test]
     fn manifest_ids_validate_and_dedup() {
-        let ids = resolve_manifest_ids(&[
-            "99593".into(),
-            "62253".into(),
-            "99593".into(),
-        ])
-        .unwrap();
+        let ids = resolve_manifest_ids(&["99593".into(), "62253".into(), "99593".into()]).unwrap();
         assert_eq!(ids, vec!["99593", "62253"]);
         assert!(resolve_manifest_ids(&["../x".into()]).is_err());
         assert!(resolve_manifest_ids(&[]).is_err());
@@ -1424,8 +1423,7 @@ mod tests {
 
     #[test]
     fn merge_prompt_preserves_on_empty_resume() {
-        let (pid, psha) =
-            merge_prompt_provenance(Some(("uke-statement-v1", "abc")), "", "");
+        let (pid, psha) = merge_prompt_provenance(Some(("uke-statement-v1", "abc")), "", "");
         assert_eq!(pid, "uke-statement-v1");
         assert_eq!(psha, "abc");
         let (pid2, psha2) =
@@ -1792,9 +1790,7 @@ mod tests {
                 status: "candidate".into(),
             },
         );
-        let promote = format!(
-            "UPDATE statement_candidate:`{cid}` SET status = 'accepted';"
-        );
+        let promote = format!("UPDATE statement_candidate:`{cid}` SET status = 'accepted';");
         db.sql(&promote).await.unwrap();
 
         // Second worker with same key must not overwrite completed doc counts or accepted status.
@@ -1837,9 +1833,7 @@ mod tests {
         assert_eq!(doc.get("candidate_count").and_then(|v| v.as_u64()), Some(1));
         assert_eq!(doc.get("rejected_count").and_then(|v| v.as_u64()), Some(0));
 
-        let cand_q = format!(
-            "SELECT status FROM statement_candidate:`{cid}`;"
-        );
+        let cand_q = format!("SELECT status FROM statement_candidate:`{cid}`;");
         let st = db
             .sql(&cand_q)
             .await
@@ -2005,10 +1999,7 @@ print(meta['prompt_id'])\n",
             rejected: vec![],
         };
         let err = assert_worker_matches_installed(&installed, &bad).unwrap_err();
-        assert!(
-            format!("{err:#}").contains("prompt_sha256"),
-            "{err:#}"
-        );
+        assert!(format!("{err:#}").contains("prompt_sha256"), "{err:#}");
         let good = WorkerResponse {
             prompt_sha256: Some("aaa".into()),
             ..bad

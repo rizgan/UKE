@@ -32,7 +32,7 @@ mod surreal;
 #[cfg(test)]
 mod mcp_e2e;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use config::Config;
 use import_doc::ImportReport;
@@ -42,7 +42,10 @@ use std::sync::Arc;
 use surreal::SurrealHttp;
 
 #[derive(Parser)]
-#[command(name = "uke", about = "UKE — corpus import, versioned quotes, lexical search")]
+#[command(
+    name = "uke",
+    about = "UKE — corpus import, versioned quotes, lexical search"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -549,9 +552,7 @@ async fn main() -> Result<()> {
             } else {
                 import_doc::import_corpus(&db, &cfg).await?
             };
-            println!(
-                "run_id={run_id} imported={imported} skipped={skipped} failed={failed}"
-            );
+            println!("run_id={run_id} imported={imported} skipped={skipped} failed={failed}");
             if failed > 0 {
                 bail!("import had failures");
             }
@@ -647,14 +648,11 @@ async fn main() -> Result<()> {
             }
             let text = paragraph::slice_utf8(&raw, parsed.byte_start, parsed.byte_end)?;
             let spans = paragraph::paragraph_spans(&raw);
-            let para_text = paragraph::containing_paragraph(
-                &spans,
-                parsed.byte_start,
-                parsed.byte_end,
-            )
-            .map(|p| paragraph::slice_utf8(&raw, p.byte_start, p.byte_end))
-            .transpose()?
-            .unwrap_or_default();
+            let para_text =
+                paragraph::containing_paragraph(&spans, parsed.byte_start, parsed.byte_end)
+                    .map(|p| paragraph::slice_utf8(&raw, p.byte_start, p.byte_end))
+                    .transpose()?
+                    .unwrap_or_default();
             println!("{uri}");
             println!("---");
             println!("{text}");
@@ -923,14 +921,9 @@ async fn main() -> Result<()> {
                 aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
             let gazetteer = entities::Gazetteer::load(&entities::default_gazetteer_path())
                 .context("gazetteer")?;
-            let report = entities::build_mentions(
-                &db,
-                &cfg,
-                &aliases,
-                &gazetteer,
-                archive.as_deref(),
-            )
-            .await?;
+            let report =
+                entities::build_mentions(&db, &cfg, &aliases, &gazetteer, archive.as_deref())
+                    .await?;
             println!(
                 "archives={} mentions_upserted={} preserved={} entities_touched={}",
                 report.archives,
@@ -1039,9 +1032,8 @@ async fn main() -> Result<()> {
         } => {
             let cfg = db_config(&database)?;
             let db = SurrealHttp::new(cfg.clone())?;
-            let eid =
-                entities::assign_mention(&db, &cfg, &mention, entity.as_deref(), new, accept)
-                    .await?;
+            let eid = entities::assign_mention(&db, &cfg, &mention, entity.as_deref(), new, accept)
+                .await?;
             println!("assigned {mention} -> {eid}");
             Ok(())
         }
@@ -1056,10 +1048,7 @@ async fn main() -> Result<()> {
             let _ = entities::merge_entities(&db, &cfg, &from, &into).await?;
             Ok(())
         }
-        Commands::EntitiesUndoMerge {
-            decision,
-            database,
-        } => {
+        Commands::EntitiesUndoMerge { decision, database } => {
             let cfg = db_config(&database)?;
             let db = SurrealHttp::new(cfg.clone())?;
             entities::undo_merge(&db, &cfg, &decision).await
@@ -1111,16 +1100,17 @@ async fn main() -> Result<()> {
             } else {
                 title.as_str()
             };
-            let out = chapter::upsert_sentence(
-                &db, &cfg, &chapter, title, ordinal, &text, &kind, parsed,
-            )
-            .await?;
+            let out =
+                chapter::upsert_sentence(&db, &cfg, &chapter, title, ordinal, &text, &kind, parsed)
+                    .await?;
             if json {
                 println!("{}", serde_json::to_string_pretty(&out)?);
             } else {
                 println!(
                     "sentence_id={}",
-                    out.get("sentence_id").and_then(|v| v.as_str()).unwrap_or("")
+                    out.get("sentence_id")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
                 );
             }
             Ok(())
@@ -1192,7 +1182,9 @@ async fn main() -> Result<()> {
             } else {
                 println!(
                     "question_id={} status={}",
-                    out.get("question_id").and_then(|v| v.as_str()).unwrap_or(""),
+                    out.get("question_id")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or(""),
                     out.get("status").and_then(|v| v.as_str()).unwrap_or("")
                 );
             }
@@ -1223,9 +1215,13 @@ async fn main() -> Result<()> {
                 for row in items {
                     println!(
                         "{}\t{}\t{}",
-                        row.get("question_id").and_then(|v| v.as_str()).unwrap_or("?"),
+                        row.get("question_id")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("?"),
                         row.get("status").and_then(|v| v.as_str()).unwrap_or("?"),
-                        row.get("question_text").and_then(|v| v.as_str()).unwrap_or("")
+                        row.get("question_text")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
                     );
                 }
             }
@@ -1248,7 +1244,11 @@ async fn main() -> Result<()> {
                 &cfg,
                 &candidate_id,
                 &status,
-                if note.is_empty() { None } else { Some(note.as_str()) },
+                if note.is_empty() {
+                    None
+                } else {
+                    Some(note.as_str())
+                },
                 &actor,
                 !no_mark_dependents,
             )
@@ -1288,8 +1288,12 @@ async fn main() -> Result<()> {
                 for row in items {
                     println!(
                         "{}\t{}\t{}",
-                        row.get("sentence_id").and_then(|v| v.as_str()).unwrap_or("?"),
-                        row.get("chapter_id").and_then(|v| v.as_str()).unwrap_or("?"),
+                        row.get("sentence_id")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("?"),
+                        row.get("chapter_id")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("?"),
                         row.get("text_ru").and_then(|v| v.as_str()).unwrap_or("")
                     );
                 }
@@ -1392,7 +1396,9 @@ async fn cmd_smoke_test() -> Result<()> {
     let cfg = Config::load()?.with_db("smoke");
     cfg.ensure_credentials_present()?;
     let db = SurrealHttp::new(cfg.clone())?;
-    db.health().await.context("start surrealdb: docker compose up -d")?;
+    db.health()
+        .await
+        .context("start surrealdb: docker compose up -d")?;
     schema::apply_schema(&db).await?;
     import_doc::assert_data_dir_safe(&cfg)?;
     let run = import_doc::import_corpus(&db, &cfg).await?;
@@ -1422,8 +1428,7 @@ async fn cmd_smoke_test() -> Result<()> {
     uri.validate_context(&raw, context, 64)?;
     let selection = paragraph::slice_utf8(&raw, byte_start, byte_end)?;
     assert_eq!(selection, context);
-    let aliases =
-        aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
+    let aliases = aliases::AliasIndex::load(&search::default_aliases_path()).context("aliases")?;
     let gazetteer =
         entities::Gazetteer::load(&entities::default_gazetteer_path()).context("gazetteer")?;
     let ent = entities::build_mentions(&db, &cfg, &aliases, &gazetteer, Some(archive)).await?;

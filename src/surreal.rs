@@ -1,5 +1,5 @@
 use crate::config::Config;
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -365,7 +365,10 @@ mod tests {
             "",
         ] {
             let q = format!("RETURN {};", text_expr("t"));
-            let rows = db.sql_var(&q, serde_json::json!({ "t": text_var(text) })).await.unwrap();
+            let rows = db
+                .sql_var(&q, serde_json::json!({ "t": text_var(text) }))
+                .await
+                .unwrap();
             assert_eq!(rows[0], Value::String(text.to_string()), "{text:?}");
         }
         // What the expression protects against.
@@ -373,6 +376,10 @@ mod tests {
             .sql_var("RETURN $t;", serde_json::json!({ "t": "word: word" }))
             .await
             .unwrap();
-        assert_ne!(raw[0], Value::String("word: word".into()), "SurrealDB fixed the parsing");
+        assert_ne!(
+            raw[0],
+            Value::String("word: word".into()),
+            "SurrealDB fixed the parsing"
+        );
     }
 }

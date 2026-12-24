@@ -121,16 +121,7 @@ pub async fn index_corpus(
         .unwrap_or_else(|| Uuid::new_v4().to_string());
     let model_id = client.model().to_string();
 
-    log_run(
-        db,
-        cfg,
-        &run_id,
-        &model_id,
-        model_sha256,
-        "running",
-        None,
-    )
-    .await?;
+    log_run(db, cfg, &run_id, &model_id, model_sha256, "running", None).await?;
 
     let mut currents = db
         .fetch_current_versions(&cfg.corpus_id, opts.archive_id.as_deref())
@@ -139,7 +130,10 @@ pub async fn index_corpus(
         let wanted: std::collections::HashSet<&str> = wanted.iter().map(String::as_str).collect();
         currents.retain(|(aid, _)| wanted.contains(aid.as_str()));
         if currents.is_empty() {
-            bail!("none of the listed archives is in doc_current for corpus {}", cfg.corpus_id);
+            bail!(
+                "none of the listed archives is in doc_current for corpus {}",
+                cfg.corpus_id
+            );
         }
     }
     let subset = opts.archive_id.is_some() || opts.archives.is_some();
@@ -228,7 +222,10 @@ pub async fn index_corpus(
         db.sql(&format!("DELETE {ids};")).await?;
     }
     if !stale.is_empty() {
-        eprintln!("index: removed {} vectors of spans that are no longer embedded", stale.len());
+        eprintln!(
+            "index: removed {} vectors of spans that are no longer embedded",
+            stale.len()
+        );
     }
 
     for job in &to_relabel {
@@ -255,10 +252,7 @@ pub async fn index_corpus(
                         Ok(()) => embedded += 1,
                         Err(e) => {
                             failed += 1;
-                            eprintln!(
-                                "index persist {}:{}: {e:#}",
-                                job.archive_id, job.para_index
-                            );
+                            eprintln!("index persist {}:{}: {e:#}", job.archive_id, job.para_index);
                         }
                     }
                 }
@@ -284,16 +278,7 @@ pub async fn index_corpus(
     }
 
     let status = if failed > 0 { "failed" } else { "completed" };
-    log_run(
-        db,
-        cfg,
-        &run_id,
-        &model_id,
-        model_sha256,
-        status,
-        None,
-    )
-    .await?;
+    log_run(db, cfg, &run_id, &model_id, model_sha256, status, None).await?;
 
     Ok(IndexReport {
         run_id,
@@ -449,10 +434,7 @@ async fn load_existing_meta(
                 .get("version_sha256")
                 .and_then(|v| v.as_str())
                 .unwrap_or("");
-            let byte_start = item
-                .get("byte_start")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(0) as usize;
+            let byte_start = item.get("byte_start").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
             let byte_end = item.get("byte_end").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
             let text_sha256 = item
                 .get("text_sha256")
@@ -527,12 +509,18 @@ async fn load_current_index_inputs(
     let current_map: HashMap<String, String> = currents.iter().cloned().collect();
     // A subset reads only its own documents: the whole corpus may be hundreds of megabytes.
     let ids: Vec<&str> = currents.iter().map(|(aid, _)| aid.as_str()).collect();
-    let only = if subset { " AND archive_id IN $ids" } else { "" };
+    let only = if subset {
+        " AND archive_id IN $ids"
+    } else {
+        ""
+    };
     let ver_q = format!(
         "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version WHERE corpus_id = {}{only};",
         json_string(&cfg.corpus_id),
     );
-    let ver_rows = db.sql_var(&ver_q, serde_json::json!({ "ids": ids })).await?;
+    let ver_rows = db
+        .sql_var(&ver_q, serde_json::json!({ "ids": ids }))
+        .await?;
     let mut raw_by_key = HashMap::new();
     if let Some(arr) = ver_rows.first().and_then(|v| v.as_array()) {
         for item in arr {
@@ -570,7 +558,9 @@ async fn load_current_index_inputs(
         "SELECT archive_id, version_sha256, para_index, byte_start, byte_end FROM paragraph WHERE corpus_id = {}{only} ORDER BY archive_id, para_index;",
         json_string(&cfg.corpus_id),
     );
-    let para_rows = db.sql_var(&para_q, serde_json::json!({ "ids": ids })).await?;
+    let para_rows = db
+        .sql_var(&para_q, serde_json::json!({ "ids": ids }))
+        .await?;
     let mut paras = Vec::new();
     if let Some(arr) = para_rows.first().and_then(|v| v.as_array()) {
         for item in arr {
@@ -590,18 +580,9 @@ async fn load_current_index_inputs(
             paras.push(IndexPara {
                 archive_id,
                 version_sha256,
-                para_index: item
-                    .get("para_index")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as u32,
-                byte_start: item
-                    .get("byte_start")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as usize,
-                byte_end: item
-                    .get("byte_end")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as usize,
+                para_index: item.get("para_index").and_then(|v| v.as_u64()).unwrap_or(0) as u32,
+                byte_start: item.get("byte_start").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
+                byte_end: item.get("byte_end").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
             });
         }
     }
@@ -646,7 +627,11 @@ mod tests {
             assert!(end - start <= MAX_SPAN_BYTES);
             let text = std::str::from_utf8(&raw[start..end]).expect("cut on char boundary");
             if end < raw.len() {
-                assert!(text.ends_with(". "), "cut after a sentence: {:?}", &text[text.len() - 20..]);
+                assert!(
+                    text.ends_with(". "),
+                    "cut after a sentence: {:?}",
+                    &text[text.len() - 20..]
+                );
             }
         }
     }

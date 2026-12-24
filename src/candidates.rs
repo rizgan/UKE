@@ -1,8 +1,8 @@
 //! Stage 3 — list/read statement candidates from SurrealDB.
 
 use crate::config::Config;
-use crate::surreal::{SurrealHttp, json_string};
-use anyhow::{Context, Result, bail};
+use crate::surreal::{json_string, SurrealHttp};
+use anyhow::{bail, Context, Result};
 use serde_json::Value;
 
 pub async fn list_candidates(
@@ -29,10 +29,7 @@ pub async fn list_candidates(
         "SELECT candidate_id, run_id, archive_id, version_sha256, byte_start, byte_end, quote_uri, speaker, polarity, modality, original_date, status, created_at, statement_ar, atomic_claim FROM statement_candidate WHERE {where_sql} ORDER BY created_at DESC LIMIT {limit};"
     );
     let rows = db.sql(&q).await?;
-    let items = rows
-        .first()
-        .cloned()
-        .unwrap_or(Value::Array(vec![]));
+    let items = rows.first().cloned().unwrap_or(Value::Array(vec![]));
     if json_out {
         println!("{}", serde_json::to_string_pretty(&items)?);
     } else {
@@ -42,8 +39,14 @@ pub async fn list_candidates(
             return Ok(());
         }
         for row in arr {
-            let id = row.get("candidate_id").and_then(|v| v.as_str()).unwrap_or("?");
-            let arch = row.get("archive_id").and_then(|v| v.as_str()).unwrap_or("?");
+            let id = row
+                .get("candidate_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("?");
+            let arch = row
+                .get("archive_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("?");
             let preview = row
                 .get("statement_ar")
                 .and_then(|v| v.as_str())
@@ -88,7 +91,9 @@ pub async fn read_candidate(
     } else {
         println!(
             "candidate_id: {}",
-            row.get("candidate_id").and_then(|v| v.as_str()).unwrap_or("")
+            row.get("candidate_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
         );
         println!(
             "archive_id: {}",
@@ -100,9 +105,7 @@ pub async fn read_candidate(
         );
         println!(
             "speaker: {}",
-            row.get("speaker")
-                .and_then(|v| v.as_str())
-                .unwrap_or("-")
+            row.get("speaker").and_then(|v| v.as_str()).unwrap_or("-")
         );
         println!(
             "polarity/modality: {} / {}",
@@ -122,7 +125,9 @@ pub async fn read_candidate(
         println!("--- statement_ar ---");
         println!(
             "{}",
-            row.get("statement_ar").and_then(|v| v.as_str()).unwrap_or("")
+            row.get("statement_ar")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
         );
         if let Some(ev) = row.get("evidence_ar").and_then(|v| v.as_str()) {
             println!("--- evidence_ar ---");

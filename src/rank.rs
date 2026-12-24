@@ -85,7 +85,11 @@ pub fn filter_structural_when_body_exists(candidates: Vec<RankCandidate>) -> Vec
 }
 
 /// Greedy diversified ranking; returns doc_ids in order. No padding below relevance floor.
-pub fn diversify_rank(candidates: &[RankCandidate], limit: usize, total_concepts: usize) -> Vec<String> {
+pub fn diversify_rank(
+    candidates: &[RankCandidate],
+    limit: usize,
+    total_concepts: usize,
+) -> Vec<String> {
     if candidates.is_empty() || limit == 0 {
         return Vec::new();
     }
@@ -111,7 +115,9 @@ pub fn diversify_rank(candidates: &[RankCandidate], limit: usize, total_concepts
 
         for &i in &remaining {
             let c = &candidates[i];
-            if floor.is_some_and(|floor| c.rank_score < floor && !c.strong_evidence && !has_subject_evidence(c)) {
+            if floor.is_some_and(|floor| {
+                c.rank_score < floor && !c.strong_evidence && !has_subject_evidence(c)
+            }) {
                 continue;
             }
 

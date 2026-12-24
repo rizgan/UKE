@@ -108,10 +108,7 @@ mod tests {
 
     #[test]
     fn stable_tie_break_by_doc_id() {
-        let index = Bm25Index::build(vec![
-            doc("a", &[("x", 2.0)]),
-            doc("b", &[("x", 2.0)]),
-        ]);
+        let index = Bm25Index::build(vec![doc("a", &[("x", 2.0)]), doc("b", &[("x", 2.0)])]);
         let q = vec!["x".to_string()];
         let sa = index.score_doc(&index.docs[0], &q);
         let sb = index.score_doc(&index.docs[1], &q);

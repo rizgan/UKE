@@ -142,7 +142,11 @@ fn parse_bracket_content(chars: &[char], start: usize) -> Option<(String, usize)
 
 fn parse_paren_url(chars: &[char], start: usize) -> Option<usize> {
     if chars.get(start.saturating_sub(1)) == Some(&'(') || chars.get(start) == Some(&'(') {
-        let open = if chars.get(start) == Some(&'(') { start + 1 } else { start };
+        let open = if chars.get(start) == Some(&'(') {
+            start + 1
+        } else {
+            start
+        };
         let mut i = open;
         while i < chars.len() {
             if chars[i] == ')' {
@@ -205,7 +209,7 @@ pub fn classify_paragraph_role(paragraph_bytes: &[u8]) -> ParagraphRole {
     if s.starts_with('#') {
         return ParagraphRole::Heading;
     }
-  let scorable = paragraph_scorable_text(paragraph_bytes);
+    let scorable = paragraph_scorable_text(paragraph_bytes);
     let flat: String = scorable
         .lines()
         .map(|l| l.trim())
@@ -245,8 +249,15 @@ fn looks_like_attribution_lead(s: &str) -> bool {
         return false;
     }
     let patterns = [
-        "قال", "أضاف", "وأوضح", "وفي تصريح", "وفي مقابلة", "حسب", "وفقا",
-        "according to", "said in an interview",
+        "قال",
+        "أضاف",
+        "وأوضح",
+        "وفي تصريح",
+        "وفي مقابلة",
+        "حسب",
+        "وفقا",
+        "according to",
+        "said in an interview",
     ];
     patterns.iter().any(|p| t.contains(p))
         && !t.contains('"')

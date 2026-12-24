@@ -99,9 +99,7 @@ impl AliasIndex {
             if group.variants.is_empty() {
                 continue;
             }
-            let id = group
-                .id
-                .unwrap_or_else(|| format!("phrase_{idx}"));
+            let id = group.id.unwrap_or_else(|| format!("phrase_{idx}"));
             let key = phrase_key(&id);
             let mut sequences = Vec::new();
             let mut surfaces = Vec::new();
@@ -129,7 +127,9 @@ impl AliasIndex {
 
         let cyrillic_alias_forms: Vec<String> = canonical
             .keys()
-            .filter(|k| k.chars().count() >= 4 && k.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c)))
+            .filter(|k| {
+                k.chars().count() >= 4 && k.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c))
+            })
             .cloned()
             .collect();
 
@@ -219,7 +219,10 @@ impl AliasIndex {
                 for phrase in &self.phrases {
                     let matched = phrase.sequences.iter().any(|seq| {
                         seq.len() == len
-                            && seq.iter().enumerate().all(|(k, alias_t)| token_matches(i + k, alias_t))
+                            && seq
+                                .iter()
+                                .enumerate()
+                                .all(|(k, alias_t)| token_matches(i + k, alias_t))
                     });
                     if matched {
                         found.push(PhraseMatch {
@@ -251,10 +254,7 @@ impl AliasIndex {
 
     /// Original surface variants for a phrase key (from TOML), not only token sequences.
     pub fn phrase_surface_variants(&self, key: &str) -> Vec<String> {
-        self.phrase_surfaces
-            .get(key)
-            .cloned()
-            .unwrap_or_default()
+        self.phrase_surfaces.get(key).cloned().unwrap_or_default()
     }
 
     fn append_phrase_expansion(&self, out: &mut Vec<String>, keys: &[String]) {
@@ -427,7 +427,13 @@ variants = ["ليلى عبد الحميد"]
         let idx = AliasIndex::from_toml(toml).unwrap();
         let joined = tokenize("ليلى عبدالحميد");
         let split = tokenize("ليلى عبد الحميد");
-        assert!(idx.phrase_keys_in_tokens(&joined).iter().any(|k| k == "pg:invented_person"));
-        assert!(idx.phrase_keys_in_tokens(&split).iter().any(|k| k == "pg:invented_person"));
+        assert!(idx
+            .phrase_keys_in_tokens(&joined)
+            .iter()
+            .any(|k| k == "pg:invented_person"));
+        assert!(idx
+            .phrase_keys_in_tokens(&split)
+            .iter()
+            .any(|k| k == "pg:invented_person"));
     }
 }

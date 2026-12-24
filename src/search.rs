@@ -4,16 +4,16 @@ use crate::lexical_preprocess::{
     build_preprocess, make_key, put_cached, try_get_cached, CachedParagraphRow, LexicalPreprocess,
 };
 use crate::markdown_score::{display_snippet, ParagraphRole};
+use crate::normalize::{normalize_token, tokenize};
+use crate::paragraph::slice_utf8;
+use crate::quote::{quote_context, QuoteUri};
 use crate::rank::{
     diversify_rank, document_concepts, filter_structural_when_body_exists, query_concepts,
     RankCandidate,
 };
-use crate::normalize::{normalize_token, tokenize};
-use crate::paragraph::slice_utf8;
-use crate::quote::{quote_context, QuoteUri};
 use crate::statement_retrieval::{parse_query_intent, StatementAnalysis};
-use crate::surreal::{SurrealHttp, json_string};
-use anyhow::{Context, Result, bail};
+use crate::surreal::{json_string, SurrealHttp};
+use anyhow::{bail, Context, Result};
 use base64::Engine;
 use serde::Serialize;
 use std::cmp::Ordering;
@@ -120,8 +120,7 @@ pub async fn search_paragraphs_ex(
     let prep = match try_get_cached(cfg, &cache_key)? {
         Some(p) => p,
         None => {
-            let built =
-                build_preprocess_from_db(db, cfg, aliases, lang, &currents).await?;
+            let built = build_preprocess_from_db(db, cfg, aliases, lang, &currents).await?;
             put_cached(cfg, &cache_key, built)?
         }
     };
@@ -144,8 +143,14 @@ pub async fn search_paragraphs_ex(
             .get(doc.doc_id.as_str())
             .copied()
             .context("internal: doc_id missing")?;
-        let role = doc_roles.get(&doc.doc_id).copied().unwrap_or(ParagraphRole::Body);
-        let phrases = doc_phrase_concepts.get(&doc.doc_id).cloned().unwrap_or_default();
+        let role = doc_roles
+            .get(&doc.doc_id)
+            .copied()
+            .unwrap_or(ParagraphRole::Body);
+        let phrases = doc_phrase_concepts
+            .get(&doc.doc_id)
+            .cloned()
+            .unwrap_or_default();
         let concepts = document_concepts(doc, &phrases);
         let statement = statement_by_id
             .get(&doc.doc_id)
@@ -184,11 +189,7 @@ pub async fn search_paragraphs_ex(
     });
 
     let filtered = filter_structural_when_body_exists(candidates);
-    let ranked_ids = diversify_rank(
-        &filtered,
-        limit,
-        concept_keys.len().max(1),
-    );
+    let ranked_ids = diversify_rank(&filtered, limit, concept_keys.len().max(1));
 
     let score_by_id: HashMap<String, f64> = filtered
         .iter()
@@ -246,24 +247,12 @@ pub async fn search_paragraphs_ex(
             content_labels: signals
                 .map(|c| c.statement.content_labels.clone())
                 .unwrap_or_default(),
-            attribution_kind: signals.and_then(|c| {
-                c.statement
-                    .attribution
-                    .as_ref()
-                    .map(|a| a.kind.clone())
-            }),
-            attribution_cue: signals.and_then(|c| {
-                c.statement
-                    .attribution
-                    .as_ref()
-                    .map(|a| a.cue.clone())
-            }),
-            attribution_basis: signals.and_then(|c| {
-                c.statement
-                    .attribution
-                    .as_ref()
-                    .map(|a| a.basis.clone())
-            }),
+            attribution_kind: signals
+                .and_then(|c| c.statement.attribution.as_ref().map(|a| a.kind.clone())),
+            attribution_cue: signals
+                .and_then(|c| c.statement.attribution.as_ref().map(|a| a.cue.clone())),
+            attribution_basis: signals
+                .and_then(|c| c.statement.attribution.as_ref().map(|a| a.basis.clone())),
         });
     }
 
@@ -319,7 +308,11 @@ fn prepare_query_terms(raw_tokens: &[String], aliases: &AliasIndex, _lang: &str)
     aliases.expand_query_tokens(&norms)
 }
 
-fn should_keep_candidate(score: f64, statement: &StatementAnalysis, query: &crate::statement_retrieval::QueryIntent) -> bool {
+fn should_keep_candidate(
+    score: f64,
+    statement: &StatementAnalysis,
+    query: &crate::statement_retrieval::QueryIntent,
+) -> bool {
     if score > 0.0 {
         return true;
     }
@@ -350,7 +343,10 @@ fn print_human(resp: &SearchResponse) {
             let basis = h.attribution_basis.as_deref().unwrap_or("");
             println!("attribution: {kind} cue={cue} basis={basis}");
         }
-        if !h.speaker_subjects.is_empty() || !h.mentioned_objects.is_empty() || !h.content_labels.is_empty() {
+        if !h.speaker_subjects.is_empty()
+            || !h.mentioned_objects.is_empty()
+            || !h.content_labels.is_empty()
+        {
             println!(
                 "signals: speakers={:?} objects={:?} content={:?}",
                 h.speaker_subjects, h.mentioned_objects, h.content_labels
@@ -431,10 +427,7 @@ async fn load_current_paragraphs_bulk(
             if current_map.get(&aid) != Some(&ver) {
                 continue; // skip stale versions
             }
-            let byte_len = item
-                .get("byte_len")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(0) as usize;
+            let byte_len = item.get("byte_len").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
             let raw = if let Some(b64) = item
                 .get("raw_b64")
                 .and_then(|v| v.as_str())
@@ -485,18 +478,9 @@ async fn load_current_paragraphs_bulk(
             paras.push(BulkPara {
                 archive_id,
                 version_sha256,
-                para_index: item
-                    .get("para_index")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as u32,
-                byte_start: item
-                    .get("byte_start")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as usize,
-                byte_end: item
-                    .get("byte_end")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as usize,
+                para_index: item.get("para_index").and_then(|v| v.as_u64()).unwrap_or(0) as u32,
+                byte_start: item.get("byte_start").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
+                byte_end: item.get("byte_end").and_then(|v| v.as_u64()).unwrap_or(0) as usize,
             });
         }
     }
@@ -513,9 +497,15 @@ pub fn default_aliases_path() -> PathBuf {
 mod tests {
     use super::*;
     use crate::rank::{diversify_rank, filter_structural_when_body_exists, RankCandidate};
-    use crate::statement_retrieval::{analyze_statement, AttributionSignal, QueryIntent, StatementAnalysis};
+    use crate::statement_retrieval::{
+        analyze_statement, AttributionSignal, QueryIntent, StatementAnalysis,
+    };
 
-    fn rank_ids_for_test(mut candidates: Vec<RankCandidate>, limit: usize, total_concepts: usize) -> Vec<String> {
+    fn rank_ids_for_test(
+        mut candidates: Vec<RankCandidate>,
+        limit: usize,
+        total_concepts: usize,
+    ) -> Vec<String> {
         candidates.sort_by(|a, b| {
             b.statement_slate
                 .cmp(&a.statement_slate)
@@ -553,7 +543,9 @@ mod tests {
     fn prepare_query_ru_expands_on_arabic_sources() {
         let aliases = AliasIndex::from_toml(include_str!("../aliases.toml")).unwrap();
         let terms = prepare_query_terms(&tokenize("Синджар"), &aliases, "ar");
-        assert!(terms.iter().any(|t| t.contains('س') || t == &normalize_token("سنجار")));
+        assert!(terms
+            .iter()
+            .any(|t| t.contains('س') || t == &normalize_token("سنجار")));
     }
 
     #[test]
@@ -604,7 +596,9 @@ mod tests {
     fn prepare_query_ru_lang_still_expands_aliases() {
         let aliases = AliasIndex::from_toml(include_str!("../aliases.toml")).unwrap();
         let terms = prepare_query_terms(&tokenize("Синджар"), &aliases, "ru");
-        assert!(terms.iter().any(|t| t.contains('س') || t == &normalize_token("سنجار")));
+        assert!(terms
+            .iter()
+            .any(|t| t.contains('س') || t == &normalize_token("سنجار")));
     }
 
     #[test]
@@ -710,7 +704,8 @@ mod tests {
     }
 
     #[test]
-    fn actual_ranking_covers_distinct_subjects_for_compound_speaker_need_query_without_name_repetition() {
+    fn actual_ranking_covers_distinct_subjects_for_compound_speaker_need_query_without_name_repetition(
+    ) {
         let query = QueryIntent {
             speaker_keys: vec!["pg:amira_haddad".to_string(), "pg:rana_yusuf".to_string()],
             content_labels: vec!["necessity".to_string()],
@@ -756,7 +751,13 @@ mod tests {
         };
         let filler = RankCandidate {
             statement_slate: filler_statement.retrieval_slate(&query),
-            ..candidate("filler", "srcC", 8.0, filler_statement, &["pg:amira_haddad", "pg:rana_yusuf"])
+            ..candidate(
+                "filler",
+                "srcC",
+                8.0,
+                filler_statement,
+                &["pg:amira_haddad", "pg:rana_yusuf"],
+            )
         };
 
         let order = rank_ids_for_test(vec![filler, amira, rana], 2, 2);
@@ -778,10 +779,8 @@ variants = ["أميرة حداد", "Амира Хаддад"]
             "قالت أميرة حداد إن عنوان الاجتماع هو تجديد المقاعد في المدارس.",
             &aliases,
         );
-        let substantive_statement = analyze_statement(
-            "قالت أميرة حداد: يجب تجديد المقاعد فوراً.",
-            &aliases,
-        );
+        let substantive_statement =
+            analyze_statement("قالت أميرة حداد: يجب تجديد المقاعد فوراً.", &aliases);
 
         let lead = RankCandidate {
             statement_slate: lead_statement.retrieval_slate(&query),

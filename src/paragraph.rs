@@ -1,4 +1,4 @@
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParagraphSpan {
@@ -103,9 +103,9 @@ pub fn containing_paragraph<'a>(
     byte_start: usize,
     byte_end: usize,
 ) -> Option<&'a ParagraphSpan> {
-    spans.iter().find(|p| {
-        p.byte_start <= byte_start && byte_end <= p.byte_end
-    })
+    spans
+        .iter()
+        .find(|p| p.byte_start <= byte_start && byte_end <= p.byte_end)
 }
 
 pub fn slice_utf8(bytes: &[u8], start: usize, end: usize) -> Result<String> {
