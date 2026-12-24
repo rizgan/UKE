@@ -22,6 +22,8 @@ services:
     environment:
       SURREAL_USER: ${SURREAL_USER}
       SURREAL_PASS: ${SURREAL_PASS}
+      # A whole document travels in one request; the largest article of a corpus so far is 6.2 MB.
+      SURREAL_HTTP_MAX_RPC_BODY_SIZE: "33554432"
 
 volumes:
   uke_surreal_data:

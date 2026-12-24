@@ -70,6 +70,20 @@ impl SurrealHttp {
         }
     }
 
+    /// Wait until the database answers its health check again, at most `limit`.
+    pub async fn wait_healthy(&self, limit: std::time::Duration) -> bool {
+        let started = std::time::Instant::now();
+        loop {
+            if self.health().await.is_ok() {
+                return true;
+            }
+            if started.elapsed() >= limit {
+                return false;
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        }
+    }
+
     pub async fn sql(&self, statements: &str) -> Result<Vec<Value>> {
         let url = format!("{}/sql", self.cfg.surreal_url.trim_end_matches('/'));
         let resp = self
@@ -225,6 +239,41 @@ pub fn json_string(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"\"".to_string())
 }
 
+/// The request did not reach the database or got no answer: refused, dropped or timed out
+/// connection, as while the database restarts.
+pub fn is_unreachable(error: &anyhow::Error) -> bool {
+    error.chain().any(|cause| {
+        cause
+            .downcast_ref::<reqwest::Error>()
+            .is_some_and(|e| e.is_connect() || e.is_request() || e.is_timeout())
+    })
+}
+
+/// Run an operation that is safe to repeat again after the database comes back. A restart of
+/// SurrealDB in the middle of an import lost 643 of 25 617 documents before this.
+pub async fn retry_unreachable<T, F, Fut>(
+    db: &SurrealHttp,
+    wait: std::time::Duration,
+    mut operation: F,
+) -> Result<T>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = Result<T>>,
+{
+    const ATTEMPTS: usize = 4;
+    let mut attempt = 1;
+    loop {
+        match operation().await {
+            Err(error) if attempt < ATTEMPTS && is_unreachable(&error) => {
+                eprintln!("database unreachable, waiting for it (attempt {attempt}): {error:#}");
+                db.wait_healthy(wait).await;
+                attempt += 1;
+            }
+            result => return result,
+        }
+    }
+}
+
 /// SurrealQL expression reading free text bound by [`text_var`] under `name`.
 ///
 /// SurrealDB reads a JSON-RPC string that starts like a record id as one and drops the rest:
@@ -242,6 +291,50 @@ pub fn text_var(text: &str) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn only_lost_connections_are_repeated() {
+        let unreachable: anyhow::Error = reqwest::get("http://127.0.0.1:1/health")
+            .await
+            .map(|_| ())
+            .context("rpc request")
+            .unwrap_err();
+        assert!(is_unreachable(&unreachable));
+        assert!(!is_unreachable(&anyhow::anyhow!("SQL statement failed")));
+
+        let cfg = Config::load().map_or_else(|_| None, Some);
+        let Some(cfg) = cfg else {
+            eprintln!("skip: config");
+            return;
+        };
+        let mut cfg = cfg;
+        cfg.surreal_url = "http://127.0.0.1:1".into();
+        let db = SurrealHttp::new(cfg).unwrap();
+        let zero = std::time::Duration::ZERO;
+        let mut calls = 0;
+        let result: Result<()> = retry_unreachable(&db, zero, || {
+            calls += 1;
+            let lost = calls < 3;
+            async move {
+                if lost {
+                    reqwest::get("http://127.0.0.1:1/").await.map(|_| ())?;
+                }
+                Ok(())
+            }
+        })
+        .await;
+        assert!(result.is_ok());
+        assert_eq!(calls, 3, "two lost connections, then success");
+
+        let mut calls = 0;
+        let result: Result<()> = retry_unreachable(&db, zero, || {
+            calls += 1;
+            async { Err(anyhow::anyhow!("SQL statement failed")) }
+        })
+        .await;
+        assert!(result.is_err());
+        assert_eq!(calls, 1, "a bad statement is not repeated");
+    }
 
     /// Free text that SurrealDB would turn into a record id comes back unchanged.
     #[tokio::test]

@@ -224,7 +224,11 @@ async fn import_preflighted(
     let mut failed = 0usize;
 
     for file in preflight {
-        match import_one(db, cfg, &run_id, &file, adapter).await {
+        let wait = std::time::Duration::from_secs(120);
+        let outcome = crate::surreal::retry_unreachable(db, wait, || {
+            import_one(db, cfg, &run_id, &file, adapter)
+        });
+        match outcome.await {
             Ok(ImportOutcome::Imported) => imported += 1,
             Ok(ImportOutcome::Skipped) => skipped += 1,
             Err(e) => {

@@ -187,7 +187,11 @@ pub async fn index_corpus(
                 for (job, mut vec) in chunk.iter().zip(vectors.into_iter()) {
                     processed += 1;
                     l2_normalize(&mut vec);
-                    match persist_span(db, cfg, client, model_sha256, job, &vec).await {
+                    let wait = std::time::Duration::from_secs(120);
+                    let persisted = crate::surreal::retry_unreachable(db, wait, || {
+                        persist_span(db, cfg, client, model_sha256, job, &vec)
+                    });
+                    match persisted.await {
                         Ok(()) => embedded += 1,
                         Err(e) => {
                             failed += 1;
