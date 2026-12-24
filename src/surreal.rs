@@ -224,3 +224,62 @@ fn parse_sql_response(body: &str) -> Result<Vec<Value>> {
 pub fn json_string(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"\"".to_string())
 }
+
+/// SurrealQL expression reading free text bound by [`text_var`] under `name`.
+///
+/// SurrealDB reads a JSON-RPC string that starts like a record id as one and drops the rest:
+/// `"word: word"` arrives as `word:word`, `"Viertens:Detaillierter Projektplan"` as
+/// `Viertens:Detaillierter` (SurrealDB 3.2.4). Free text is therefore sent as base64.
+pub fn text_expr(name: &str) -> String {
+    format!("<string> encoding::base64::decode(${name})")
+}
+
+/// The value to bind for [`text_expr`].
+pub fn text_var(text: &str) -> Value {
+    use base64::Engine as _;
+    Value::String(base64::engine::general_purpose::STANDARD.encode(text.as_bytes()))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Free text that SurrealDB would turn into a record id comes back unchanged.
+    #[tokio::test]
+    async fn free_text_survives_surreal_rpc() {
+        let cfg = match Config::load() {
+            Ok(c) => c.with_db("text_var_probe"),
+            Err(e) => {
+                eprintln!("skip: config ({e:#})");
+                return;
+            }
+        };
+        let Ok(db) = SurrealHttp::new(cfg) else {
+            eprintln!("skip: surreal client");
+            return;
+        };
+        if db.health().await.is_err() {
+            eprintln!("skip: Surreal unavailable");
+            return;
+        }
+        db.ensure_namespace_database().await.unwrap();
+        for text in [
+            "word: word",
+            "Viertens:Detaillierter Projektplan",
+            "x:1",
+            "قال الشيخ: نعم",
+            "Глава 7: касты",
+            "a\"b\\c\n\tz ⟨⟩ `t`",
+            "",
+        ] {
+            let q = format!("RETURN {};", text_expr("t"));
+            let rows = db.sql_var(&q, serde_json::json!({ "t": text_var(text) })).await.unwrap();
+            assert_eq!(rows[0], Value::String(text.to_string()), "{text:?}");
+        }
+        // What the expression protects against.
+        let raw = db
+            .sql_var("RETURN $t;", serde_json::json!({ "t": "word: word" }))
+            .await
+            .unwrap();
+        assert_ne!(raw[0], Value::String("word: word".into()), "SurrealDB fixed the parsing");
+    }
+}

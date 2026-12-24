@@ -404,7 +404,6 @@ async fn import_one(
             &basename,
             &version_sha256,
             byte_len,
-            raw_utf8,
             &raw_b64,
             &spans,
             adapter_doc,
@@ -739,7 +738,6 @@ async fn full_import_transaction(
     basename: &str,
     version_sha256: &str,
     byte_len: usize,
-    raw_utf8: &str,
     raw_b64: &str,
     spans: &[crate::paragraph::ParagraphSpan],
     adapter_doc: Option<&AdapterDocument>,
@@ -781,7 +779,7 @@ async fn full_import_transaction(
 UPSERT {archive_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, basename = $basename{arch_prov};
 LET $version_exists = (SELECT * FROM doc_version WHERE corpus_id = $corpus_id AND archive_id = $archive_id AND version_sha256 = $version_sha256 LIMIT 1);
 IF count($version_exists) = 0 {{
-  CREATE {version_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_len = $byte_len, raw_utf8 = $raw_utf8, raw_b64 = $raw_b64, reusable = true, created_at = time::now(){ver_prov};
+  CREATE {version_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_len = $byte_len, raw_utf8 = <string> encoding::base64::decode($raw_b64), raw_b64 = $raw_b64, reusable = true, created_at = time::now(){ver_prov};
 }};
 {seal_existing}
 {para_stmts}UPSERT {current_rid} SET corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, updated_at = time::now();
@@ -797,7 +795,6 @@ COMMIT TRANSACTION;
             "basename": basename,
             "version_sha256": version_sha256,
             "byte_len": byte_len,
-            "raw_utf8": raw_utf8,
             "raw_b64": raw_b64,
         }),
     )

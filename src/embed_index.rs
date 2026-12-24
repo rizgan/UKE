@@ -269,7 +269,7 @@ async fn persist_span(
             model_sha256 = $model_sha256, \
             dims = $dims, \
             text_sha256 = $text_sha256, \
-            snippet = $snippet, \
+            snippet = <string> encoding::base64::decode($snippet), \
             quote_uri = $quote_uri, \
             vector_b64 = $vector_b64, \
             updated_at = time::now();"
@@ -288,7 +288,7 @@ async fn persist_span(
             "model_sha256": model_sha256,
             "dims": client.expected_dims() as i64,
             "text_sha256": job.text_sha256,
-            "snippet": job.snippet,
+            "snippet": crate::surreal::text_var(&job.snippet),
             "quote_uri": quote_uri,
             "vector_b64": vector_b64,
         }),

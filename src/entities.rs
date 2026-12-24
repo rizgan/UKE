@@ -956,7 +956,7 @@ async fn upsert_mention_preserving(
     let quote_rid = format!("quote:`{}`", quote.record_key());
     db.sql_var(
         &format!(
-            "UPSERT {quote_rid} SET quote_uri = $quote_uri, corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_start = $byte_start, byte_end = $byte_end, context_hint = $context_hint, created_at = time::now();"
+            "UPSERT {quote_rid} SET quote_uri = $quote_uri, corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_start = $byte_start, byte_end = $byte_end, context_hint = <string> encoding::base64::decode($context_hint), created_at = time::now();"
         ),
         serde_json::json!({
             "quote_uri": draft.quote_uri,
@@ -965,7 +965,7 @@ async fn upsert_mention_preserving(
             "version_sha256": draft.version_sha256,
             "byte_start": draft.byte_start,
             "byte_end": draft.byte_end,
-            "context_hint": draft.surface,
+            "context_hint": crate::surreal::text_var(&draft.surface),
         }),
     )
     .await?;
@@ -1268,7 +1268,7 @@ pub async fn add_curator_mention(
                 byte_start = $byte_start, \
                 byte_end = $byte_end, \
                 quote_uri = $quote_uri, \
-                surface = $surface, \
+                surface = <string> encoding::base64::decode($surface), \
                 kind = $kind, \
                 entity_id = $entity_id, \
                 source = 'curator', \
@@ -1284,7 +1284,7 @@ pub async fn add_curator_mention(
             "byte_start": byte_start,
             "byte_end": byte_end,
             "quote_uri": uri,
-            "surface": surface,
+            "surface": crate::surreal::text_var(&surface),
             "kind": kind,
             "entity_id": eid,
             "assignment_status": if accept { "accepted" } else { "suggested" },
@@ -1295,7 +1295,7 @@ pub async fn add_curator_mention(
     let quote_rid = format!("quote:`{}`", quote.record_key());
     db.sql_var(
         &format!(
-            "UPSERT {quote_rid} SET quote_uri = $quote_uri, corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_start = $byte_start, byte_end = $byte_end, context_hint = $context_hint, created_at = time::now();"
+            "UPSERT {quote_rid} SET quote_uri = $quote_uri, corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_start = $byte_start, byte_end = $byte_end, context_hint = <string> encoding::base64::decode($context_hint), created_at = time::now();"
         ),
         serde_json::json!({
             "quote_uri": draft.quote_uri,
@@ -1304,7 +1304,7 @@ pub async fn add_curator_mention(
             "version_sha256": version,
             "byte_start": byte_start,
             "byte_end": byte_end,
-            "context_hint": draft.surface,
+            "context_hint": crate::surreal::text_var(&draft.surface),
         }),
     )
     .await?;
@@ -1645,7 +1645,7 @@ pub async fn assign_mention(
     if create_entity {
         txn.push_str(&format!(
             "UPSERT {entity_rid} SET entity_id = $entity_id, corpus_id = $corpus_id, kind = $kind, \
-             label = $label, status = $entity_status, created_at = time::now(), updated_at = time::now();\n"
+             label = <string> encoding::base64::decode($label), status = $entity_status, created_at = time::now(), updated_at = time::now();\n"
         ));
     } else {
         txn.push_str(
@@ -1670,7 +1670,7 @@ pub async fn assign_mention(
             "entity_id": to,
             "corpus_id": cfg.corpus_id,
             "kind": kind,
-            "label": surface,
+            "label": crate::surreal::text_var(&surface),
             "status": status,
             "entity_status": entity_status,
             "decision_id": decision_id,
@@ -1987,7 +1987,7 @@ pub async fn split_mention(
     if create_entity {
         txn.push_str(&format!(
             "UPSERT {entity_rid} SET entity_id = $entity_id, corpus_id = $corpus_id, kind = $kind, \
-             label = $label, status = 'accepted', created_at = time::now(), updated_at = time::now();\n"
+             label = <string> encoding::base64::decode($label), status = 'accepted', created_at = time::now(), updated_at = time::now();\n"
         ));
     } else {
         txn.push_str(
@@ -2012,7 +2012,7 @@ pub async fn split_mention(
             "entity_id": to,
             "corpus_id": cfg.corpus_id,
             "kind": kind,
-            "label": surface,
+            "label": crate::surreal::text_var(&surface),
             "decision_id": decision_id,
             "mention_id": mention_id,
         }),

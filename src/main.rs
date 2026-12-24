@@ -592,7 +592,7 @@ async fn main() -> Result<()> {
             let quote_rid = format!("quote:`{}`", uri.record_key());
             db.sql_var(
                 &format!(
-                    "UPSERT {quote_rid} SET quote_uri = $quote_uri, corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_start = $byte_start, byte_end = $byte_end, context_hint = $context_hint, created_at = time::now();"
+                    "UPSERT {quote_rid} SET quote_uri = $quote_uri, corpus_id = $corpus_id, archive_id = $archive_id, version_sha256 = $version_sha256, byte_start = $byte_start, byte_end = $byte_end, context_hint = <string> encoding::base64::decode($context_hint), created_at = time::now();"
                 ),
                 serde_json::json!({
                     "quote_uri": uri_s,
@@ -601,7 +601,7 @@ async fn main() -> Result<()> {
                     "version_sha256": version_sha,
                     "byte_start": byte_start,
                     "byte_end": byte_end,
-                    "context_hint": context,
+                    "context_hint": crate::surreal::text_var(&context),
                 }),
             )
             .await?;
