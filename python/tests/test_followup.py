@@ -1,9 +1,24 @@
+import os
+import tempfile
+
 import pytest
+import tiktoken
+from requests.exceptions import RequestException
 
 from uke_reader.followup import choose, generate, validate_query
 
 
-def test_frozen_reservation_noop_preserves_original_order():
+def test_frozen_reservation_noop_preserves_original_order(monkeypatch):
+    # joint_pack verifies the cached file before calling tiktoken, so populate
+    # the cache first and make tiktoken's default path explicit for joint_pack.
+    if not os.getenv("TIKTOKEN_CACHE_DIR"):
+        cache = os.getenv("DATA_GYM_CACHE_DIR") or os.path.join(tempfile.gettempdir(), "data-gym-cache")
+        monkeypatch.setenv("TIKTOKEN_CACHE_DIR", cache)
+    try:
+        tiktoken.get_encoding("o200k_harmony")
+    except (RequestException, FileNotFoundError) as exc:
+        pytest.skip(f"Cannot load tiktoken o200k_harmony from cache or network ({type(exc).__name__})")
+
     original = [{"id": 0, "title": "Café", "text": "آزادی", "quote_uri": "a"}]
     assert choose("Who?", "Café", original, original)["status"] == "reservation_no_op"
 

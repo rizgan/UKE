@@ -45,7 +45,7 @@ git diff --check
 |---|---|---|
 | `cargo fmt --check` | fails | Existing code not rustfmt-clean; format only files you change |
 | `cargo clippy --all-targets` | fails | Pre-existing lint (e.g. `QuoteUri::to_string`) |
-| `test_followup.py::test_frozen_reservation_noop_preserves_original_order` | fails offline | Downloads the tiktoken encoding `o200k_harmony` once; offline, point `TIKTOKEN_CACHE_DIR` at a cache that has it |
+| `test_followup.py::test_frozen_reservation_noop_preserves_original_order` | skips if `o200k_harmony` is unavailable from both cache and network | tiktoken uses its default cache unless configured. For offline runs, set `TIKTOKEN_CACHE_DIR` to a prepared cache such as `.tiktoken-cache` |
 | `test_frames_openrouter.py::BenchIntegrationTests::test_mock_http_aa_then_twelve_pairs` | fails without stand | Calls `target/release/uke.exe search` against live SurrealDB DB `framestablesfirst` |
 
 Baseline as of 2026-12-23 (`main` `2c337a9`): Rust 194 passed; Python 202 passed, 2 failed (above).
