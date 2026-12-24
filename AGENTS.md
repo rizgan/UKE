@@ -69,4 +69,4 @@ Known pre-existing failures (not regressions): `cargo fmt --check` and `cargo cl
 
 ## Development ownership
 
-The owner assigned UKE implementation to Codex on 2026-12-07. Scheduled coordinators and delegated reviews must use Codex. Cursor and the Pi cursor/auto provider are unavailable until the owner changes this instruction.
+The owner assigned UKE implementation to Codex on 2026-12-07. Scheduled coordinators must use Codex. Since 2026-12-24 delegated reviews use Claude, with Codex as the fallback: a reviewer of another vendor than the implementer is more independent (a Codex review approved a change whose offline case still failed). Cursor and the Pi cursor/auto provider are unavailable until the owner changes this instruction.
