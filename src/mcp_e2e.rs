@@ -13,24 +13,26 @@ use anyhow::Result;
 use serde_json::json;
 use std::sync::Arc;
 
-async fn setup_state() -> Result<McpState> {
+async fn setup_state() -> Result<(McpState, crate::surreal::ScratchDb)> {
     let db_name = format!("stage6_e2e_{}", uuid::Uuid::new_v4().simple());
     let cfg = Config::load()?.with_db(&db_name);
     cfg.ensure_credentials_present()?;
     let db = SurrealHttp::new(cfg.clone())?;
+    let scratch = crate::surreal::ScratchDb(db.clone());
     schema::apply_schema(&db).await?;
     import_doc::smoke_import_single(&db, &cfg, "99593", &cfg.data_dir).await?;
     let aliases = AliasIndex::load(&search::default_aliases_path())?;
-    Ok(McpState {
+    let state = McpState {
         db: Arc::new(db),
         cfg,
         aliases,
-    })
+    };
+    Ok((state, scratch))
 }
 
 #[tokio::test]
 async fn e2e_mcp_search_chapter_coverage_and_invalid_args() -> Result<()> {
-    let state = match setup_state().await {
+    let (state, _scratch) = match setup_state().await {
         Ok(s) => s,
         Err(e) => {
             eprintln!("skip e2e (surreal/.env): {e}");

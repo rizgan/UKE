@@ -284,6 +284,40 @@ pub fn text_var(text: &str) -> Value {
     use base64::Engine as _;
     Value::String(base64::engine::general_purpose::STANDARD.encode(text.as_bytes()))
 }
+/// A database a test creates for itself; removed when the test ends, pass or fail.
+/// Without it every run of the live tests left hundreds of databases in the shared server.
+#[cfg(test)]
+pub struct ScratchDb(pub SurrealHttp);
+
+#[cfg(test)]
+impl Drop for ScratchDb {
+    fn drop(&mut self) {
+        let cfg = self.0.cfg.clone();
+        // Drop cannot await, and the test's runtime may be shutting down: use a thread and a
+        // client of our own (pooled connections of the test's client belong to its runtime).
+        let removed = std::thread::spawn(move || {
+            let name = cfg.surreal_db.clone();
+            let db = SurrealHttp::new(cfg)?;
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?
+                .block_on(db.sql(&format!("REMOVE DATABASE IF EXISTS `{name}`;")))
+        })
+        .join();
+        match removed {
+            Ok(Ok(_)) => {}
+            Ok(Err(e)) => eprintln!(
+                "scratch database {} not removed: {e:#}",
+                self.0.cfg.surreal_db
+            ),
+            Err(_) => eprintln!(
+                "scratch database {} not removed: panic",
+                self.0.cfg.surreal_db
+            ),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

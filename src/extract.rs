@@ -1430,7 +1430,7 @@ mod tests {
         assert_eq!(psha3, "abc");
     }
 
-    async fn regress_db() -> Option<(SurrealHttp, Config)> {
+    async fn regress_db() -> Option<(SurrealHttp, Config, crate::surreal::ScratchDb)> {
         // Unique DB per test avoids parallel schema::apply_schema txn conflicts.
         let db_name = format!("extract_regress_{}", Uuid::new_v4().simple());
         let cfg = match Config::load() {
@@ -1454,7 +1454,8 @@ mod tests {
         if let Err(e) = schema::apply_schema(&db).await {
             panic!("extract_regress schema apply failed ({db_name}): {e:#}");
         }
-        Some((db, cfg))
+        let scratch = crate::surreal::ScratchDb(db.clone());
+        Some((db, cfg, scratch))
     }
 
     fn row_str(row: &Value, key: &str) -> String {
@@ -1479,7 +1480,7 @@ mod tests {
 
     #[tokio::test]
     async fn surreal3_full_skip_preserves_prompt_and_started_at() {
-        let Some((db, cfg)) = regress_db().await else {
+        let Some((db, cfg, _scratch)) = regress_db().await else {
             eprintln!("skip: Surreal unavailable");
             return;
         };
@@ -1525,7 +1526,7 @@ mod tests {
 
     #[tokio::test]
     async fn surreal3_rejects_incompatible_resume() {
-        let Some((db, mut cfg)) = regress_db().await else {
+        let Some((db, mut cfg, _scratch)) = regress_db().await else {
             eprintln!("skip: Surreal unavailable");
             return;
         };
@@ -1618,7 +1619,7 @@ mod tests {
 
     #[tokio::test]
     async fn atomic_candidates_preserve_legacy_id_and_share_the_quote() {
-        let Some((db, cfg)) = regress_db().await else {
+        let Some((db, cfg, _scratch)) = regress_db().await else {
             eprintln!("skip: Surreal unavailable");
             return;
         };
@@ -1730,7 +1731,7 @@ mod tests {
 
     #[tokio::test]
     async fn surreal3_concurrent_persist_does_not_clobber_completed_or_status() {
-        let Some((db, cfg)) = regress_db().await else {
+        let Some((db, cfg, _scratch)) = regress_db().await else {
             eprintln!("skip: Surreal unavailable");
             return;
         };

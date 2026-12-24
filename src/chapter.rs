@@ -1408,7 +1408,7 @@ mod tests {
         assert_ne!(a, b);
     }
 
-    async fn durability_db() -> Option<(SurrealHttp, Config)> {
+    async fn durability_db() -> Option<(SurrealHttp, Config, crate::surreal::ScratchDb)> {
         let db_name = format!("stage6_durability_{}", Uuid::new_v4().simple());
         let cfg = match Config::load() {
             Ok(c) => c.with_db(&db_name),
@@ -1431,12 +1431,13 @@ mod tests {
         if let Err(e) = crate::schema::apply_schema(&db).await {
             panic!("durability schema apply failed ({db_name}): {e:#}");
         }
-        Some((db, cfg))
+        let scratch = crate::surreal::ScratchDb(db.clone());
+        Some((db, cfg, scratch))
     }
 
     #[tokio::test]
     async fn live_sentence_idempotent_reversion_and_corpus_isolation() {
-        let Some((db, cfg_a)) = durability_db().await else {
+        let Some((db, cfg_a, _scratch)) = durability_db().await else {
             eprintln!("skip: Surreal unavailable");
             return;
         };
@@ -1546,7 +1547,7 @@ mod tests {
 
     #[tokio::test]
     async fn live_coverage_rules_and_question_isolation() {
-        let Some((db, cfg_a)) = durability_db().await else {
+        let Some((db, cfg_a, _scratch)) = durability_db().await else {
             eprintln!("skip: Surreal unavailable");
             return;
         };
