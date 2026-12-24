@@ -415,6 +415,9 @@ async fn semantic_search(
             .unwrap_or(std::cmp::Ordering::Equal)
             .then_with(|| a.1.doc_id.cmp(&b.1.doc_id))
     });
+    // A long paragraph is embedded as several windows; it is one hit, at its best window.
+    let mut seen = std::collections::HashSet::new();
+    scored.retain(|(_, span)| seen.insert(span.doc_id.as_str()));
     // Pool past `limit` so hydration / indexable filters can still fill the page.
     let pool = limit.saturating_mul(3).max(limit);
     scored.truncate(pool);

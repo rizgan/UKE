@@ -6,7 +6,7 @@ use crate::embed_math::{encode_vector_b64, l2_normalize, EmbeddingKey};
 use crate::hash::sha256_hex;
 use crate::markdown_score::paragraph_scorable_text;
 use crate::normalize::detect_source_lang;
-use crate::paragraph::slice_utf8;
+use crate::paragraph::floor_utf8_boundary;
 use crate::surreal::{json_string, SurrealHttp};
 use anyhow::{bail, Context, Result};
 use base64::Engine;
@@ -34,6 +34,49 @@ pub struct IndexReport {
     pub skipped: usize,
     pub embedded: usize,
     pub failed: usize,
+}
+
+/// Longest span embedded as one vector. Longer paragraphs (whole articles written without blank
+/// lines exist in real corpora) are embedded as consecutive windows: BGE-M3 reads at most 8192
+/// tokens, and one vector for a long text matches nothing in it well.
+const MAX_SPAN_BYTES: usize = 6000;
+
+/// Byte ranges to embed for one paragraph: the paragraph itself or consecutive windows of at most
+/// [`MAX_SPAN_BYTES`], cut at a line end, a sentence end or a space when there is one.
+fn embedding_windows(raw: &[u8], start: usize, end: usize) -> Vec<(usize, usize)> {
+    let end = end.min(raw.len());
+    let mut windows = Vec::new();
+    let mut pos = start;
+    while pos < end {
+        while pos < end && raw[pos].is_ascii_whitespace() {
+            pos += 1;
+        }
+        if pos >= end {
+            break;
+        }
+        if end - pos <= MAX_SPAN_BYTES {
+            windows.push((pos, end));
+            break;
+        }
+        let limit = floor_utf8_boundary(raw, pos + MAX_SPAN_BYTES);
+        let floor = pos + MAX_SPAN_BYTES / 2;
+        let cut_after = |pred: &dyn Fn(&[u8], usize) -> bool| {
+            (floor..limit).rev().find(|&i| pred(raw, i)).map(|i| i + 1)
+        };
+        let cut = cut_after(&|b, i| b[i] == b'\n')
+            .or_else(|| cut_after(&|b, i| b[i] == b' ' && i > 0 && is_sentence_end(&b[..i])))
+            .or_else(|| cut_after(&|b, i| b[i] == b' '))
+            .unwrap_or(limit);
+        windows.push((pos, cut));
+        pos = cut;
+    }
+    windows
+}
+
+fn is_sentence_end(before: &[u8]) -> bool {
+    [".", "!", "?", "؟", "…"]
+        .iter()
+        .any(|mark| before.ends_with(mark.as_bytes()))
 }
 
 #[derive(Clone, Debug)]
@@ -117,35 +160,33 @@ pub async fn index_corpus(
         let Some(raw) = raw_by_key.get(&(p.archive_id.clone(), p.version_sha256.clone())) else {
             continue;
         };
-        let scorable = paragraph_scorable_text(raw.get(p.byte_start..p.byte_end).unwrap_or(&[]));
-        if scorable.trim().is_empty() {
-            continue;
+        for (byte_start, byte_end) in embedding_windows(raw, p.byte_start, p.byte_end) {
+            let scorable = paragraph_scorable_text(&raw[byte_start..byte_end]);
+            if scorable.trim().is_empty() {
+                continue;
+            }
+            let snippet: String = scorable.chars().take(240).collect();
+            let language = detect_source_lang(&scorable).to_string();
+            jobs.push(SpanJob {
+                archive_id: p.archive_id.clone(),
+                version_sha256: p.version_sha256.clone(),
+                para_index: p.para_index,
+                byte_start,
+                byte_end,
+                language,
+                text_sha256: sha256_hex(scorable.as_bytes()),
+                text: scorable,
+                snippet,
+            });
         }
-        let _ = slice_utf8(raw, p.byte_start, p.byte_end).unwrap_or_default();
-        let snippet: String = scorable.chars().take(240).collect();
-        let language = detect_source_lang(&scorable).to_string();
-        jobs.push(SpanJob {
-            archive_id: p.archive_id,
-            version_sha256: p.version_sha256,
-            para_index: p.para_index,
-            byte_start: p.byte_start,
-            byte_end: p.byte_end,
-            language,
-            text_sha256: sha256_hex(scorable.as_bytes()),
-            text: scorable,
-            snippet,
-        });
     }
 
-    let existing = if opts.force {
-        HashMap::new()
-    } else {
-        load_existing_meta(db, cfg, &model_id, model_sha256).await?
-    };
+    let existing = load_existing_meta(db, cfg, &model_id, model_sha256, &currents).await?;
 
     let mut skipped = 0usize;
     let mut to_embed: Vec<SpanJob> = Vec::new();
     let mut to_relabel: Vec<SpanJob> = Vec::new();
+    let mut jobs_record_ids = std::collections::HashSet::new();
     for job in jobs {
         let key = EmbeddingKey {
             corpus_id: cfg.corpus_id.clone(),
@@ -156,6 +197,7 @@ pub async fn index_corpus(
             model_id: model_id.clone(),
             model_sha256: model_sha256.to_string(),
         };
+        jobs_record_ids.insert(key.record_id());
         let fingerprint = format!("{}:{}", key.record_id(), job.text_sha256);
         if !opts.force {
             if let Some(prev) = existing.get(&fingerprint) {
@@ -169,6 +211,24 @@ pub async fn index_corpus(
             }
         }
         to_embed.push(job);
+    }
+
+    let wanted: std::collections::HashSet<String> = jobs_record_ids;
+    let stale: Vec<&String> = existing
+        .values()
+        .filter(|meta| meta.current && !wanted.contains(&meta.record_id))
+        .map(|meta| &meta.record_id)
+        .collect();
+    for chunk in stale.chunks(500) {
+        let ids = chunk
+            .iter()
+            .map(|id| format!("embedding_span:`{id}`"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        db.sql(&format!("DELETE {ids};")).await?;
+    }
+    if !stale.is_empty() {
+        eprintln!("index: removed {} vectors of spans that are no longer embedded", stale.len());
     }
 
     for job in &to_relabel {
@@ -354,6 +414,9 @@ async fn log_run(
 #[derive(Clone, Debug)]
 struct ExistingSpanMeta {
     language: String,
+    record_id: String,
+    /// Belongs to a current version of a document being indexed now.
+    current: bool,
 }
 
 async fn load_existing_meta(
@@ -361,7 +424,12 @@ async fn load_existing_meta(
     cfg: &Config,
     model_id: &str,
     model_sha256: &str,
+    currents: &[(String, String)],
 ) -> Result<HashMap<String, ExistingSpanMeta>> {
+    let current: std::collections::HashSet<(&str, &str)> = currents
+        .iter()
+        .map(|(a, v)| (a.as_str(), v.as_str()))
+        .collect();
     let q = format!(
         "SELECT archive_id, version_sha256, byte_start, byte_end, text_sha256, language \
          FROM embedding_span WHERE corpus_id = {} AND model_id = {} AND model_sha256 = {};",
@@ -406,7 +474,11 @@ async fn load_existing_meta(
             };
             map.insert(
                 format!("{}:{}", key.record_id(), text_sha256),
-                ExistingSpanMeta { language },
+                ExistingSpanMeta {
+                    language,
+                    record_id: key.record_id(),
+                    current: current.contains(&(archive_id, version_sha256)),
+                },
             );
         }
     }
@@ -550,6 +622,44 @@ mod tests {
             force: false,
         };
         assert_eq!(o.batch_size, 16);
+    }
+
+    #[test]
+    fn short_paragraph_is_one_window() {
+        let raw = "  مرحبا بكم".as_bytes();
+        assert_eq!(embedding_windows(raw, 0, raw.len()), vec![(2, raw.len())]);
+    }
+
+    #[test]
+    fn long_paragraph_is_cut_into_windows_at_sentence_ends() {
+        let sentence = "قال الشيخ إن الزواج بين الطبقات محرم. ";
+        let raw = sentence.repeat(1000);
+        let raw = raw.as_bytes();
+        let windows = embedding_windows(raw, 0, raw.len());
+        assert!(windows.len() > 1);
+        assert_eq!(windows.first().unwrap().0, 0);
+        assert_eq!(windows.last().unwrap().1, raw.len());
+        for pair in windows.windows(2) {
+            assert_eq!(pair[0].1, pair[1].0, "windows are contiguous");
+        }
+        for &(start, end) in &windows {
+            assert!(end - start <= MAX_SPAN_BYTES);
+            let text = std::str::from_utf8(&raw[start..end]).expect("cut on char boundary");
+            if end < raw.len() {
+                assert!(text.ends_with(". "), "cut after a sentence: {:?}", &text[text.len() - 20..]);
+            }
+        }
+    }
+
+    #[test]
+    fn text_without_spaces_is_cut_on_char_boundaries() {
+        let raw = "ب".repeat(10_000);
+        let raw = raw.as_bytes();
+        let windows = embedding_windows(raw, 0, raw.len());
+        assert_eq!(windows.last().unwrap().1, raw.len());
+        for &(start, end) in &windows {
+            assert!(std::str::from_utf8(&raw[start..end]).is_ok());
+        }
     }
 
     #[test]
