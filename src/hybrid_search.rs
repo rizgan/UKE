@@ -514,14 +514,24 @@ async fn fetch_version_raw_batch(
     if wanted.is_empty() {
         return Ok(HashMap::new());
     }
-    let q = format!(
-        "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version WHERE corpus_id = {};",
-        json_string(&cfg.corpus_id),
-    );
+    // One indexed lookup per wanted version, all in one request: reading every original of the
+    // corpus to hydrate a page of hits took seconds on 25 000 documents.
+    let q: String = wanted
+        .iter()
+        .map(|(aid, ver)| {
+            format!(
+                "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version \
+                 WHERE corpus_id = {} AND archive_id = {} AND version_sha256 = {};",
+                json_string(&cfg.corpus_id),
+                json_string(aid),
+                json_string(ver),
+            )
+        })
+        .collect();
     let rows = db.sql(&q).await?;
     let mut out = HashMap::new();
-    if let Some(arr) = rows.first().and_then(|v| v.as_array()) {
-        for item in arr {
+    for item in rows.iter().filter_map(|r| r.as_array()).flatten() {
+        {
             let aid = item
                 .get("archive_id")
                 .and_then(|v| v.as_str())
@@ -563,7 +573,7 @@ async fn fetch_version_raw_batch(
     Ok(out)
 }
 
-/// Bulk SELECT: embeddings already carry span metadata — no per-doc fetches.
+/// Current-version embeddings for the model, after the archive and language filters.
 async fn load_current_embeddings(
     db: &SurrealHttp,
     cfg: &Config,
@@ -571,18 +581,6 @@ async fn load_current_embeddings(
     model_sha256: &str,
     filters: &SearchFilters,
 ) -> Result<Vec<StoredSpan>> {
-    let mut q = format!(
-        "SELECT archive_id, version_sha256, para_index, byte_start, byte_end, language, snippet, quote_uri, vector_b64, dims \
-         FROM embedding_span WHERE corpus_id = {} AND model_id = {} AND model_sha256 = {}",
-        json_string(&cfg.corpus_id),
-        json_string(model_id),
-        json_string(model_sha256),
-    );
-    if let Some(aid) = filters.archive_id.as_deref() {
-        q.push_str(&format!(" AND archive_id = {}", json_string(aid)));
-    }
-    q.push(';');
-
     // Current versions only: filter in one pass against doc_current (trusted membership).
     let current_q = format!(
         "SELECT archive_id, version_sha256 FROM doc_current WHERE corpus_id = {};",
@@ -606,6 +604,201 @@ async fn load_current_embeddings(
         }
     }
     let lang = filters.language.as_deref().unwrap_or("all");
+    let spans = match filters.archive_id.as_deref() {
+        Some(aid) => fetch_spans(db, cfg, model_id, model_sha256, Some(aid)).await?,
+        None => cached_spans(db, cfg, model_id, model_sha256).await?,
+    };
+    Ok(spans
+        .into_iter()
+        // Skip stale embeddings of replaced versions.
+        .filter(|s| current.get(&s.archive_id) == Some(&s.version_sha256))
+        .filter(|s| language_matches_filter(&s.language, lang))
+        .collect())
+}
+
+/// All embeddings of the corpus for the model, from a local file while the stored set is
+/// unchanged. Reading 400 000 vectors from SurrealDB takes half a minute per query; the file
+/// is read in a second or two. The file is keyed by the count and the latest update of the
+/// stored embeddings, so any `uke index` run makes a new one.
+async fn cached_spans(
+    db: &SurrealHttp,
+    cfg: &Config,
+    model_id: &str,
+    model_sha256: &str,
+) -> Result<Vec<StoredSpan>> {
+    let dir = if crate::lexical_preprocess::cache_enabled() {
+        crate::lexical_preprocess::resolve_cache_dir(cfg)
+    } else {
+        None
+    };
+    let Some(dir) = dir else {
+        return fetch_spans(db, cfg, model_id, model_sha256, None).await;
+    };
+    let state_q = format!(
+        "SELECT count() AS n, time::max(updated_at) AS last FROM embedding_span \
+         WHERE corpus_id = {} AND model_id = {} AND model_sha256 = {} GROUP ALL;",
+        json_string(&cfg.corpus_id),
+        json_string(model_id),
+        json_string(model_sha256),
+    );
+    let state = db.sql(&state_q).await?;
+    let state = state
+        .first()
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first())
+        .cloned()
+        .unwrap_or_default();
+    let prefix = format!(
+        "vectors-{}-",
+        crate::hash::sha256_hex(cfg.corpus_id.as_bytes())
+    );
+    let key = crate::hash::sha256_hex(
+        format!("{}|{model_id}|{model_sha256}|{state}", cfg.corpus_id).as_bytes(),
+    );
+    let path = dir.join(format!("{prefix}{}.bin", &key[..32]));
+    if let Ok(bytes) = std::fs::read(&path) {
+        match decode_span_cache(&bytes) {
+            Ok(spans) => return Ok(spans),
+            Err(e) => eprintln!(
+                "vector cache {} unreadable, rebuilding: {e:#}",
+                path.display()
+            ),
+        }
+    }
+    let spans = fetch_spans(db, cfg, model_id, model_sha256, None).await?;
+    if let Err(e) = write_span_cache(&dir, &prefix, &path, &spans) {
+        eprintln!("vector cache not written: {e:#}");
+    }
+    Ok(spans)
+}
+
+const SPAN_CACHE_MAGIC: &[u8] = b"UKEVEC1\n";
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct CachedSpanMeta {
+    archive_id: String,
+    para_index: u32,
+    language: String,
+    snippet: String,
+    quote_uri: String,
+    byte_start: usize,
+    byte_end: usize,
+    version_sha256: String,
+    dims: usize,
+}
+
+/// Magic, metadata length, metadata JSON, then all vectors as little-endian f32.
+fn encode_span_cache(spans: &[StoredSpan]) -> Result<Vec<u8>> {
+    let meta: Vec<CachedSpanMeta> = spans
+        .iter()
+        .map(|s| CachedSpanMeta {
+            archive_id: s.archive_id.clone(),
+            para_index: s.para_index,
+            language: s.language.clone(),
+            snippet: s.snippet.clone(),
+            quote_uri: s.quote_uri.clone(),
+            byte_start: s.byte_start,
+            byte_end: s.byte_end,
+            version_sha256: s.version_sha256.clone(),
+            dims: s.vector.len(),
+        })
+        .collect();
+    let meta = serde_json::to_vec(&meta)?;
+    let floats: usize = spans.iter().map(|s| s.vector.len()).sum();
+    let mut out = Vec::with_capacity(SPAN_CACHE_MAGIC.len() + 8 + meta.len() + floats * 4);
+    out.extend_from_slice(SPAN_CACHE_MAGIC);
+    out.extend_from_slice(&(meta.len() as u64).to_le_bytes());
+    out.extend_from_slice(&meta);
+    for s in spans {
+        for x in &s.vector {
+            out.extend_from_slice(&x.to_le_bytes());
+        }
+    }
+    Ok(out)
+}
+
+fn decode_span_cache(bytes: &[u8]) -> Result<Vec<StoredSpan>> {
+    let rest = bytes
+        .strip_prefix(SPAN_CACHE_MAGIC)
+        .context("not a vector cache file")?;
+    let (len, rest) = rest.split_first_chunk::<8>().context("truncated header")?;
+    let len = usize::try_from(u64::from_le_bytes(*len))?;
+    if rest.len() < len {
+        bail!("truncated metadata");
+    }
+    let (meta, mut floats) = rest.split_at(len);
+    let meta: Vec<CachedSpanMeta> = serde_json::from_slice(meta)?;
+    let mut spans = Vec::with_capacity(meta.len());
+    for m in meta {
+        if floats.len() < m.dims * 4 {
+            bail!("truncated vectors");
+        }
+        let (vector, tail) = floats.split_at(m.dims * 4);
+        floats = tail;
+        spans.push(StoredSpan {
+            doc_id: doc_id(&m.archive_id, m.para_index),
+            archive_id: m.archive_id,
+            para_index: m.para_index,
+            language: m.language,
+            snippet: m.snippet,
+            quote_uri: m.quote_uri,
+            byte_start: m.byte_start,
+            byte_end: m.byte_end,
+            version_sha256: m.version_sha256,
+            vector: vector
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| f32::from_le_bytes(*b))
+                .collect(),
+        });
+    }
+    if !floats.is_empty() {
+        bail!("trailing bytes after vectors");
+    }
+    Ok(spans)
+}
+
+/// Write atomically and delete older files of the corpus: each holds every vector.
+fn write_span_cache(
+    dir: &std::path::Path,
+    prefix: &str,
+    path: &std::path::Path,
+    spans: &[StoredSpan],
+) -> Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let tmp = path.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
+    std::fs::write(&tmp, encode_span_cache(spans)?)?;
+    std::fs::rename(&tmp, path)?;
+    for entry in std::fs::read_dir(dir)?.flatten() {
+        let other = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if other != path && name.starts_with(prefix) && name.ends_with(".bin") {
+            let _ = std::fs::remove_file(other);
+        }
+    }
+    Ok(())
+}
+
+/// Bulk SELECT: embeddings already carry span metadata — no per-doc fetches.
+async fn fetch_spans(
+    db: &SurrealHttp,
+    cfg: &Config,
+    model_id: &str,
+    model_sha256: &str,
+    archive_id: Option<&str>,
+) -> Result<Vec<StoredSpan>> {
+    let mut q = format!(
+        "SELECT archive_id, version_sha256, para_index, byte_start, byte_end, language, snippet, quote_uri, vector_b64, dims \
+         FROM embedding_span WHERE corpus_id = {} AND model_id = {} AND model_sha256 = {}",
+        json_string(&cfg.corpus_id),
+        json_string(model_id),
+        json_string(model_sha256),
+    );
+    if let Some(aid) = archive_id {
+        q.push_str(&format!(" AND archive_id = {}", json_string(aid)));
+    }
+    q.push(';');
 
     let rows = db.sql(&q).await?;
     let mut out = Vec::new();
@@ -621,17 +814,11 @@ async fn load_current_embeddings(
                 .and_then(|v| v.as_str())
                 .unwrap_or("")
                 .to_string();
-            if current.get(&archive_id) != Some(&version_sha256) {
-                continue; // skip stale embeddings
-            }
             let language = item
                 .get("language")
                 .and_then(|v| v.as_str())
                 .unwrap_or("und")
                 .to_string();
-            if !language_matches_filter(&language, lang) {
-                continue;
-            }
             let dims = item.get("dims").and_then(|v| v.as_u64()).unwrap_or(1024) as usize;
             let vector_b64 = item
                 .get("vector_b64")
@@ -817,6 +1004,36 @@ mod tests {
 
     /// Regression: semantic used to set `text = snippet` (240-char preview), truncating
     /// a longer original span and normalizing away CRLF/markdown.
+    #[test]
+    fn vector_cache_round_trip_is_exact() {
+        let span = |aid: &str, para: u32, v: Vec<f32>| StoredSpan {
+            doc_id: doc_id(aid, para),
+            archive_id: aid.into(),
+            para_index: para,
+            language: "ar".into(),
+            snippet: "شيخ: بير".into(),
+            quote_uri: format!("uke://quote/c/{aid}/abc/0/10"),
+            byte_start: 0,
+            byte_end: 10,
+            version_sha256: "abc".into(),
+            vector: v,
+        };
+        let spans = vec![
+            span("1", 0, vec![0.25, -1.5, f32::MIN_POSITIVE]),
+            span("2", 3, vec![1.0, 0.0, -0.0]),
+        ];
+        let bytes = encode_span_cache(&spans).unwrap();
+        let back = decode_span_cache(&bytes).unwrap();
+        assert_eq!(back.len(), 2);
+        for (a, b) in spans.iter().zip(&back) {
+            assert_eq!(a.doc_id, b.doc_id);
+            assert_eq!(a.snippet, b.snippet);
+            assert_eq!(a.vector, b.vector);
+        }
+        assert!(decode_span_cache(&bytes[..bytes.len() - 1]).is_err());
+        assert!(decode_span_cache(b"garbage").is_err());
+    }
+
     #[test]
     fn semantic_text_equals_original_span_bytes_not_snippet_preview() {
         let mut original = String::from("مقدمة مع صورة ![وصف](https://example.com/a.jpg)\r\n\r\n");
