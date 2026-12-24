@@ -1,0 +1,60 @@
+{"id": "q01", "lang": "ru", "type": "fact", "section": "1.2", "question": "Где в Ираке живёт большинство езидов?", "arabic": "أين يعيش معظم الإيزيديين في العراق؟"}
+{"id": "q02", "lang": "ar", "type": "fact", "section": "1.2", "question": "كم يبلغ عدد الإيزيديين في العالم؟", "arabic": null}
+{"id": "q03", "lang": "ru", "type": "fact", "section": "3.2", "question": "Кто такой Тавуси Мелек (Ангел-павлин) в езидской вере?", "arabic": "من هو طاووس ملك في الديانة الإيزيدية؟"}
+{"id": "q04", "lang": "ar", "type": "summary", "section": "3.3", "question": "ما هي أسماء الملائكة السبعة عند الإيزيديين؟", "arabic": null}
+{"id": "q05", "lang": "ru", "type": "fact", "section": "4.2", "question": "Что такое Мисхафа Раш (Чёрная книга) и считается ли она подлинной?", "arabic": "ما هو مصحف رش (الكتاب الأسود) وهل هو أصيل؟"}
+{"id": "q06", "lang": "ar", "type": "fact", "section": "4.1", "question": "ما هو كتاب الجلوة عند الإيزيدية؟", "arabic": null}
+{"id": "q07", "lang": "ru", "type": "fact", "section": "4.3", "question": "Что такое кавлы (священные гимны) и кто их исполняет?", "arabic": "ما هي الأقوال الدينية الإيزيدية ومن يرددها؟"}
+{"id": "q08", "lang": "ar", "type": "fact", "section": "5.2", "question": "متى يحتفل الإيزيديون بعيد رأس السنة (سري صالي) وكيف؟", "arabic": null}
+{"id": "q09", "lang": "ar", "type": "fact", "section": "5.2", "question": "ما هو عيد الجماعية ومتى يقام في لالش؟", "arabic": null}
+{"id": "q10", "lang": "ru", "type": "fact", "section": "5.2", "question": "Что такое пост и праздник Эзида в декабре?", "arabic": "ما هو صوم وعيد إيزيد في كانون الأول؟"}
+{"id": "q11", "lang": "ar", "type": "fact", "section": "5.3", "question": "ما هو طقس المعمودية عند الإيزيديين وأين يجري؟", "arabic": null}
+{"id": "q12", "lang": "ar", "type": "fact", "section": "5.1", "question": "كيف يصلي الإيزيديون وما هي صلواتهم اليومية؟", "arabic": null}
+{"id": "q13", "lang": "ru", "type": "fact", "section": "6.1", "question": "Где находится храм Лалеш и кто в нём похоронен?", "arabic": "أين يقع معبد لالش ومن المدفون فيه؟"}
+{"id": "q14", "lang": "ar", "type": "fact", "section": "6.1", "question": "لماذا يزور الإيزيدي لالش وهل الزيارة واجبة؟", "arabic": null}
+{"id": "q15", "lang": "ar", "type": "summary", "section": "6.2", "question": "ما هي أهم المزارات الإيزيدية في سنجار؟", "arabic": null}
+{"id": "q16", "lang": "ar", "type": "fact", "section": "6.3", "question": "ما معنى القباب المخروطية المضلعة في المزارات الإيزيدية؟", "arabic": null}
+{"id": "q17", "lang": "ru", "type": "who", "section": "7.2", "question": "Кто такой Баба Шейх и каковы его обязанности?", "arabic": "من هو بابا شيخ وما هي مهامه؟"}
+{"id": "q18", "lang": "ar", "type": "fact", "section": "7.2", "question": "كيف يتم اختيار أمير الإيزيديين؟", "arabic": null}
+{"id": "q19", "lang": "ar", "type": "who", "section": "7.2", "question": "من هو الأمير تحسين سعيد بك؟", "arabic": null}
+{"id": "q20", "lang": "ar", "type": "fact", "section": "7.2", "question": "ما هي مهمة القوالين في المجتمع الإيزيدي؟", "arabic": null}
+{"id": "q21", "lang": "ru", "type": "fact", "section": "7.2", "question": "Кто такие факиры у езидов?", "arabic": "من هم الفقراء (الفقرا) عند الإيزيدية؟"}
+{"id": "q22", "lang": "ar", "type": "fact", "section": "7.2", "question": "ما هو دور الكوجك عند الإيزيديين؟", "arabic": null}
+{"id": "q23", "lang": "ar", "type": "fact", "section": "7.3", "question": "ما هو أخ الآخرة عند الإيزيديين؟", "arabic": null}
+{"id": "q24", "lang": "ar", "type": "fact", "section": "7.1", "question": "هل يجوز للإيزيدي الزواج من غير الإيزيدية؟", "arabic": null}
+{"id": "q25", "lang": "ar", "type": "summary", "section": "7.1", "question": "ما هي الطبقات الدينية عند الإيزيديين؟", "arabic": null}
+{"id": "q26", "lang": "ru", "type": "fact", "section": "8.2", "question": "Верят ли езиды в переселение душ?", "arabic": "هل يؤمن الإيزيديون بتناسخ الأرواح؟"}
+{"id": "q27", "lang": "ar", "type": "fact", "section": "8.1", "question": "كيف خلق العالم حسب المعتقد الإيزيدي (الدرة البيضاء)؟", "arabic": null}
+{"id": "q28", "lang": "ar", "type": "fact", "section": "2.1", "question": "ما علاقة الإيزيدية بالشيخ عدي بن مسافر؟", "arabic": null}
+{"id": "q29", "lang": "ru", "type": "fact", "section": "2.1", "question": "Когда жил шейх Ади ибн Мусафир и откуда он пришёл?", "arabic": "متى عاش الشيخ عدي بن مسافر ومن أين جاء؟"}
+{"id": "q30", "lang": "ar", "type": "fact", "section": "2.2", "question": "هل للإيزيدية علاقة بالزرادشتية؟", "arabic": null}
+{"id": "q31", "lang": "ar", "type": "fact", "section": "2.1", "question": "ما أصل تسمية الإيزيدية وهل هي نسبة إلى يزيد بن معاوية؟", "arabic": null}
+{"id": "q32", "lang": "ar", "type": "fact", "section": "3.1", "question": "ما معنى كلمة خودي أو خدا عند الإيزيديين؟", "arabic": null}
+{"id": "q33", "lang": "ru", "type": "fact", "section": "1.3", "question": "На каком языке езиды молятся и читают священные тексты?", "arabic": "بأي لغة يصلي الإيزيديون؟"}
+{"id": "q34", "lang": "ar", "type": "fact", "section": "9.2", "question": "ماذا حدث للإيزيديين في سنجار في آب 2014؟", "arabic": null}
+{"id": "q35", "lang": "ar", "type": "fact", "section": "9.2", "question": "كم عدد الفرمانات التي تعرض لها الإيزيديون حسب الرواية الإيزيدية؟", "arabic": null}
+{"id": "q36", "lang": "ru", "type": "fact", "section": "9.2", "question": "Сколько езидских женщин и детей остаются пропавшими после 2014 года?", "arabic": "كم عدد المختطفين الإيزيديين الذين ما زالوا مفقودين؟"}
+{"id": "q37", "lang": "ar", "type": "summary", "section": "9.2", "question": "ما هي الدول والبرلمانات التي اعترفت بالإبادة الجماعية للإيزيديين؟", "arabic": null}
+{"id": "q38", "lang": "ar", "type": "fact", "section": "9.1", "question": "أين تعيش أكبر جالية إيزيدية في أوروبا؟", "arabic": null}
+{"id": "q39", "lang": "ar", "type": "fact", "section": "9.3", "question": "كيف قرر المجلس الروحاني الإيزيدي التعامل مع الناجيات من داعش؟", "arabic": null}
+{"id": "q40", "lang": "ar", "type": "fact", "section": "9.3", "question": "ما موقف المجلس الروحاني الإيزيدي من أطفال الناجيات المولودين من عناصر داعش؟", "arabic": null}
+{"id": "q41", "lang": "ar", "type": "fact", "section": "9.1", "question": "ما هي مشكلات النازحين الإيزيديين في مخيمات إقليم كردستان؟", "arabic": null}
+{"id": "q42", "lang": "ar", "type": "who", "section": "9.2", "question": "من هي نادية مراد وما الجوائز التي حصلت عليها؟", "arabic": null}
+{"id": "q43", "lang": "ar", "type": "fact", "section": "9.3", "question": "هل تدرس الديانة الإيزيدية في المدارس العراقية؟", "arabic": null}
+{"id": "q44", "lang": "ar", "type": "fact", "section": "10.1", "question": "ما أوجه الشبه بين الإيزيدية والكاكائية (اليارسان)؟", "arabic": null}
+{"id": "q45", "lang": "ar", "type": "fact", "section": "3.1", "question": "هل يؤمن الإيزيديون بإله واحد؟", "arabic": null}
+{"id": "q46", "lang": "ru", "type": "fact", "section": "5.3", "question": "Как езиды хоронят умерших?", "arabic": "كيف يدفن الإيزيديون موتاهم؟"}
+{"id": "q47", "lang": "ar", "type": "fact", "section": "1.3", "question": "ما هي المحرمات في الديانة الإيزيدية مثل اللون الأزرق والخس؟", "arabic": null}
+{"id": "q48", "lang": "ar", "type": "fact", "section": "6.1", "question": "ما هي العين البيضاء (كانيا سبي) ونبع زمزم في لالش؟", "arabic": null}
+{"id": "q49", "lang": "ar", "type": "fact", "section": "1.2", "question": "أين يعيش الإيزيديون في سوريا؟", "arabic": null}
+{"id": "q50", "lang": "ar", "type": "fact", "section": "1.2", "question": "هل يوجد إيزيديون في أرمينيا وجورجيا وكم عددهم؟", "arabic": null}
+{"id": "q51", "lang": "ru", "type": "fact", "section": "6.2", "question": "Какой езидский храм построен в Армении в селе Акналич?", "arabic": "ما هو المعبد الإيزيدي في قرية أكناليج في أرمينيا؟"}
+{"id": "q52", "lang": "ar", "type": "fact", "section": "7.2", "question": "ما هو منصب بابا جاويش؟", "arabic": null}
+{"id": "q53", "lang": "ar", "type": "summary", "section": "9.2", "question": "ما هي مطالب الإيزيديين بعد الإبادة بخصوص سنجار؟", "arabic": null}
+{"id": "q54", "lang": "ar", "type": "fact", "section": "9.3", "question": "ما هو قانون الناجيات الإيزيديات الذي أقره البرلمان العراقي ومتى؟", "arabic": null}
+{"id": "q55", "lang": "ru", "type": "fact", "section": "9.2", "question": "Сколько езидских массовых захоронений найдено в Синджаре?", "arabic": "كم عدد المقابر الجماعية للإيزيديين المكتشفة في سنجار؟"}
+{"id": "q56", "lang": "ar", "type": "probe_none", "section": "-", "question": "كم عدد الإيزيديين الذين يعيشون في اليابان؟", "arabic": null}
+{"id": "q57", "lang": "ru", "type": "probe_none", "section": "-", "question": "Кто был первым езидом-космонавтом?", "arabic": "من هو أول رائد فضاء إيزيدي؟"}
+{"id": "q58", "lang": "ar", "type": "probe_none", "section": "-", "question": "ما هو اسم أول جامعة إيزيدية في البرازيل؟", "arabic": null}
+{"id": "q59", "lang": "ru", "type": "probe_none", "section": "-", "question": "Сколько стоит билет на поезд от Лалеша до Багдада?", "arabic": "كم سعر تذكرة القطار من لالش إلى بغداد؟"}
+{"id": "q60", "lang": "ar", "type": "probe_none", "section": "-", "question": "ما هو النشيد الوطني الإيزيدي في نيوزيلندا؟", "arabic": null}
