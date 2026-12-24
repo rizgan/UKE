@@ -12,6 +12,7 @@ use anyhow::{bail, Context, Result};
 use base64::Engine;
 use serde::Serialize;
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 use uuid::Uuid;
 
 #[derive(Clone, Debug)]
@@ -90,6 +91,28 @@ struct SpanJob {
     text: String,
     text_sha256: String,
     snippet: String,
+}
+
+fn format_progress(total: usize, embedded: usize, failed: usize, elapsed: Duration) -> String {
+    let done = embedded + failed;
+    let percent = if total == 0 {
+        0.0
+    } else {
+        100.0 * done as f64 / total as f64
+    };
+    let counts = format!(
+        "index: {done}/{total} spans ({percent:.1}%), embedded {embedded}, failed {failed}"
+    );
+    if done == 0 || elapsed.is_zero() {
+        return counts;
+    }
+    let rate = done as f64 / elapsed.as_secs_f64();
+    let minutes = (total.saturating_sub(done) as f64 / rate / 60.0).round() as u64;
+    format!(
+        "{counts}, {rate:.1} spans/s, about {} h {} min left",
+        minutes / 60,
+        minutes % 60
+    )
 }
 
 /// Index current-version paragraphs for the selected corpus (`doc_current` membership).
@@ -237,6 +260,11 @@ pub async fn index_corpus(
     let mut failed = 0usize;
     let mut processed = 0usize;
 
+    let started = Instant::now();
+    let mut last_progress = started;
+    if !to_embed.is_empty() {
+        eprintln!("{}", format_progress(to_embed.len(), 0, 0, Duration::ZERO));
+    }
     for chunk in to_embed.chunks(opts.batch_size) {
         let texts: Vec<String> = chunk.iter().map(|j| j.text.clone()).collect();
         match client.embed_texts(&texts).await {
@@ -274,6 +302,13 @@ pub async fn index_corpus(
                 .ok();
                 bail!("embeddings batch failed (not faked): {msg}");
             }
+        }
+        if last_progress.elapsed() >= Duration::from_secs(30) {
+            eprintln!(
+                "{}",
+                format_progress(to_embed.len(), embedded, failed, started.elapsed())
+            );
+            last_progress = Instant::now();
         }
     }
 
@@ -592,6 +627,30 @@ async fn load_current_index_inputs(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn progress_counts_failed_spans_in_rate_and_remaining_time() {
+        assert_eq!(
+            format_progress(230_000, 12_359, 1, Duration::from_secs(300)),
+            "index: 12360/230000 spans (5.4%), embedded 12359, failed 1, 41.2 spans/s, about 1 h 28 min left"
+        );
+    }
+
+    #[test]
+    fn progress_omits_estimates_without_work_or_elapsed_time() {
+        assert_eq!(
+            format_progress(10, 0, 0, Duration::from_secs(30)),
+            "index: 0/10 spans (0.0%), embedded 0, failed 0"
+        );
+        assert_eq!(
+            format_progress(10, 1, 0, Duration::ZERO),
+            "index: 1/10 spans (10.0%), embedded 1, failed 0"
+        );
+        assert_eq!(
+            format_progress(0, 0, 0, Duration::ZERO),
+            "index: 0/0 spans (0.0%), embedded 0, failed 0"
+        );
+    }
 
     #[test]
     fn index_options_defaults_batch() {
