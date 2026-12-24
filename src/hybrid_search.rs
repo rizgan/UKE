@@ -40,6 +40,8 @@ impl SearchMode {
 pub struct HybridSearchHit {
     pub rank: usize,
     pub score: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rerank_score: Option<f64>,
     pub archive_id: String,
     pub para_index: u32,
     pub language: String,
@@ -111,8 +113,35 @@ pub async fn search(
     mode: SearchMode,
     embed_client: Option<&EmbedClient>,
     model_sha256: &str,
+    rerank_pool: Option<usize>,
     json_out: bool,
 ) -> Result<HybridSearchResponse> {
+    if let Some(pool) = rerank_pool {
+        anyhow::ensure!(limit > 0 && pool > 0, "limit and rerank-pool must be >= 1");
+        let mut response = search_quiet(
+            db,
+            cfg,
+            query,
+            limit.max(pool),
+            filters,
+            aliases,
+            mode,
+            embed_client,
+            model_sha256,
+        )
+        .await?;
+        response.hits.truncate(pool);
+        let config = crate::config::RerankConfig::from_env();
+        let scores = crate::rerank::score(
+            &config,
+            query,
+            response.hits.iter().map(|h| h.text.as_str()),
+        )
+        .await?;
+        apply_scores(&mut response, scores, limit);
+        emit(&response, json_out);
+        return Ok(response);
+    }
     search_ex(
         db,
         cfg,
@@ -219,6 +248,7 @@ fn from_lexical(resp: SearchResponse, mode: &str) -> HybridSearchResponse {
             .into_iter()
             .map(|h| HybridSearchHit {
                 rank: h.rank,
+                rerank_score: None,
                 score: h.score,
                 archive_id: h.archive_id,
                 para_index: h.para_index,
@@ -271,6 +301,7 @@ fn fuse_hybrid(
             id,
             HybridSearchHit {
                 rank: 0,
+                rerank_score: None,
                 score: h.score,
                 archive_id: h.archive_id.clone(),
                 para_index: h.para_index,
@@ -313,6 +344,7 @@ fn fuse_hybrid(
             })
             .or_insert(HybridSearchHit {
                 rank: 0,
+                rerank_score: None,
                 score: h.score,
                 archive_id: h.archive_id.clone(),
                 para_index: h.para_index,
@@ -455,6 +487,7 @@ async fn semantic_search(
         let rank = hits.len() + 1;
         hits.push(HybridSearchHit {
             rank,
+            rerank_score: None,
             score,
             archive_id: s.archive_id.clone(),
             para_index: s.para_index,
@@ -860,6 +893,21 @@ fn empty(query: &str, limit: usize, mode: &str) -> HybridSearchResponse {
     }
 }
 
+fn apply_scores(response: &mut HybridSearchResponse, scores: Vec<f64>, limit: usize) {
+    let hits = &mut response.hits;
+    assert_eq!(hits.len(), scores.len());
+    for (hit, score) in hits.iter_mut().zip(scores) {
+        hit.rerank_score = Some(score);
+    }
+    // Scores are finite and sort_by preserves retrieval order for equal scores.
+    hits.sort_by(|a, b| b.rerank_score.partial_cmp(&a.rerank_score).unwrap());
+    hits.truncate(limit);
+    for (i, hit) in hits.iter_mut().enumerate() {
+        hit.rank = i + 1;
+    }
+    response.limit = limit;
+}
+
 fn emit(resp: &HybridSearchResponse, json_out: bool) {
     if json_out {
         if let Ok(s) = serde_json::to_string_pretty(resp) {
@@ -873,11 +921,14 @@ fn emit(resp: &HybridSearchResponse, json_out: bool) {
     }
     for h in &resp.hits {
         println!(
-            "{}. [{}] para={} score={:.4} mode={}",
+            "{}. [{}] para={} score={:.4}{} mode={}",
             h.rank,
             h.archive_id,
             h.para_index,
             h.score,
+            h.rerank_score
+                .map(|s| format!(" rerank_score={s:.4}"))
+                .unwrap_or_default(),
             h.mode.as_deref().unwrap_or(&resp.mode)
         );
         if let Some(f) = &h.fusion {
@@ -922,6 +973,44 @@ mod tests {
     }
 
     #[test]
+    fn rerank_preserves_ties_and_original_evidence() {
+        let mut response = from_lexical(
+            SearchResponse {
+                query: "q".into(),
+                limit: 4,
+                hits: vec![
+                    hit("a", 1, 4., 1),
+                    hit("b", 2, 3., 2),
+                    hit("c", 3, 2., 3),
+                    hit("d", 4, 1., 4),
+                ],
+            },
+            "lexical",
+        );
+        assert!(!serde_json::to_value(&response.hits[0])
+            .unwrap()
+            .as_object()
+            .unwrap()
+            .contains_key("rerank_score"));
+        let uri = response.hits[3].quote_uri.clone();
+        apply_scores(&mut response, vec![-1., 0.5, 0.5, 0.8], 3);
+        assert_eq!(response.limit, 3);
+        assert_eq!(
+            response
+                .hits
+                .iter()
+                .map(|h| (h.rank, h.para_index))
+                .collect::<Vec<_>>(),
+            [(1, 4), (2, 2), (3, 3)]
+        );
+        let first = &response.hits[0];
+        assert_eq!(first.quote_uri, uri);
+        assert_eq!(first.score, 1.);
+        assert_eq!(first.rerank_score, Some(0.8));
+        assert_eq!(first.lexical_rank, Some(4));
+    }
+
+    #[test]
     fn parse_modes() {
         assert_eq!(SearchMode::parse("hybrid").unwrap(), SearchMode::Hybrid);
         assert!(SearchMode::parse("bogus").is_err());
@@ -941,6 +1030,7 @@ mod tests {
             hits: vec![
                 HybridSearchHit {
                     rank: 1,
+                    rerank_score: None,
                     score: 0.9,
                     archive_id: "62253".into(),
                     para_index: 2,
@@ -967,6 +1057,7 @@ mod tests {
                 },
                 HybridSearchHit {
                     rank: 2,
+                    rerank_score: None,
                     score: 0.8,
                     archive_id: "99593".into(),
                     para_index: 1,
