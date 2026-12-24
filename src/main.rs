@@ -146,6 +146,9 @@ enum Commands {
     Index {
         #[arg(long, alias = "source")]
         archive: Option<String>,
+        /// Файл со списком archive_id (по одному в строке): индексировать только их.
+        #[arg(long)]
+        manifest: Option<std::path::PathBuf>,
         #[arg(long, default_value = "16")]
         batch_size: usize,
         #[arg(long)]
@@ -722,6 +725,7 @@ async fn main() -> Result<()> {
         }
         Commands::Index {
             archive,
+            manifest,
             batch_size,
             run_id,
             force,
@@ -736,8 +740,21 @@ async fn main() -> Result<()> {
                 &cfg.embed_api_key,
                 cfg.embed_dims,
             )?;
+            let archives = match manifest {
+                Some(path) => Some(
+                    std::fs::read_to_string(&path)
+                        .with_context(|| format!("read {}", path.display()))?
+                        .lines()
+                        .map(str::trim)
+                        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                        .map(str::to_string)
+                        .collect(),
+                ),
+                None => None,
+            };
             let opts = embed_index::IndexOptions {
                 archive_id: archive,
+                archives,
                 run_id,
                 batch_size,
                 force,

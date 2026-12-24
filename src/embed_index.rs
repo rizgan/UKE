@@ -17,6 +17,8 @@ use uuid::Uuid;
 #[derive(Clone, Debug)]
 pub struct IndexOptions {
     pub archive_id: Option<String>,
+    /// Only these archives, e.g. the ones a chapter needs first.
+    pub archives: Option<Vec<String>>,
     pub run_id: Option<String>,
     pub batch_size: usize,
     pub force: bool,
@@ -87,9 +89,17 @@ pub async fn index_corpus(
     )
     .await?;
 
-    let currents = db
+    let mut currents = db
         .fetch_current_versions(&cfg.corpus_id, opts.archive_id.as_deref())
         .await?;
+    if let Some(wanted) = &opts.archives {
+        let wanted: std::collections::HashSet<&str> = wanted.iter().map(String::as_str).collect();
+        currents.retain(|(aid, _)| wanted.contains(aid.as_str()));
+        if currents.is_empty() {
+            bail!("none of the listed archives is in doc_current for corpus {}", cfg.corpus_id);
+        }
+    }
+    let subset = opts.archive_id.is_some() || opts.archives.is_some();
     if currents.is_empty() {
         if let Some(want) = opts.archive_id.as_deref() {
             bail!(
@@ -101,7 +111,7 @@ pub async fn index_corpus(
     }
 
     // Bulk-load current originals + spans.
-    let (raw_by_key, paras) = load_current_index_inputs(db, cfg, &currents).await?;
+    let (raw_by_key, paras) = load_current_index_inputs(db, cfg, &currents, subset).await?;
     let mut jobs = Vec::new();
     for p in paras {
         let Some(raw) = raw_by_key.get(&(p.archive_id.clone(), p.version_sha256.clone())) else {
@@ -436,13 +446,17 @@ async fn load_current_index_inputs(
     db: &SurrealHttp,
     cfg: &Config,
     currents: &[(String, String)],
+    subset: bool,
 ) -> Result<(HashMap<(String, String), Vec<u8>>, Vec<IndexPara>)> {
     let current_map: HashMap<String, String> = currents.iter().cloned().collect();
+    // A subset reads only its own documents: the whole corpus may be hundreds of megabytes.
+    let ids: Vec<&str> = currents.iter().map(|(aid, _)| aid.as_str()).collect();
+    let only = if subset { " AND archive_id IN $ids" } else { "" };
     let ver_q = format!(
-        "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version WHERE corpus_id = {};",
+        "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version WHERE corpus_id = {}{only};",
         json_string(&cfg.corpus_id),
     );
-    let ver_rows = db.sql(&ver_q).await?;
+    let ver_rows = db.sql_var(&ver_q, serde_json::json!({ "ids": ids })).await?;
     let mut raw_by_key = HashMap::new();
     if let Some(arr) = ver_rows.first().and_then(|v| v.as_array()) {
         for item in arr {
@@ -477,10 +491,10 @@ async fn load_current_index_inputs(
     }
 
     let para_q = format!(
-        "SELECT archive_id, version_sha256, para_index, byte_start, byte_end FROM paragraph WHERE corpus_id = {} ORDER BY archive_id, para_index;",
+        "SELECT archive_id, version_sha256, para_index, byte_start, byte_end FROM paragraph WHERE corpus_id = {}{only} ORDER BY archive_id, para_index;",
         json_string(&cfg.corpus_id),
     );
-    let para_rows = db.sql(&para_q).await?;
+    let para_rows = db.sql_var(&para_q, serde_json::json!({ "ids": ids })).await?;
     let mut paras = Vec::new();
     if let Some(arr) = para_rows.first().and_then(|v| v.as_array()) {
         for item in arr {
@@ -526,6 +540,7 @@ mod tests {
     fn index_options_defaults_batch() {
         let o = IndexOptions {
             archive_id: None,
+            archives: None,
             run_id: None,
             batch_size: 16,
             force: false,
