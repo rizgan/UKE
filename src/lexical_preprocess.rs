@@ -127,6 +127,7 @@ impl LexicalCacheKeyParts {
     }
 }
 
+#[cfg(test)]
 pub fn aliases_content_fingerprint(toml_text: &str) -> String {
     sha256_hex(toml_text.as_bytes())
 }
@@ -173,11 +174,15 @@ pub fn resolve_cache_dir(cfg: &Config) -> Option<PathBuf> {
     durable_cache_dir_choice(override_dir, project_target_ok, &cfg.data_dir)
 }
 
-fn process_cache() -> &'static Mutex<Option<(String, Arc<LexicalPreprocess>)>> {
-    static CACHE: OnceLock<Mutex<Option<(String, Arc<LexicalPreprocess>)>>> = OnceLock::new();
+/// The last preprocess built in this process, under its cache key.
+type ProcessCache = Mutex<Option<(String, Arc<LexicalPreprocess>)>>;
+
+fn process_cache() -> &'static ProcessCache {
+    static CACHE: OnceLock<ProcessCache> = OnceLock::new();
     CACHE.get_or_init(|| Mutex::new(None))
 }
 
+#[cfg(test)]
 pub fn clear_process_cache() {
     if let Ok(mut guard) = process_cache().lock() {
         *guard = None;
@@ -514,6 +519,7 @@ pub fn put_cached(
 }
 
 /// Process + durable file cache. Returns preprocess and whether it was a cache hit.
+#[cfg(test)]
 pub fn get_or_build_cached<F>(
     cfg: &Config,
     key: &LexicalCacheKeyParts,
@@ -602,13 +608,12 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         .unwrap()
     }
 
-    fn synthetic_corpus(
-        n_docs: usize,
-        paras_per: usize,
-    ) -> (
+    type SyntheticCorpus = (
         HashMap<String, Vec<u8>>,
         Vec<(CachedParagraphRow, String, Vec<u8>)>,
-    ) {
+    );
+
+    fn synthetic_corpus(n_docs: usize, paras_per: usize) -> SyntheticCorpus {
         let mut raw_by_archive = HashMap::new();
         let mut paras = Vec::new();
         for d in 0..n_docs {

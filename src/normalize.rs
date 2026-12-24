@@ -1,4 +1,4 @@
-/// Token normalization for lexical search (Arabic, Cyrillic/Latin, numerals).
+//! Token normalization for lexical search (Arabic, Cyrillic/Latin, numerals).
 
 const ARABIC_INDIC: [char; 10] = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const EXTENDED_ARABIC_INDIC: [char; 10] = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];

@@ -11,6 +11,7 @@ pub fn is_allowed_archive_id(archive_id: &str) -> bool {
     ARCHIVE_IDS.binary_search(&archive_id).is_ok()
 }
 
+#[cfg(test)]
 pub fn allowed_md_filename(archive_id: &str) -> String {
     format!("{archive_id}.md")
 }

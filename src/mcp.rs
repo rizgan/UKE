@@ -635,7 +635,7 @@ fn encode_response(resp: &Value, framing: ResponseFraming) -> Result<Vec<u8>> {
             Ok(out)
         }
         ResponseFraming::ContentLength => {
-            Ok(format!("Content-Length: {}\r\n\r\n{}", body.as_bytes().len(), body).into_bytes())
+            Ok(format!("Content-Length: {}\r\n\r\n{}", body.len(), body).into_bytes())
         }
     }
 }

@@ -231,7 +231,7 @@ fn is_arabic_pronoun_or_demonstrative(surface: &str) -> bool {
         "اللائي",
         "اللآئي",
     ];
-    FORMS.iter().any(|f| *f == surface)
+    FORMS.contains(&surface)
 }
 
 fn speaker_looks_like_organization(surface: &str) -> bool {
@@ -421,9 +421,11 @@ impl BuildAccum {
             .entry(draft.mention_id.clone())
             .and_modify(|existing| {
                 // Prefer curated alias suggestion over gazetteer/speaker when same span.
-                if existing.suggested_entity_id.is_none() && draft.suggested_entity_id.is_some() {
-                    *existing = draft.clone();
-                } else if existing.source == "auto_speaker" && draft.source == "auto_alias" {
+                let gains_suggestion =
+                    existing.suggested_entity_id.is_none() && draft.suggested_entity_id.is_some();
+                let alias_beats_speaker =
+                    existing.source == "auto_speaker" && draft.source == "auto_alias";
+                if gains_suggestion || alias_beats_speaker {
                     *existing = draft.clone();
                 }
             })
@@ -843,9 +845,7 @@ async fn upsert_mention_preserving(
             .get("entity_id")
             .and_then(|v| v.as_str())
             .map(|s| s.to_string());
-        if status == "accepted" || source == "curator" {
-            (eid, status.to_string(), true)
-        } else if eid.is_some() {
+        if status == "accepted" || source == "curator" || eid.is_some() {
             (eid, status.to_string(), true)
         } else {
             (
@@ -1915,10 +1915,8 @@ pub async fn split_mention(
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
-    let (to, create_entity) = if new_entity || to_entity.is_none() {
-        (new_entity_id(&cfg.corpus_id), true)
-    } else {
-        let e = to_entity.unwrap();
+    let existing_target = to_entity.filter(|_| !new_entity);
+    let (to, create_entity) = if let Some(e) = existing_target {
         let row = require_entity_in_corpus(fetch_entity(db, cfg, e).await?, e)?;
         let ekind = row.get("kind").and_then(|v| v.as_str()).unwrap_or("");
         if !kinds_compatible(&kind, ekind) {
@@ -1943,6 +1941,8 @@ pub async fn split_mention(
                 false,
             )
         }
+    } else {
+        (new_entity_id(&cfg.corpus_id), true)
     };
 
     let decision_id = format!("dec_{}", uuid::Uuid::new_v4());

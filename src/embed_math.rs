@@ -25,9 +25,8 @@ pub fn decode_vector_b64(s: &str, expected_dims: usize) -> Result<Vec<f32>> {
         bail!("vector dims {n}, expected {expected_dims}");
     }
     let mut out = Vec::with_capacity(n);
-    for chunk in bytes.chunks_exact(4) {
-        let arr: [u8; 4] = chunk.try_into().unwrap();
-        out.push(f32::from_le_bytes(arr));
+    for chunk in bytes.as_chunks::<4>().0 {
+        out.push(f32::from_le_bytes(*chunk));
     }
     Ok(out)
 }

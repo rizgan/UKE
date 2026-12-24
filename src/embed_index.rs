@@ -241,7 +241,7 @@ pub async fn index_corpus(
         let texts: Vec<String> = chunk.iter().map(|j| j.text.clone()).collect();
         match client.embed_texts(&texts).await {
             Ok(vectors) => {
-                for (job, mut vec) in chunk.iter().zip(vectors.into_iter()) {
+                for (job, mut vec) in chunk.iter().zip(vectors) {
                     processed += 1;
                     l2_normalize(&mut vec);
                     let wait = std::time::Duration::from_secs(120);

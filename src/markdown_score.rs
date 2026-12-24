@@ -324,7 +324,7 @@ mod tests {
     fn hard_break_becomes_space() {
         let raw = "line one  \nline two".as_bytes();
         let s = paragraph_scorable_text(raw);
-        assert!(s.contains("line one line two") || s.contains("line one  line two") == false);
+        assert!(s.contains("line one line two"));
         assert!(!s.contains("line one  \n"));
     }
 

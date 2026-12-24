@@ -18,3 +18,7 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "proce
 uuid = { version = "1", features = ["v4"] }
 toml = "0.8"
 tiktoken-rs = "0.12.1"
+
+[lints.clippy]
+# Store functions take the database, the config and every field they write; a struct per call adds nothing.
+too_many_arguments = "allow"

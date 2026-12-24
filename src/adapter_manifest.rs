@@ -23,25 +23,12 @@ pub struct AdapterDocument {
     /// JSON object describing how to reopen the upstream original, or null when derivative-only.
     #[serde(default)]
     pub original_locator: Option<serde_json::Value>,
-    #[serde(default)]
-    pub control_quotes: Vec<ControlQuote>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[allow(dead_code)]
-pub struct ControlQuote {
-    pub label: String,
-    pub byte_start: usize,
-    pub byte_end: usize,
-    /// SHA-256 of the UTF-8 excerpt bytes (hex).
-    pub excerpt_sha256: String,
 }
 
 #[derive(Debug, Clone)]
 pub struct AdapterIndex {
     pub corpus_id: String,
     by_archive: HashMap<String, AdapterDocument>,
-    by_external: HashMap<(String, String), String>,
 }
 
 impl AdapterIndex {
@@ -61,7 +48,7 @@ impl AdapterIndex {
             bail!("adapter manifest contains no documents");
         }
         let mut by_archive = HashMap::new();
-        let mut by_external = HashMap::new();
+        let mut external_ids = std::collections::HashSet::new();
         for doc in manifest.documents {
             crate::manifest::validate_archive_id(&doc.archive_id)
                 .with_context(|| format!("archive_id for external {}", doc.external_id))?;
@@ -88,20 +75,17 @@ impl AdapterIndex {
                     doc.archive_id
                 );
             }
-            let ext_key = (manifest.corpus_id.clone(), doc.external_id.clone());
-            if by_external.contains_key(&ext_key) {
+            if !external_ids.insert(doc.external_id.clone()) {
                 bail!(
                     "duplicate external_id in adapter manifest: {}",
                     doc.external_id
                 );
             }
-            by_external.insert(ext_key, doc.archive_id.clone());
             by_archive.insert(doc.archive_id.clone(), doc);
         }
         Ok(Self {
             corpus_id: manifest.corpus_id,
             by_archive,
-            by_external,
         })
     }
 
@@ -111,12 +95,6 @@ impl AdapterIndex {
 
     pub fn get_by_archive(&self, archive_id: &str) -> Option<&AdapterDocument> {
         self.by_archive.get(archive_id)
-    }
-
-    pub fn resolve_external(&self, corpus_id: &str, external_id: &str) -> Option<&AdapterDocument> {
-        self.by_external
-            .get(&(corpus_id.to_string(), external_id.to_string()))
-            .and_then(|aid| self.by_archive.get(aid))
     }
 
     pub fn documents(&self) -> impl Iterator<Item = &AdapterDocument> {
@@ -182,10 +160,8 @@ mod tests {
         let m: AdapterManifest = serde_json::from_str(raw).unwrap();
         let idx = AdapterIndex::from_manifest(m).unwrap();
         assert_eq!(idx.len(), 1);
-        let doc = idx
-            .resolve_external("epoch4-pilot-41", "history/lincoln3.txt")
-            .unwrap();
-        assert_eq!(doc.archive_id, "941000001");
+        let doc = idx.get_by_archive("941000001").unwrap();
+        assert_eq!(doc.external_id, "history/lincoln3.txt");
     }
 
     #[test]

@@ -471,12 +471,7 @@ async fn invoke_python_worker(opts: &ExtractOptions, text: &str) -> Result<Worke
             stdout.chars().take(400).collect::<String>()
         )
     })?;
-    if !parsed.ok
-        && parsed
-            .error
-            .as_deref()
-            .is_some_and(|e| is_llm_transport_error(e))
-    {
+    if !parsed.ok && parsed.error.as_deref().is_some_and(is_llm_transport_error) {
         bail!(
             "LLM backend unreachable or failed: {}",
             parsed.error.unwrap_or_default()
@@ -1766,7 +1761,7 @@ mod tests {
             "uke-extract",
             "uke-statement-v1",
             "deadbeef",
-            &[cand.clone()],
+            std::slice::from_ref(&cand),
             0,
         )
         .await

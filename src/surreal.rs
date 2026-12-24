@@ -278,12 +278,8 @@ where
 ///
 /// SurrealDB reads a JSON-RPC string that starts like a record id as one and drops the rest:
 /// `"word: word"` arrives as `word:word`, `"Viertens:Detaillierter Projektplan"` as
-/// `Viertens:Detaillierter` (SurrealDB 3.2.4). Free text is therefore sent as base64.
-pub fn text_expr(name: &str) -> String {
-    format!("<string> encoding::base64::decode(${name})")
-}
-
-/// The value to bind for [`text_expr`].
+/// `Viertens:Detaillierter` (SurrealDB 3.2.4). Free text is therefore sent as base64 and read
+/// in the query as `<string> encoding::base64::decode($name)`.
 pub fn text_var(text: &str) -> Value {
     use base64::Engine as _;
     Value::String(base64::engine::general_purpose::STANDARD.encode(text.as_bytes()))
@@ -302,12 +298,10 @@ mod tests {
         assert!(is_unreachable(&unreachable));
         assert!(!is_unreachable(&anyhow::anyhow!("SQL statement failed")));
 
-        let cfg = Config::load().map_or_else(|_| None, Some);
-        let Some(cfg) = cfg else {
+        let Ok(mut cfg) = Config::load() else {
             eprintln!("skip: config");
             return;
         };
-        let mut cfg = cfg;
         cfg.surreal_url = "http://127.0.0.1:1".into();
         let db = SurrealHttp::new(cfg).unwrap();
         let zero = std::time::Duration::ZERO;
@@ -364,7 +358,7 @@ mod tests {
             "a\"b\\c\n\tz ⟨⟩ `t`",
             "",
         ] {
-            let q = format!("RETURN {};", text_expr("t"));
+            let q = format!("RETURN {};", "<string> encoding::base64::decode($t)");
             let rows = db
                 .sql_var(&q, serde_json::json!({ "t": text_var(text) }))
                 .await

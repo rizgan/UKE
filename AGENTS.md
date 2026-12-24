@@ -47,13 +47,15 @@ Epoch 4 (multi-profile corpora: history / law / medicine) plan: `docs/superpower
 
 ```powershell
 cargo build --locked
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked                      # DB/embedding-dependent tests self-skip when services are down
 $env:PYTHONPATH='python'; $env:PYTHONDONTWRITEBYTECODE='1'
 .\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -q python/tests
 git diff --check
 ```
 
-Known pre-existing failures (not regressions): `cargo fmt --check` and `cargo clippy` fail on existing code; `test_followup.py::test_frozen_reservation_noop_preserves_original_order` needs `TIKTOKEN_CACHE_DIR`; `test_frames_openrouter.py::...test_mock_http_aa_then_twelve_pairs` needs a running SurrealDB and `target/release/uke.exe`. Details: `docs/DEVELOPMENT.md`.
+Known pre-existing failures (not regressions): `test_followup.py::test_frozen_reservation_noop_preserves_original_order` needs `TIKTOKEN_CACHE_DIR`; `test_frames_openrouter.py::...test_mock_http_aa_then_twelve_pairs` needs a running SurrealDB and `target/release/uke.exe`. Details: `docs/DEVELOPMENT.md`.
 
 ## Rules
 
@@ -64,7 +66,7 @@ Known pre-existing failures (not regressions): `cargo fmt --check` and `cargo cl
 - Never edit `docs/acceptance/frozen/*`; add new evidence files instead.
 - No paid model calls (OpenRouter etc.) or live benchmark runs without explicit owner consent.
 - Never print or commit `.env`, credentials, blind/held-out data (`/heldout/`, `/gold/`), or answer keys.
-- Keep `cargo fmt` limited to files you touch (whole-repo fmt creates unrelated churn).
+- The code is `cargo fmt`- and `clippy -D warnings`-clean since 2026-12-25; ADeveloper checks both.
 - Commit messages: conventional style (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`). Push only to `main` on `origin` when asked.
 
 ## Development ownership

@@ -71,10 +71,10 @@ async fn e2e_mcp_search_chapter_coverage_and_invalid_args() -> Result<()> {
         import_doc::fetch_version_raw(&state.db, &state.cfg.corpus_id, "99593", &sha).await?;
     // Pick a short ASCII-safe window inside the file if present; else first 32 UTF-8 bytes floored.
     let start = 0usize;
-    let end = raw.len().min(80).max(1);
+    let end = raw.len().clamp(1, 80);
     // Snap to char boundary roughly by validating via QuoteUri helpers in open later.
     let mut byte_end = end;
-    while byte_end > start && !std::str::from_utf8(&raw[..byte_end]).is_ok() {
+    while byte_end > start && std::str::from_utf8(&raw[..byte_end]).is_err() {
         byte_end -= 1;
     }
     let uri = QuoteUri {
@@ -159,7 +159,7 @@ async fn e2e_mcp_search_chapter_coverage_and_invalid_args() -> Result<()> {
         import_doc::resolve_current_version(&state.db, &state.cfg.corpus_id, "99593").await?;
     let (raw2, _) =
         import_doc::fetch_version_raw(&state.db, &state.cfg.corpus_id, "99593", &sha2).await?;
-    let mut byte_end2 = raw2.len().min(80).max(1);
+    let mut byte_end2 = raw2.len().clamp(1, 80);
     while byte_end2 > 0 && std::str::from_utf8(&raw2[..byte_end2]).is_err() {
         byte_end2 -= 1;
     }

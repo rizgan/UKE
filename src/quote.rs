@@ -27,6 +27,21 @@ pub struct QuoteUri {
     pub byte_end: usize,
 }
 
+impl fmt::Display for QuoteUri {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{}{}/{}/{}/{}/{}",
+            Self::PREFIX,
+            url_encode_segment(&self.corpus_id),
+            url_encode_segment(&self.archive_id),
+            self.version_sha256,
+            self.byte_start,
+            self.byte_end
+        )
+    }
+}
+
 impl QuoteUri {
     pub const PREFIX: &'static str = "uke://quote/";
 
@@ -60,18 +75,6 @@ impl QuoteUri {
         Ok(uri)
     }
 
-    pub fn to_string(&self) -> String {
-        format!(
-            "{}{}/{}/{}/{}/{}",
-            Self::PREFIX,
-            url_encode_segment(&self.corpus_id),
-            url_encode_segment(&self.archive_id),
-            self.version_sha256,
-            self.byte_start,
-            self.byte_end
-        )
-    }
-
     pub fn validate_against_version(&self, version_len: usize, version_sha256: &str) -> Result<()> {
         if self.version_sha256 != version_sha256 {
             bail!("URI version does not match document version");
@@ -99,12 +102,6 @@ impl QuoteUri {
         let mut hasher = Sha256::new();
         hasher.update(self.to_string().as_bytes());
         hex::encode(hasher.finalize())
-    }
-}
-
-impl fmt::Display for QuoteUri {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.to_string())
     }
 }
 

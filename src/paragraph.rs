@@ -98,11 +98,11 @@ pub fn snap_utf8_range(bytes: &[u8], start: usize, end: usize) -> (usize, usize)
     (s, e.min(bytes.len()))
 }
 
-pub fn containing_paragraph<'a>(
-    spans: &'a [ParagraphSpan],
+pub fn containing_paragraph(
+    spans: &[ParagraphSpan],
     byte_start: usize,
     byte_end: usize,
-) -> Option<&'a ParagraphSpan> {
+) -> Option<&ParagraphSpan> {
     spans
         .iter()
         .find(|p| p.byte_start <= byte_start && byte_end <= p.byte_end)

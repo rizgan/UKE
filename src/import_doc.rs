@@ -1036,6 +1036,44 @@ pub async fn resolve_current_version(
 }
 
 #[cfg(test)]
+pub async fn smoke_import_single(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_id: &str,
+    tmp: &Path,
+) -> Result<()> {
+    let path = tmp.join(allowlist::allowed_md_filename(archive_id));
+    let raw = std::fs::read(&path)?;
+    import_raw_document(db, cfg, archive_id, path, raw).await
+}
+
+/// Import an explicit document (allowlist or numeric id) into `doc_current`.
+#[cfg(test)]
+pub async fn import_raw_document(
+    db: &SurrealHttp,
+    cfg: &Config,
+    archive_id: &str,
+    path: PathBuf,
+    raw: Vec<u8>,
+) -> Result<()> {
+    let preflight = PreflightFile {
+        archive_id: archive_id.to_string(),
+        path,
+        raw,
+    };
+    let run_id = Uuid::new_v4().to_string();
+    let corpus_rid = record_id("corpus", &cfg.corpus_id);
+    db.sql(&format!(
+        "UPSERT {corpus_rid} SET corpus_id = {}, title = {}, created_at = time::now();",
+        json_string(&cfg.corpus_id),
+        json_string(&format!("corpus {}", cfg.corpus_id)),
+    ))
+    .await?;
+    import_one(db, cfg, &run_id, &preflight, None).await?;
+    Ok(())
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::io::Write;
@@ -1173,7 +1211,6 @@ mod tests {
             source_object_sha256: "bb".repeat(32),
             imported_markdown_sha256: "cc".repeat(32),
             original_locator: None,
-            control_quotes: vec![],
         };
         assert!(version_provenance_is_sealed(&stored));
         assert!(adapter_provenance_conflicts(&stored, &adapter));
@@ -1190,46 +1227,8 @@ mod tests {
             source_object_sha256: "aa".repeat(32),
             imported_markdown_sha256: "cc".repeat(32),
             original_locator: None,
-            control_quotes: vec![],
         };
         assert!(!version_provenance_is_sealed(&stored));
         assert!(!adapter_provenance_conflicts(&stored, &adapter));
     }
-}
-
-#[allow(dead_code)]
-pub async fn smoke_import_single(
-    db: &SurrealHttp,
-    cfg: &Config,
-    archive_id: &str,
-    tmp: &PathBuf,
-) -> Result<()> {
-    let path = tmp.join(allowlist::allowed_md_filename(archive_id));
-    let raw = std::fs::read(&path)?;
-    import_raw_document(db, cfg, archive_id, path, raw).await
-}
-
-/// Import an explicit document (allowlist or numeric id) into `doc_current`.
-pub async fn import_raw_document(
-    db: &SurrealHttp,
-    cfg: &Config,
-    archive_id: &str,
-    path: PathBuf,
-    raw: Vec<u8>,
-) -> Result<()> {
-    let preflight = PreflightFile {
-        archive_id: archive_id.to_string(),
-        path,
-        raw,
-    };
-    let run_id = Uuid::new_v4().to_string();
-    let corpus_rid = record_id("corpus", &cfg.corpus_id);
-    db.sql(&format!(
-        "UPSERT {corpus_rid} SET corpus_id = {}, title = {}, created_at = time::now();",
-        json_string(&cfg.corpus_id),
-        json_string(&format!("corpus {}", cfg.corpus_id)),
-    ))
-    .await?;
-    import_one(db, cfg, &run_id, &preflight, None).await?;
-    Ok(())
 }

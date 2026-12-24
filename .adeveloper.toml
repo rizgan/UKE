@@ -6,6 +6,8 @@ setup = [
   "set TIKTOKEN_CACHE_DIR=.tiktoken-cache&& .venv\\Scripts\\python -c \"import tiktoken; tiktoken.get_encoding('o200k_harmony')\"",
 ]
 verify = [
+  "cargo fmt --check",
+  "cargo clippy --locked --all-targets -- -D warnings",
   "cargo test --locked",
   "set PYTHONPATH=python&& set PYTHONDONTWRITEBYTECODE=1&& set TIKTOKEN_CACHE_DIR=.tiktoken-cache&& .venv\\Scripts\\python -m pytest -p no:cacheprovider -q python/tests",
 ]
