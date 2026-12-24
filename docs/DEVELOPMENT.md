@@ -23,6 +23,8 @@ Key env vars (`.env.example`): `UKE_SURREAL_URL/NS/DB/USER/PASS`, `UKE_CORPUS_ID
 
 ## Tests
 
+GitHub Actions runs the Rust stable and Python 3.12 tests on `windows-latest` for every pull request and push to `main`.
+
 ```powershell
 # Rust: ~194 tests. Tests needing SurrealDB / embeddings / corpora exit early when unavailable.
 cargo test --locked
