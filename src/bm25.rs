@@ -14,10 +14,11 @@ pub struct IndexedDoc {
     pub substantive_body: bool,
 }
 
+#[derive(Clone, Debug)]
 pub struct Bm25Index {
     docs: Vec<IndexedDoc>,
     avgdl: f64,
-    df: HashMap<String, u32>,
+    postings: HashMap<String, Vec<usize>>,
     n_docs: usize,
 }
 
@@ -30,23 +31,35 @@ impl Bm25Index {
         } else {
             total_len / n_docs as f64
         };
-        let mut df: HashMap<String, u32> = HashMap::new();
-        for doc in &docs {
+        let mut postings: HashMap<String, Vec<usize>> = HashMap::new();
+        for (i, doc) in docs.iter().enumerate() {
             for term in doc.term_freqs.keys() {
-                *df.entry(term.clone()).or_insert(0) += 1;
+                postings.entry(term.clone()).or_default().push(i);
             }
         }
         Self {
             docs,
             avgdl,
-            df,
+            postings,
             n_docs,
         }
     }
 
+    pub fn matching_indices(&self, terms: &[String]) -> Vec<usize> {
+        let mut indices = Vec::new();
+        for term in terms {
+            if let Some(list) = self.postings.get(term) {
+                indices.extend_from_slice(list);
+            }
+        }
+        indices.sort_unstable();
+        indices.dedup();
+        indices
+    }
+
     fn idf(&self, term: &str) -> f64 {
         let n = self.n_docs as f64;
-        let df = *self.df.get(term).unwrap_or(&0) as f64;
+        let df = self.postings.get(term).map_or(0, Vec::len) as f64;
         if n <= 0.0 {
             return 0.0;
         }
@@ -113,6 +126,37 @@ mod tests {
         let sa = index.score_doc(&index.docs[0], &q);
         let sb = index.score_doc(&index.docs[1], &q);
         assert!((sa - sb).abs() < 1e-9);
+    }
+
+    #[test]
+    fn postings_match_exhaustive_ranking_including_ties() {
+        let index = Bm25Index::build(vec![
+            doc("z", &[("x", 2.0)]),
+            doc("unrelated", &[("other", 17.0)]),
+            doc("a", &[("x", 2.0)]),
+            doc("both", &[("x", 0.5), ("y", 1.5)]),
+            doc("single", &[("y", 1.0)]),
+        ]);
+        for query in ["x", "y x x", "missing", "", "y missing"] {
+            let terms: Vec<_> = query.split_whitespace().map(String::from).collect();
+            let rank = |indices: Vec<usize>| {
+                let mut hits = Vec::new();
+                for i in indices {
+                    let d = &index.docs[i];
+                    let score = index.score_doc(d, &terms);
+                    if score > 0.0 {
+                        hits.push((d.doc_id.as_str(), score));
+                    }
+                }
+                hits.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(b.0)));
+                hits
+            };
+            let matching = index.matching_indices(&terms);
+            if query == "x" {
+                assert_eq!(matching, [0, 2, 3]);
+            }
+            assert_eq!(rank(matching), rank((0..index.docs.len()).collect()));
+        }
     }
 
     #[test]
