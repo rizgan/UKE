@@ -25,7 +25,6 @@ use crate::statement_retrieval::{
     analyze_statement_with_context, ArticleAliasContext, StatementAnalysis,
 };
 use anyhow::{bail, Context, Result};
-use base64::Engine;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
@@ -35,7 +34,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 /// Bump when preprocess / BM25 inputs change in a way that must invalidate caches.
-pub const LEXICAL_PREPROCESS_ALGO_VERSION: u32 = 1;
+pub const LEXICAL_PREPROCESS_ALGO_VERSION: u32 = 2;
 
 const CACHE_FILE_MAGIC: &str = "uke-lexical-preprocess-v1";
 
@@ -56,12 +55,6 @@ struct CachedIndexedDoc {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-struct CachedRawDoc {
-    archive_id: String,
-    raw_b64: String,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct SnapshotFile {
     magic: String,
     algo_version: u32,
@@ -72,25 +65,34 @@ struct SnapshotFile {
     doc_phrase_concepts: Vec<(String, Vec<String>)>,
     statements: Vec<(String, StatementAnalysis)>,
     doc_langs: Vec<(String, String)>,
-    raw_docs: Vec<CachedRawDoc>,
 }
 
 /// In-memory query-independent lexical state for one corpus view.
 #[derive(Clone, Debug)]
 pub struct LexicalPreprocess {
-    pub indexed: Vec<IndexedDoc>,
+    pub index: Bm25Index,
     pub rows: Vec<(String, CachedParagraphRow, String)>,
     pub doc_roles: HashMap<String, ParagraphRole>,
     pub doc_phrase_concepts: HashMap<String, Vec<String>>,
     pub statement_by_id: HashMap<String, StatementAnalysis>,
     pub doc_langs: HashMap<String, String>,
-    pub raw_cache: HashMap<String, Vec<u8>>,
+    pub speaker_postings: HashMap<String, Vec<usize>>,
 }
 
-impl LexicalPreprocess {
-    pub fn bm25_index(&self) -> Bm25Index {
-        Bm25Index::build(self.indexed.clone())
+// Speakers inherited from context can qualify even without a lexical match.
+fn speaker_postings(
+    rows: &[(String, CachedParagraphRow, String)],
+    statements: &HashMap<String, StatementAnalysis>,
+) -> HashMap<String, Vec<usize>> {
+    let mut postings: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, (id, _, _)) in rows.iter().enumerate() {
+        if let Some(statement) = statements.get(id).filter(|s| s.attribution.is_some()) {
+            for speaker in &statement.speaker_subjects {
+                postings.entry(speaker.clone()).or_default().push(i);
+            }
+        }
     }
+    postings
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,8 +110,22 @@ pub struct LexicalCacheKeyParts {
 
 impl LexicalCacheKeyParts {
     pub fn fingerprint(&self) -> String {
+        format!("{}-{}", self.scope(), self.digest(self.algo_version))
+    }
+
+    fn scope(&self) -> String {
+        let identity = [
+            &self.surreal_url,
+            &self.surreal_ns,
+            &self.surreal_db,
+            &self.corpus_id,
+        ];
+        sha256_hex(&serde_json::to_vec(&identity).expect("serialize cache identity"))
+    }
+
+    fn digest(&self, version: u32) -> String {
         let mut payload = String::new();
-        payload.push_str(&format!("algo={}\n", self.algo_version));
+        payload.push_str(&format!("algo={version}\n"));
         payload.push_str(&format!("url={}\n", self.surreal_url));
         payload.push_str(&format!("ns={}\n", self.surreal_ns));
         payload.push_str(&format!("db={}\n", self.surreal_db));
@@ -225,18 +241,18 @@ fn indexed_to_cached(doc: &IndexedDoc) -> CachedIndexedDoc {
     }
 }
 
-fn indexed_from_cached(doc: &CachedIndexedDoc) -> IndexedDoc {
+fn indexed_from_cached(doc: CachedIndexedDoc) -> IndexedDoc {
     IndexedDoc {
-        doc_id: doc.doc_id.clone(),
+        doc_id: doc.doc_id,
         length: doc.length,
-        term_freqs: doc.term_freqs.iter().cloned().collect(),
+        term_freqs: doc.term_freqs.into_iter().collect(),
         substantive_body: doc.substantive_body,
     }
 }
 
 impl LexicalPreprocess {
     fn to_snapshot_file(&self, cache_key: &str) -> SnapshotFile {
-        let mut docs: Vec<_> = self.indexed.iter().map(indexed_to_cached).collect();
+        let mut docs: Vec<_> = self.index.docs().iter().map(indexed_to_cached).collect();
         docs.sort_by(|a, b| a.doc_id.cmp(&b.doc_id));
         let mut doc_roles: Vec<_> = self
             .doc_roles
@@ -262,15 +278,6 @@ impl LexicalPreprocess {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
         doc_langs.sort_by(|a, b| a.0.cmp(&b.0));
-        let mut raw_docs: Vec<_> = self
-            .raw_cache
-            .iter()
-            .map(|(aid, raw)| CachedRawDoc {
-                archive_id: aid.clone(),
-                raw_b64: base64::engine::general_purpose::STANDARD.encode(raw),
-            })
-            .collect();
-        raw_docs.sort_by(|a, b| a.archive_id.cmp(&b.archive_id));
         let mut rows = self.rows.clone();
         rows.sort_by(|a, b| a.0.cmp(&b.0));
         SnapshotFile {
@@ -283,7 +290,6 @@ impl LexicalPreprocess {
             doc_phrase_concepts,
             statements,
             doc_langs,
-            raw_docs,
         }
     }
 
@@ -301,21 +307,24 @@ impl LexicalPreprocess {
         for (id, role) in file.doc_roles {
             doc_roles.insert(id, role_from_str(&role)?);
         }
-        let mut raw_cache = HashMap::new();
-        for raw in file.raw_docs {
-            let bytes = base64::engine::general_purpose::STANDARD
-                .decode(&raw.raw_b64)
-                .context("decode cached raw_b64")?;
-            raw_cache.insert(raw.archive_id, bytes);
+        // Docs and rows are both sorted by doc_id on disk. Postings address both by position.
+        if !file
+            .docs
+            .iter()
+            .map(|d| &d.doc_id)
+            .eq(file.rows.iter().map(|r| &r.0))
+        {
+            bail!("lexical cache row mismatch");
         }
+        let statement_by_id = file.statements.into_iter().collect();
         Ok(Self {
-            indexed: file.docs.iter().map(indexed_from_cached).collect(),
+            speaker_postings: speaker_postings(&file.rows, &statement_by_id),
+            index: Bm25Index::build(file.docs.into_iter().map(indexed_from_cached).collect()),
             rows: file.rows,
             doc_roles,
             doc_phrase_concepts: file.doc_phrase_concepts.into_iter().collect(),
-            statement_by_id: file.statements.into_iter().collect(),
+            statement_by_id,
             doc_langs: file.doc_langs.into_iter().collect(),
-            raw_cache,
         })
     }
 }
@@ -323,7 +332,6 @@ impl LexicalPreprocess {
 /// Build preprocess from already-loaded paragraph bytes (order must be archive_id, para_index).
 pub fn build_preprocess(
     paras: &[(CachedParagraphRow, String, Vec<u8>)],
-    raw_by_archive: &HashMap<String, Vec<u8>>,
     aliases: &AliasIndex,
     lang_filter: &str,
 ) -> Result<LexicalPreprocess> {
@@ -374,13 +382,13 @@ pub fn build_preprocess(
     }
 
     Ok(LexicalPreprocess {
-        indexed,
+        speaker_postings: speaker_postings(&rows, &statement_by_id),
+        index: Bm25Index::build(indexed),
         rows,
         doc_roles,
         doc_phrase_concepts,
         statement_by_id,
         doc_langs,
-        raw_cache: raw_by_archive.clone(),
     })
 }
 
@@ -388,7 +396,37 @@ pub fn cache_path_for_key(dir: &Path, key_hex: &str) -> PathBuf {
     dir.join(format!("{key_hex}.json"))
 }
 
-pub fn store_snapshot(dir: &Path, cache_key: &str, prep: &LexicalPreprocess) -> Result<PathBuf> {
+fn prune_snapshots(dir: &Path, key: &LexicalCacheKeyParts, current: &Path) {
+    // V1 filenames were opaque. Only the exact previous view can be identified safely.
+    let _ = fs::remove_file(cache_path_for_key(dir, &key.digest(1)));
+    let prefix = format!("{}-", key.scope());
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(digest) = name
+            .to_str()
+            .and_then(|s| s.strip_prefix(&prefix))
+            .and_then(|s| s.strip_suffix(".json"))
+        else {
+            continue;
+        };
+        if digest.len() == 64
+            && digest.bytes().all(|b| b.is_ascii_hexdigit())
+            && entry.path() != current
+        {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+}
+
+fn store_snapshot(
+    dir: &Path,
+    key: &LexicalCacheKeyParts,
+    prep: &LexicalPreprocess,
+) -> Result<PathBuf> {
+    let cache_key = &key.fingerprint();
     fs::create_dir_all(dir)
         .with_context(|| format!("create lexical cache dir {}", dir.display()))?;
     let path = cache_path_for_key(dir, cache_key);
@@ -407,7 +445,10 @@ pub fn store_snapshot(dir: &Path, cache_key: &str, prep: &LexicalPreprocess) -> 
         let _ = fs::remove_file(&path);
     }
     match fs::rename(&tmp, &path) {
-        Ok(()) => Ok(path),
+        Ok(()) => {
+            prune_snapshots(dir, key, &path);
+            Ok(path)
+        }
         Err(e) => {
             let _ = fs::remove_file(&tmp);
             Err(e).with_context(|| format!("rename cache into {}", path.display()))
@@ -504,7 +545,7 @@ pub fn put_cached(
                 .open(&lock_path)
             {
                 Ok(lock) => {
-                    let _ = store_snapshot(&dir, &key_hex, &prep);
+                    let _ = store_snapshot(&dir, key, &prep);
                     // Close handle before remove — required for reliable delete on Windows.
                     drop(lock);
                     let _ = fs::remove_file(&lock_path);
@@ -677,16 +718,41 @@ variants = ["سنجار", "Синджар", "Sinjar"]
     }
 
     #[test]
+    fn replacement_prunes_only_snapshots_of_the_same_database_and_corpus() {
+        let dir = std::env::temp_dir().join(format!("uke-prune-{}", uuid::Uuid::new_v4()));
+        let mut cfg = sample_cfg();
+        let prep = build_preprocess(&[], &invented_aliases(), "all").unwrap();
+        let key = make_key(&cfg, "all", None, &[], "current");
+        let old = store_snapshot(&dir, &make_key(&cfg, "ru", None, &[], "old"), &prep).unwrap();
+        let legacy = cache_path_for_key(&dir, &key.digest(1));
+        fs::write(&legacy, b"legacy").unwrap();
+        let lock = old.with_extension("lock");
+        fs::write(&lock, b"").unwrap();
+        cfg.corpus_id.push('2');
+        let other_corpus =
+            store_snapshot(&dir, &make_key(&cfg, "all", None, &[], "current"), &prep).unwrap();
+        cfg = sample_cfg();
+        cfg.surreal_db.push('2');
+        let other_db =
+            store_snapshot(&dir, &make_key(&cfg, "all", None, &[], "current"), &prep).unwrap();
+        assert!(old.exists());
+        let current = store_snapshot(&dir, &key, &prep).unwrap();
+        assert!(!old.exists() && !legacy.exists());
+        assert!(current.exists() && lock.exists() && other_db.exists() && other_corpus.exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn snapshot_roundtrip_preserves_bm25_scores_and_statements() {
         let aliases = invented_aliases();
-        let (raw, paras) = synthetic_corpus(2, 3);
-        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let (_, paras) = synthetic_corpus(2, 3);
+        let prep = build_preprocess(&paras, &aliases, "all").unwrap();
         let key = "deadbeef".to_string();
         let file = prep.to_snapshot_file(&key);
         let restored = LexicalPreprocess::from_snapshot_file(file, &key).unwrap();
-        assert_eq!(prep.indexed.len(), restored.indexed.len());
-        let ia = prep.bm25_index();
-        let ib = restored.bm25_index();
+        assert_eq!(prep.index.docs().len(), restored.index.docs().len());
+        let ia = &prep.index;
+        let ib = &restored.index;
         let q = aliases.expand_query_tokens(
             &tokenize("نادية مراد سنجار")
                 .into_iter()
@@ -708,7 +774,10 @@ variants = ["سنجار", "Синджар", "Sinjar"]
                 restored.statement_by_id.get(&da.doc_id)
             );
         }
-        assert_eq!(prep.raw_cache, restored.raw_cache);
+        assert_eq!(prep.rows, restored.rows);
+        assert_eq!(prep.speaker_postings, restored.speaker_postings);
+        let json = serde_json::to_value(prep.to_snapshot_file(&key)).unwrap();
+        assert!(json.get("raw_docs").is_none());
     }
 
     #[test]
@@ -726,12 +795,12 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         let fp = aliases_content_fingerprint("synthetic");
         let versions = vec![("90000".into(), "sha0".into())];
         let key = make_key(&cfg, "all", None, &versions, &fp);
-        let (raw, paras) = synthetic_corpus(1, 2);
+        let (_, paras) = synthetic_corpus(1, 2);
         let builds = AtomicUsize::new(0);
 
         let (a, hit1) = get_or_build_cached(&cfg, &key, || {
             builds.fetch_add(1, Ordering::SeqCst);
-            build_preprocess(&paras, &raw, &aliases, "all")
+            build_preprocess(&paras, &aliases, "all")
         })
         .unwrap();
         assert!(!hit1);
@@ -743,7 +812,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         .unwrap();
         assert!(hit2);
         assert_eq!(builds.load(Ordering::SeqCst), 1);
-        assert_eq!(a.indexed.len(), b.indexed.len());
+        assert_eq!(a.index.docs().len(), b.index.docs().len());
 
         let _ = fs::remove_dir_all(&dir);
         std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
@@ -763,20 +832,18 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         let cfg = sample_cfg();
         let aliases = invented_aliases();
         let versions = vec![("90000".into(), "sha0".into())];
-        let (raw, paras) = synthetic_corpus(1, 1);
+        let (_, paras) = synthetic_corpus(1, 1);
         let key1 = make_key(&cfg, "all", None, &versions, "fp-a");
         let key2 = make_key(&cfg, "all", None, &versions, "fp-b");
         assert_ne!(key1.fingerprint(), key2.fingerprint());
 
-        let _ = get_or_build_cached(&cfg, &key1, || {
-            build_preprocess(&paras, &raw, &aliases, "all")
-        })
-        .unwrap();
+        let _ =
+            get_or_build_cached(&cfg, &key1, || build_preprocess(&paras, &aliases, "all")).unwrap();
         clear_process_cache();
         let builds = AtomicUsize::new(0);
         let (_, hit) = get_or_build_cached(&cfg, &key2, || {
             builds.fetch_add(1, Ordering::SeqCst);
-            build_preprocess(&paras, &raw, &aliases, "all")
+            build_preprocess(&paras, &aliases, "all")
         })
         .unwrap();
         assert!(!hit);
@@ -799,7 +866,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
 
         let cfg = sample_cfg();
         let aliases = invented_aliases();
-        let (raw, paras) = synthetic_corpus(40, 8); // ~320 paras
+        let (_, paras) = synthetic_corpus(40, 8); // ~320 paras
         let key = make_key(
             &cfg,
             "all",
@@ -811,13 +878,11 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         );
 
         let t0 = Instant::now();
-        let (prep, hit1) = get_or_build_cached(&cfg, &key, || {
-            build_preprocess(&paras, &raw, &aliases, "all")
-        })
-        .unwrap();
+        let (prep, hit1) =
+            get_or_build_cached(&cfg, &key, || build_preprocess(&paras, &aliases, "all")).unwrap();
         let build_ms = t0.elapsed().as_millis();
         assert!(!hit1);
-        assert!(prep.indexed.len() > 100);
+        assert!(prep.index.docs().len() > 100);
 
         clear_process_cache(); // force durable file path
         let t1 = Instant::now();
@@ -832,7 +897,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
 
         eprintln!(
             "synthetic bench: build={build_ms}ms file_hit={file_hit_ms}ms process_hit={proc_hit_ms}ms docs={}",
-            prep.indexed.len()
+            prep.index.docs().len()
         );
         // File hit should beat a full rebuild; process hit should be near-instant.
         assert!(
@@ -865,11 +930,9 @@ variants = ["سنجار", "Синджар", "Sinjar"]
             &[("90000".into(), "sha0".into())],
             "proc",
         );
-        let (raw, paras) = synthetic_corpus(1, 1);
-        let (_, hit1) = get_or_build_cached(&cfg, &key, || {
-            build_preprocess(&paras, &raw, &aliases, "all")
-        })
-        .unwrap();
+        let (_, paras) = synthetic_corpus(1, 1);
+        let (_, hit1) =
+            get_or_build_cached(&cfg, &key, || build_preprocess(&paras, &aliases, "all")).unwrap();
         assert!(!hit1);
         // Remove durable file; process cache should still hit.
         let path = cache_path_for_key(&dir, &key.fingerprint());
@@ -895,7 +958,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
 
         let cfg = sample_cfg();
         let aliases = invented_aliases();
-        let (raw, paras) = synthetic_corpus(1, 1);
+        let (_, paras) = synthetic_corpus(1, 1);
         let key = make_key(
             &cfg,
             "all",
@@ -911,9 +974,9 @@ variants = ["سنجار", "Синджар", "Sinjar"]
             .open(&lock_path)
             .expect("peer lock");
 
-        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let prep = build_preprocess(&paras, &aliases, "all").unwrap();
         let arc = put_cached(&cfg, &key, prep).unwrap();
-        assert!(!arc.indexed.is_empty());
+        assert!(!arc.index.docs().is_empty());
         assert!(
             lock_path.exists(),
             "non-owner put_cached must not remove another writer's lock"
@@ -942,7 +1005,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
 
         let cfg = sample_cfg();
         let aliases = invented_aliases();
-        let (raw, paras) = synthetic_corpus(1, 2);
+        let (_, paras) = synthetic_corpus(1, 2);
         let key = make_key(
             &cfg,
             "all",
@@ -950,7 +1013,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
             &[("90000".into(), "sha0".into())],
             "same-key",
         );
-        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let prep = build_preprocess(&paras, &aliases, "all").unwrap();
         let key_hex = key.fingerprint();
 
         let mut handles = Vec::new();
@@ -964,7 +1027,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         }
         for h in handles {
             let arc = h.join().expect("thread");
-            assert!(!arc.indexed.is_empty());
+            assert!(!arc.index.docs().is_empty());
         }
 
         let lock_path = dir.join(format!("{key_hex}.lock"));
@@ -974,7 +1037,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
             loaded.is_some(),
             "shared immutable snapshot must remain readable"
         );
-        assert_eq!(loaded.unwrap().indexed.len(), prep.indexed.len());
+        assert_eq!(loaded.unwrap().index.docs().len(), prep.index.docs().len());
 
         let _ = fs::remove_dir_all(&dir);
         std::env::remove_var("UKE_LEXICAL_CACHE_DIR");
@@ -1018,7 +1081,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         }
 
         let aliases = invented_aliases();
-        let (raw, paras) = synthetic_corpus(1, 1);
+        let (_, paras) = synthetic_corpus(1, 1);
         let key = make_key(
             &cfg,
             "all",
@@ -1026,9 +1089,9 @@ variants = ["سنجار", "Синджар", "Sinjar"]
             &[("90000".into(), "sha0".into())],
             "default-path",
         );
-        let prep = build_preprocess(&paras, &raw, &aliases, "all").unwrap();
+        let prep = build_preprocess(&paras, &aliases, "all").unwrap();
         let arc = put_cached(&cfg, &key, prep).unwrap();
-        assert!(!arc.indexed.is_empty());
+        assert!(!arc.index.docs().is_empty());
         assert!(
             !data.join("uke-lexical-cache").exists(),
             "must never create cache dirs inside the source data_dir / external archive"

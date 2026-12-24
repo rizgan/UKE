@@ -12,11 +12,14 @@ use crate::markdown_score::{display_snippet, paragraph_scorable_text};
 use crate::normalize::{language_matches_filter, tokenize};
 use crate::paragraph::{slice_utf8, validate_utf8_quote_range};
 use crate::quote::quote_context;
-use crate::search::{search_paragraphs_ex, source_lang_has_corpus, SearchFilters, SearchResponse};
+use crate::search::{
+    fetch_version_raw_batch, search_paragraphs_ex, source_lang_has_corpus, SearchFilters,
+    SearchResponse,
+};
 use crate::surreal::{json_string, SurrealHttp};
 use anyhow::{bail, Context, Result};
 use serde::Serialize;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchMode {
@@ -535,75 +538,6 @@ fn hydrate_span_text(raw: &[u8], byte_start: usize, byte_end: usize) -> Result<S
 fn span_has_indexable_content(para_bytes: &[u8]) -> bool {
     let scorable = paragraph_scorable_text(para_bytes);
     !tokenize(&scorable).is_empty()
-}
-
-/// One batched fetch of version originals for the winning semantic keys only.
-async fn fetch_version_raw_batch(
-    db: &SurrealHttp,
-    cfg: &Config,
-    keys: &[(String, String)],
-) -> Result<HashMap<(String, String), Vec<u8>>> {
-    let wanted: HashSet<(String, String)> = keys.iter().cloned().collect();
-    if wanted.is_empty() {
-        return Ok(HashMap::new());
-    }
-    // One indexed lookup per wanted version, all in one request: reading every original of the
-    // corpus to hydrate a page of hits took seconds on 25 000 documents.
-    let q: String = wanted
-        .iter()
-        .map(|(aid, ver)| {
-            format!(
-                "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version \
-                 WHERE corpus_id = {} AND archive_id = {} AND version_sha256 = {};",
-                json_string(&cfg.corpus_id),
-                json_string(aid),
-                json_string(ver),
-            )
-        })
-        .collect();
-    let rows = db.sql(&q).await?;
-    let mut out = HashMap::new();
-    for item in rows.iter().filter_map(|r| r.as_array()).flatten() {
-        {
-            let aid = item
-                .get("archive_id")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            let ver = item
-                .get("version_sha256")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            if !wanted.contains(&(aid.clone(), ver.clone())) {
-                continue;
-            }
-            let byte_len = item.get("byte_len").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
-            let raw = if let Some(b64) = item
-                .get("raw_b64")
-                .and_then(|v| v.as_str())
-                .filter(|s| !s.is_empty())
-            {
-                base64::Engine::decode(&base64::engine::general_purpose::STANDARD, b64)
-                    .context("decode raw_b64")?
-            } else if let Some(s) = item.get("raw_utf8").and_then(|v| v.as_str()) {
-                s.as_bytes().to_vec()
-            } else {
-                continue;
-            };
-            if byte_len != 0 && raw.len() != byte_len {
-                bail!(
-                    "byte_len mismatch for {}/{}: stored {} vs {}",
-                    aid,
-                    ver,
-                    byte_len,
-                    raw.len()
-                );
-            }
-            out.insert((aid, ver), raw);
-        }
-    }
-    Ok(out)
 }
 
 /// Current-version embeddings for the model, after the archive and language filters.

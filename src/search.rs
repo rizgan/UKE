@@ -17,7 +17,7 @@ use anyhow::{bail, Context, Result};
 use base64::Engine;
 use serde::Serialize;
 use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, Default)]
@@ -125,24 +125,30 @@ pub async fn search_paragraphs_ex(
         }
     };
 
-    let index = prep.bm25_index();
+    let index = &prep.index;
     let doc_roles = &prep.doc_roles;
     let doc_phrase_concepts = &prep.doc_phrase_concepts;
     let statement_by_id = &prep.statement_by_id;
     let doc_langs = &prep.doc_langs;
-    let raw_cache = &prep.raw_cache;
-    let row_by_id: HashMap<&str, (&CachedParagraphRow, &String)> = prep
-        .rows
-        .iter()
-        .map(|(id, row, ver)| (id.as_str(), (row, ver)))
-        .collect();
+    let mut row_by_id = HashMap::new();
     let mut candidates: Vec<RankCandidate> = Vec::new();
-    for doc in index.docs() {
-        let score = index.score_doc(doc, &query_terms);
-        let (row, _) = row_by_id
-            .get(doc.doc_id.as_str())
-            .copied()
-            .context("internal: doc_id missing")?;
+    let lexical = index
+        .matching_indices(&query_terms)
+        .into_iter()
+        .map(|i| (i, index.score_doc(&index.docs()[i], &query_terms)));
+    // Keep contextual speaker matches at zero only if no lexical score was found.
+    let speakers = query_intent
+        .speaker_keys
+        .iter()
+        .filter_map(|key| prep.speaker_postings.get(key))
+        .flatten()
+        .map(|&i| (i, 0.0));
+    for (i, score) in lexical.chain(speakers) {
+        let doc = &index.docs()[i];
+        let (_, row, ver) = &prep.rows[i];
+        if row_by_id.insert(doc.doc_id.as_str(), (row, ver)).is_some() {
+            continue;
+        }
         let role = doc_roles
             .get(&doc.doc_id)
             .copied()
@@ -198,6 +204,14 @@ pub async fn search_paragraphs_ex(
 
     let filtered_by_id: HashMap<&str, &RankCandidate> =
         filtered.iter().map(|c| (c.doc_id.as_str(), c)).collect();
+    let keys: Vec<_> = ranked_ids
+        .iter()
+        .map(|id| {
+            let (row, ver) = row_by_id[id.as_str()];
+            (row.archive_id.clone(), ver.clone())
+        })
+        .collect();
+    let raw_by_key = fetch_version_raw_batch(db, cfg, &keys).await?;
     let mut hits = Vec::new();
     for (rank, doc_id) in ranked_ids.iter().enumerate() {
         let score = score_by_id.get(doc_id).copied().unwrap_or(0.0);
@@ -205,9 +219,9 @@ pub async fn search_paragraphs_ex(
             .get(doc_id.as_str())
             .copied()
             .context("internal: doc_id missing")?;
-        let raw = raw_cache
-            .get(&row.archive_id)
-            .context("cached document bytes missing")?;
+        let raw = raw_by_key
+            .get(&keys[rank])
+            .context("document version bytes missing")?;
         let para_bytes = raw.get(row.byte_start..row.byte_end).unwrap_or(&[]);
         let text = slice_utf8(raw, row.byte_start, row.byte_end)?;
         let snippet = display_snippet(para_bytes, 240);
@@ -364,10 +378,6 @@ async fn build_preprocess_from_db(
     currents: &[(String, String)],
 ) -> Result<LexicalPreprocess> {
     let (raw_by_key, paras) = load_current_paragraphs_bulk(db, cfg, currents).await?;
-    let mut raw_by_archive: HashMap<String, Vec<u8>> = HashMap::new();
-    for ((archive_id, _version_sha256), raw) in &raw_by_key {
-        raw_by_archive.insert(archive_id.clone(), raw.clone());
-    }
     let mut para_inputs: Vec<(CachedParagraphRow, String, Vec<u8>)> = Vec::new();
     for p in paras {
         let Some(raw) = raw_by_key.get(&(p.archive_id.clone(), p.version_sha256.clone())) else {
@@ -388,7 +398,80 @@ async fn build_preprocess_from_db(
             para_bytes,
         ));
     }
-    build_preprocess(&para_inputs, &raw_by_archive, aliases, lang)
+    build_preprocess(&para_inputs, aliases, lang)
+}
+
+/// One batched fetch of version originals for the winning keys only.
+pub(crate) async fn fetch_version_raw_batch(
+    db: &SurrealHttp,
+    cfg: &Config,
+    keys: &[(String, String)],
+) -> Result<HashMap<(String, String), Vec<u8>>> {
+    let wanted: HashSet<(String, String)> = keys.iter().cloned().collect();
+    if wanted.is_empty() {
+        return Ok(HashMap::new());
+    }
+    // One indexed lookup per wanted version, all in one request: reading every original of the
+    // corpus to hydrate a page of hits took seconds on 25 000 documents.
+    let q: String = wanted
+        .iter()
+        .map(|(aid, ver)| {
+            format!(
+                "SELECT archive_id, version_sha256, raw_b64, raw_utf8, byte_len FROM doc_version \
+                 WHERE corpus_id = {} AND archive_id = {} AND version_sha256 = {};",
+                json_string(&cfg.corpus_id),
+                json_string(aid),
+                json_string(ver),
+            )
+        })
+        .collect();
+    let rows = db.sql(&q).await?;
+    decode_versions(&rows, |key| wanted.contains(key))
+}
+
+fn decode_versions(
+    rows: &[serde_json::Value],
+    wanted: impl Fn(&(String, String)) -> bool,
+) -> Result<HashMap<(String, String), Vec<u8>>> {
+    let mut out = HashMap::new();
+    for item in rows.iter().filter_map(|r| r.as_array()).flatten() {
+        let key = (
+            item["archive_id"].as_str().unwrap_or_default().to_owned(),
+            item["version_sha256"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+        );
+        if !wanted(&key) {
+            continue;
+        }
+        let (aid, ver) = key;
+        let byte_len = item.get("byte_len").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+        let raw = if let Some(b64) = item
+            .get("raw_b64")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            base64::engine::general_purpose::STANDARD
+                .decode(b64)
+                .context("decode raw_b64")?
+        } else if let Some(s) = item.get("raw_utf8").and_then(|v| v.as_str()) {
+            s.as_bytes().to_vec()
+        } else {
+            continue;
+        };
+        if byte_len != 0 && raw.len() != byte_len {
+            bail!(
+                "byte_len mismatch for {}/{}: stored {} vs {}",
+                aid,
+                ver,
+                byte_len,
+                raw.len()
+            );
+        }
+        out.insert((aid, ver), raw);
+    }
+    Ok(out)
 }
 
 struct BulkPara {
@@ -411,48 +494,7 @@ async fn load_current_paragraphs_bulk(
         json_string(&cfg.corpus_id),
     );
     let ver_rows = db.sql(&ver_q).await?;
-    let mut raw_by_key: HashMap<(String, String), Vec<u8>> = HashMap::new();
-    if let Some(arr) = ver_rows.first().and_then(|v| v.as_array()) {
-        for item in arr {
-            let aid = item
-                .get("archive_id")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            let ver = item
-                .get("version_sha256")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            if current_map.get(&aid) != Some(&ver) {
-                continue; // skip stale versions
-            }
-            let byte_len = item.get("byte_len").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
-            let raw = if let Some(b64) = item
-                .get("raw_b64")
-                .and_then(|v| v.as_str())
-                .filter(|s| !s.is_empty())
-            {
-                base64::engine::general_purpose::STANDARD
-                    .decode(b64)
-                    .context("decode raw_b64")?
-            } else if let Some(s) = item.get("raw_utf8").and_then(|v| v.as_str()) {
-                s.as_bytes().to_vec()
-            } else {
-                continue;
-            };
-            if byte_len != 0 && raw.len() != byte_len {
-                bail!(
-                    "byte_len mismatch for {}/{}: stored {} vs {}",
-                    aid,
-                    ver,
-                    byte_len,
-                    raw.len()
-                );
-            }
-            raw_by_key.insert((aid, ver), raw);
-        }
-    }
+    let raw_by_key = decode_versions(&ver_rows, |(aid, ver)| current_map.get(aid) == Some(ver))?;
 
     let para_q = format!(
         "SELECT archive_id, version_sha256, para_index, byte_start, byte_end FROM paragraph WHERE corpus_id = {} ORDER BY archive_id, para_index;",
@@ -599,6 +641,23 @@ mod tests {
         assert!(terms
             .iter()
             .any(|t| t.contains('س') || t == &normalize_token("سنجار")));
+    }
+
+    #[test]
+    fn version_batch_filters_stale_rows_and_checks_byte_lengths() {
+        let rows = [
+            serde_json::json!([{"archive_id":"a", "version_sha256":"old", "raw_utf8":"bad", "byte_len":5}]),
+            serde_json::json!([{"archive_id":"a", "version_sha256":"new", "raw_b64":"YWJj", "byte_len":3}]),
+            serde_json::json!([{"archive_id":"b", "version_sha256":"new", "raw_utf8":"def", "byte_len":3}]),
+        ];
+        let raw = decode_versions(&rows, |(_, ver)| ver == "new").unwrap();
+        assert_eq!(raw.len(), 2);
+        assert_eq!(raw[&("a".into(), "new".into())], b"abc");
+        assert_eq!(raw[&("b".into(), "new".into())], b"def");
+        assert!(decode_versions(&rows, |_| true)
+            .unwrap_err()
+            .to_string()
+            .contains("byte_len mismatch"));
     }
 
     #[test]
