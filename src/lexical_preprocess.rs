@@ -28,7 +28,7 @@ use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -396,25 +396,46 @@ pub fn cache_path_for_key(dir: &Path, key_hex: &str) -> PathBuf {
     dir.join(format!("{key_hex}.json"))
 }
 
+// V1 had no scope in its filename. Check the first two serialized fields only,
+// without reading the potentially hundreds of megabytes of document data.
+fn is_v1_snapshot(path: &Path) -> bool {
+    let Ok(file) = fs::File::open(path) else {
+        return false;
+    };
+    let mut header = Vec::new();
+    if file.take(256).read_to_end(&mut header).is_err() {
+        return false;
+    }
+    if let Some((end, _)) = header
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| **b == b',')
+        .nth(1)
+    {
+        header.truncate(end);
+        header.push(b'}');
+    }
+    serde_json::from_slice::<serde_json::Value>(&header)
+        .is_ok_and(|v| v["magic"] == CACHE_FILE_MAGIC && v["algo_version"] == 1)
+}
+
 fn prune_snapshots(dir: &Path, key: &LexicalCacheKeyParts, current: &Path) {
-    // V1 filenames were opaque. Only the exact previous view can be identified safely.
-    let _ = fs::remove_file(cache_path_for_key(dir, &key.digest(1)));
     let prefix = format!("{}-", key.scope());
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
     for entry in entries.flatten() {
         let name = entry.file_name();
-        let Some(digest) = name
-            .to_str()
-            .and_then(|s| s.strip_prefix(&prefix))
-            .and_then(|s| s.strip_suffix(".json"))
-        else {
+        let Some(stem) = name.to_str().and_then(|s| s.strip_suffix(".json")) else {
             continue;
         };
+        let scoped = stem.strip_prefix(&prefix);
+        let digest = scoped.unwrap_or(stem);
         if digest.len() == 64
             && digest.bytes().all(|b| b.is_ascii_hexdigit())
             && entry.path() != current
+            && entry.file_type().is_ok_and(|t| t.is_file())
+            && (scoped.is_some() || is_v1_snapshot(&entry.path()))
         {
             let _ = fs::remove_file(entry.path());
         }
@@ -718,14 +739,17 @@ variants = ["سنجار", "Синджар", "Sinjar"]
     }
 
     #[test]
-    fn replacement_prunes_only_snapshots_of_the_same_database_and_corpus() {
+    fn replacement_prunes_same_scope_and_obsolete_v1_snapshots() {
         let dir = std::env::temp_dir().join(format!("uke-prune-{}", uuid::Uuid::new_v4()));
         let mut cfg = sample_cfg();
         let prep = build_preprocess(&[], &invented_aliases(), "all").unwrap();
         let key = make_key(&cfg, "all", None, &[], "current");
         let old = store_snapshot(&dir, &make_key(&cfg, "ru", None, &[], "old"), &prep).unwrap();
         let legacy = cache_path_for_key(&dir, &key.digest(1));
-        fs::write(&legacy, b"legacy").unwrap();
+        let other_view = make_key(&cfg, "ar", Some("previous"), &[], "older-aliases");
+        let legacy_other = cache_path_for_key(&dir, &other_view.digest(1));
+        let unrelated = cache_path_for_key(&dir, &"a".repeat(64));
+        let newer = cache_path_for_key(&dir, &"b".repeat(64));
         let lock = old.with_extension("lock");
         fs::write(&lock, b"").unwrap();
         cfg.corpus_id.push('2');
@@ -736,8 +760,21 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         let other_db =
             store_snapshot(&dir, &make_key(&cfg, "all", None, &[], "current"), &prep).unwrap();
         assert!(old.exists());
+        for path in [&legacy, &legacy_other] {
+            let mut file = prep.to_snapshot_file(path.file_stem().unwrap().to_str().unwrap());
+            file.algo_version = 1;
+            file.doc_langs.push(("x".repeat(512), "ar".into()));
+            fs::write(path, serde_json::to_vec(&file).unwrap()).unwrap();
+        }
+        fs::write(&unrelated, br#"{"magic":"other","algo_version":1}"#).unwrap();
+        fs::write(
+            &newer,
+            serde_json::to_vec(&prep.to_snapshot_file("newer")).unwrap(),
+        )
+        .unwrap();
         let current = store_snapshot(&dir, &key, &prep).unwrap();
-        assert!(!old.exists() && !legacy.exists());
+        assert!(!old.exists() && !legacy.exists() && !legacy_other.exists());
+        assert!(unrelated.exists() && newer.exists());
         assert!(current.exists() && lock.exists() && other_db.exists() && other_corpus.exists());
         fs::remove_dir_all(dir).unwrap();
     }

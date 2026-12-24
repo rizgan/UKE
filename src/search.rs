@@ -11,7 +11,7 @@ use crate::rank::{
     diversify_rank, document_concepts, filter_structural_when_body_exists, query_concepts,
     RankCandidate,
 };
-use crate::statement_retrieval::{parse_query_intent, StatementAnalysis};
+use crate::statement_retrieval::{parse_query_intent, QueryIntent, StatementAnalysis};
 use crate::surreal::{json_string, SurrealHttp};
 use anyhow::{bail, Context, Result};
 use base64::Engine;
@@ -125,76 +125,15 @@ pub async fn search_paragraphs_ex(
         }
     };
 
-    let index = &prep.index;
-    let doc_roles = &prep.doc_roles;
-    let doc_phrase_concepts = &prep.doc_phrase_concepts;
-    let statement_by_id = &prep.statement_by_id;
     let doc_langs = &prep.doc_langs;
-    let mut row_by_id = HashMap::new();
-    let mut candidates: Vec<RankCandidate> = Vec::new();
-    let lexical = index
-        .matching_indices(&query_terms)
-        .into_iter()
-        .map(|i| (i, index.score_doc(&index.docs()[i], &query_terms)));
-    // Keep contextual speaker matches at zero only if no lexical score was found.
-    let speakers = query_intent
-        .speaker_keys
-        .iter()
-        .filter_map(|key| prep.speaker_postings.get(key))
-        .flatten()
-        .map(|&i| (i, 0.0));
-    for (i, score) in lexical.chain(speakers) {
-        let doc = &index.docs()[i];
-        let (_, row, ver) = &prep.rows[i];
-        if row_by_id.insert(doc.doc_id.as_str(), (row, ver)).is_some() {
-            continue;
-        }
-        let role = doc_roles
-            .get(&doc.doc_id)
-            .copied()
-            .unwrap_or(ParagraphRole::Body);
-        let phrases = doc_phrase_concepts
-            .get(&doc.doc_id)
-            .cloned()
-            .unwrap_or_default();
-        let concepts = document_concepts(doc, &phrases);
-        let statement = statement_by_id
-            .get(&doc.doc_id)
-            .cloned()
-            .unwrap_or_default();
-        let strong_evidence = raw_query_tokens.iter().any(|t| {
-            t.chars().any(|c| c.is_ascii_digit())
-                && doc.term_freqs.get(t).copied().unwrap_or(0.0) > 0.0
-        });
-        if !should_keep_candidate(score, &statement, &query_intent) {
-            continue;
-        }
-        let statement_slate = statement.retrieval_slate(&query_intent);
-        let rank_score = score;
-        candidates.push(RankCandidate {
-            doc_id: doc.doc_id.clone(),
-            archive_id: row.archive_id.clone(),
-            bm25: score,
-            rank_score,
-            statement_slate,
-            matched_term_count: index.matched_query_terms(doc, &query_terms),
-            concepts,
-            role,
-            substantive_body: doc.substantive_body,
-            strong_evidence,
-            statement,
-        });
-    }
-
-    candidates.sort_by(|a, b| {
-        b.statement_slate
-            .cmp(&a.statement_slate)
-            .then_with(|| b.bm25.partial_cmp(&a.bm25).unwrap_or(Ordering::Equal))
-            .then_with(|| b.matched_term_count.cmp(&a.matched_term_count))
-            .then_with(|| a.doc_id.cmp(&b.doc_id))
-    });
-
-    let filtered = filter_structural_when_body_exists(candidates);
+    let scores = posting_scores(&prep, &query_terms, &query_intent);
+    let (filtered, row_by_id) = select_candidates(
+        &prep,
+        &raw_query_tokens,
+        &query_terms,
+        &query_intent,
+        scores,
+    );
     let ranked_ids = diversify_rank(&filtered, limit, concept_keys.len().max(1));
 
     let score_by_id: HashMap<String, f64> = filtered
@@ -320,6 +259,96 @@ fn prepare_query_terms(raw_tokens: &[String], aliases: &AliasIndex, _lang: &str)
         return Vec::new();
     }
     aliases.expand_query_tokens(&norms)
+}
+
+fn posting_scores<'a>(
+    prep: &'a LexicalPreprocess,
+    query_terms: &'a [String],
+    query_intent: &'a QueryIntent,
+) -> impl Iterator<Item = (usize, f64)> + 'a {
+    let index = &prep.index;
+    let lexical = index
+        .matching_indices(query_terms)
+        .into_iter()
+        .map(move |i| (i, index.score_doc(&index.docs()[i], query_terms)));
+    // Keep contextual speaker matches at zero only if no lexical score was found.
+    let speakers = query_intent
+        .speaker_keys
+        .iter()
+        .filter_map(|key| prep.speaker_postings.get(key))
+        .flatten()
+        .map(|&i| (i, 0.0));
+    lexical.chain(speakers)
+}
+
+type CandidateRows<'a> = HashMap<&'a str, (&'a CachedParagraphRow, &'a String)>;
+
+fn select_candidates<'a>(
+    prep: &'a LexicalPreprocess,
+    raw_query_tokens: &[String],
+    query_terms: &[String],
+    query_intent: &QueryIntent,
+    scores: impl Iterator<Item = (usize, f64)>,
+) -> (Vec<RankCandidate>, CandidateRows<'a>) {
+    let index = &prep.index;
+    let doc_roles = &prep.doc_roles;
+    let doc_phrase_concepts = &prep.doc_phrase_concepts;
+    let statement_by_id = &prep.statement_by_id;
+    let mut row_by_id = HashMap::new();
+    let mut candidates: Vec<RankCandidate> = Vec::new();
+    for (i, score) in scores {
+        let doc = &index.docs()[i];
+        let (_, row, ver) = &prep.rows[i];
+        if row_by_id.insert(doc.doc_id.as_str(), (row, ver)).is_some() {
+            continue;
+        }
+        let role = doc_roles
+            .get(&doc.doc_id)
+            .copied()
+            .unwrap_or(ParagraphRole::Body);
+        let phrases = doc_phrase_concepts
+            .get(&doc.doc_id)
+            .cloned()
+            .unwrap_or_default();
+        let concepts = document_concepts(doc, &phrases);
+        let statement = statement_by_id
+            .get(&doc.doc_id)
+            .cloned()
+            .unwrap_or_default();
+        let strong_evidence = raw_query_tokens.iter().any(|t| {
+            t.chars().any(|c| c.is_ascii_digit())
+                && doc.term_freqs.get(t).copied().unwrap_or(0.0) > 0.0
+        });
+        if !should_keep_candidate(score, &statement, query_intent) {
+            continue;
+        }
+        let statement_slate = statement.retrieval_slate(query_intent);
+        let rank_score = score;
+        candidates.push(RankCandidate {
+            doc_id: doc.doc_id.clone(),
+            archive_id: row.archive_id.clone(),
+            bm25: score,
+            rank_score,
+            statement_slate,
+            matched_term_count: index.matched_query_terms(doc, query_terms),
+            concepts,
+            role,
+            substantive_body: doc.substantive_body,
+            strong_evidence,
+            statement,
+        });
+    }
+
+    candidates.sort_by(|a, b| {
+        b.statement_slate
+            .cmp(&a.statement_slate)
+            .then_with(|| b.bm25.partial_cmp(&a.bm25).unwrap_or(Ordering::Equal))
+            .then_with(|| b.matched_term_count.cmp(&a.matched_term_count))
+            .then_with(|| a.doc_id.cmp(&b.doc_id))
+    });
+
+    let filtered = filter_structural_when_body_exists(candidates);
+    (filtered, row_by_id)
 }
 
 fn should_keep_candidate(
@@ -673,6 +702,92 @@ mod tests {
         assert!(text.contains("100 منزل"));
         let round = &raw[para.byte_start..para.byte_end];
         assert_eq!(round, text.as_bytes());
+    }
+
+    #[test]
+    fn postings_and_inherited_speakers_rank_exactly_like_a_full_scan() {
+        let aliases = AliasIndex::from_toml(
+            r#"
+[[phrase_group]]
+id = "amira_haddad"
+variants = ["أميرة حداد", "Амира Хаддад"]
+"#,
+        )
+        .unwrap();
+        let paragraphs = [
+            ("a", 0, "قالت أميرة حداد إن الطريق مفتوح."),
+            ("a", 1, "ودعت إلى فتح ممر آمن فوراً."),
+            ("b", 0, "قالت أميرة حداد إن الطريق مفتوح."),
+            ("c", 0, "هذا نص آخر عن المدرسة."),
+        ]
+        .map(|(archive, para_index, text)| {
+            (
+                CachedParagraphRow {
+                    archive_id: archive.into(),
+                    para_index,
+                    byte_start: 0,
+                    byte_end: text.len(),
+                },
+                "version".into(),
+                text.as_bytes().to_vec(),
+            )
+        });
+        let prep = build_preprocess(&paragraphs, &aliases, "all").unwrap();
+        let query = "أميرة حداد";
+        let tokens = tokenize(query);
+        let terms = prepare_query_terms(&tokens, &aliases, "all");
+        let intent = parse_query_intent(query, &aliases);
+        let concepts = query_concepts(&terms, &tokens).len().max(1);
+        assert_eq!(
+            prep.statement_by_id["a:1"]
+                .attribution
+                .as_ref()
+                .unwrap()
+                .basis,
+            "inherited"
+        );
+        assert_eq!(
+            prep.index
+                .matched_query_terms(&prep.index.docs()[1], &terms),
+            0
+        );
+
+        let full = prep
+            .index
+            .docs()
+            .iter()
+            .enumerate()
+            .map(|(i, doc)| (i, prep.index.score_doc(doc, &terms)));
+        let (expected, _) = select_candidates(&prep, &tokens, &terms, &intent, full);
+        let (actual, _) = select_candidates(
+            &prep,
+            &tokens,
+            &terms,
+            &intent,
+            posting_scores(&prep, &terms, &intent),
+        );
+        let ranked = |candidates: &[RankCandidate]| {
+            diversify_rank(candidates, 10, concepts)
+                .into_iter()
+                .map(|id| {
+                    let score = candidates
+                        .iter()
+                        .find(|c| c.doc_id == id)
+                        .unwrap()
+                        .rank_score;
+                    (id, score)
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(actual.len(), 3);
+        let hits = ranked(&actual);
+        assert_eq!(hits, ranked(&expected));
+        assert_eq!(hits.len(), 3);
+        assert!(hits.contains(&("a:1".into(), 0.0)));
+        let tied: Vec<_> = hits.iter().filter(|(_, score)| *score > 0.0).collect();
+        assert_eq!(tied[0].0, "a:0");
+        assert_eq!(tied[1].0, "b:0");
+        assert_eq!(tied[0].1, tied[1].1);
     }
 
     #[test]
