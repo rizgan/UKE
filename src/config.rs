@@ -21,6 +21,21 @@ pub struct Config {
     pub embed_dims: usize,
 }
 
+pub struct RerankConfig {
+    pub base_url: String,
+    pub model: String,
+}
+
+impl RerankConfig {
+    pub fn from_env() -> Self {
+        Self {
+            base_url: env_var("UKE_RERANK_BASE_URL")
+                .unwrap_or_else(|| "http://127.0.0.1:8889/v1".into()),
+            model: env_var("UKE_RERANK_MODEL").unwrap_or_else(|| "bge-reranker-v2-m3".into()),
+        }
+    }
+}
+
 impl Config {
     pub fn load() -> Result<Self> {
         dotenv_optional();

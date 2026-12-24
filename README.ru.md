@@ -60,6 +60,8 @@ cargo run -- import
 | `UKE_EMBED_MODEL` | `bge-m3` |
 | `UKE_EMBED_MODEL_SHA256` | fingerprint модели (обязателен для durable ключей) |
 | `UKE_EMBED_DIMS` | `1024` |
+| `UKE_RERANK_BASE_URL` | Адрес llama-server с `--pooling rank`, по умолчанию `http://127.0.0.1:8889/v1` |
+| `UKE_RERANK_MODEL` | По умолчанию `bge-reranker-v2-m3` |
 | `UKE_SOURCE_LINKS_PATH` / `UKE_EVENTS_PATH` | curated TOML этапа 5 |
 
 ## Allowlist (archive_id)
@@ -249,6 +251,8 @@ cargo run -- entities-split --mention men_<id> --new
 
 Эмбеддинги: локальный OpenAI-compatible endpoint `:28743`, модель `bge-m3`, **1024** dim, fingerprint `UKE_EMBED_MODEL_SHA256`. Ключ записи: `corpus + version + span + model_id + model_sha256` (+ `text_sha256` для resume). Индексация пакетная, только **текущие** версии allowlist (8 архивов; stage 7 — отдельный манифест). Ошибки модели **не маскируются** нулевыми векторами.
 
+Во всех режимах `--rerank` отправляет запрос и первые 2000 символов очищенного текста каждого абзаца локальной модели. Параметр `--rerank-pool N` задаёт число кандидатов (по умолчанию 50). Результаты сортируются по убыванию `rerank_score` с сохранением исходного порядка при равных оценках. Если сервис недоступен или вернул некорректный ответ, поиск завершается с ошибкой.
+
 Поиск: `--mode lexical|semantic|hybrid` (по умолчанию `lexical` = этап 2). Hybrid — прозрачный RRF (`fusion=rrf`, lex/sem ranks+scores). Фильтр языка: `--lang` / `--language`. Semantic/hybrid читают `embedding_span` **одним** bulk SELECT (без per-doc roundtrip). Цитаты: `quote-open` по `quote_uri` из выдачи.
 
 Evidence: typed `source_link` (`cites` / `reprints` / `derives_from` / `independent_unknown`) и `event_fact` с датой **события** и датой **статьи** как в тексте, статусом `proposed|completed|reported`. `perspectives` не считает reprint/cite независимым свидетелем. Курация: `evidence/*.toml`. **Поставляемые шаблоны пусты намеренно** — не подразумевают предзаполненных событий; строки добавляются только после grounded-курации.
@@ -261,6 +265,7 @@ cargo run -- index --archive 99593 --batch-size 16
 cargo run -- search "إعادة النازحين" --mode lexical --limit 5
 cargo run -- search "return of displaced to Sinjar" --mode semantic --language ar --json
 cargo run -- search "100 منزل" --mode hybrid --json
+cargo run -- search "100 منزل" --mode hybrid --rerank --rerank-pool 50 --limit 5 --json
 cargo run -- quote-open "uke://quote/..." --context "<context из hit>"
 cargo run -- source-links-load
 cargo run -- events-load

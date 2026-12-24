@@ -24,6 +24,7 @@ mod normalize;
 mod paragraph;
 mod quote;
 mod rank;
+mod rerank;
 mod schema;
 mod search;
 mod statement_retrieval;
@@ -130,6 +131,12 @@ enum Commands {
         query: String,
         #[arg(long, default_value = "5")]
         limit: usize,
+        /// Reorder candidates using the configured cross-encoder.
+        #[arg(long)]
+        rerank: bool,
+        /// Maximum number of candidates to score with --rerank.
+        #[arg(long, default_value_t = 50)]
+        rerank_pool: usize,
         /// Фильтр archive_id (doc_current membership).
         #[arg(long, alias = "source")]
         archive: Option<String>,
@@ -677,6 +684,8 @@ async fn main() -> Result<()> {
         Commands::SmokeTest => cmd_smoke_test().await,
         Commands::Search {
             query,
+            rerank,
+            rerank_pool,
             limit,
             archive,
             lang,
@@ -716,6 +725,7 @@ async fn main() -> Result<()> {
                 mode,
                 embed_client.as_ref(),
                 &cfg.embed_model_sha256,
+                rerank.then_some(rerank_pool),
                 json,
             )
             .await?;
