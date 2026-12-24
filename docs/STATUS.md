@@ -2,6 +2,15 @@
 
 Update this file when a meaningful step is finished. Newest first.
 
+## 2026-12-25 — first book section from the bahzani.net corpus
+
+- Database `ezidi_book`, corpus `ezidi-archive` (25 617 Arabic articles from `website2md/archive`), BGE-M3 on
+  `:8888`, reranker on `:8889`. Book chapter `ch7` holds section 7.1 (19 sentences, 32 verified quotes); readable
+  copy `C:\Users\Dell\Documents\Езиды\Глава_7_1_Кастовая_система.md`; build script `tmp/ezidi/section_7_1.py`.
+- Fixed: free text sent over JSON-RPC as base64 (`a45e626`); `index --manifest` (`7c993b3`).
+- Open: lexical/hybrid search does not finish on the full corpus; document 15829 fails import (HTTP 413).
+  See `docs/ROADMAP.md`.
+
 ## 2026-12-24 — clean environment, ADeveloper, accuracy roadmap
 
 - `2bd63e7`: `beautifulsoup4` and `tiktoken` added to `requirements-lock.txt` (imported by `uke_wikipedia` and
