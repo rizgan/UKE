@@ -190,21 +190,6 @@ impl AliasIndex {
         out
     }
 
-    /// Boundary-aware phrase keys (`pg:…`) present as consecutive normalized token spans.
-    fn token_sequence_matches(&self, window: &[String], seq: &[String]) -> bool {
-        if window.len() != seq.len() {
-            return false;
-        }
-        window
-            .iter()
-            .zip(seq.iter())
-            .all(|(doc_t, alias_t)| {
-                doc_t == alias_t
-                    || match_surface_forms(doc_t).iter().any(|f| f == alias_t)
-                    || cyrillic_spelling_match(doc_t, alias_t)
-            })
-    }
-
     pub fn phrase_keys_in_tokens(&self, tokens: &[String]) -> Vec<String> {
         let mut found = Vec::new();
         for m in self.phrase_matches_in_tokens(tokens) {
@@ -219,22 +204,29 @@ impl AliasIndex {
         if self.phrases.is_empty() || tokens.is_empty() {
             return Vec::new();
         }
+        // Surface forms are computed once per token, not once per compared phrase: this loop
+        // runs for every paragraph of the corpus when the lexical index is built.
+        let forms: Vec<Vec<String>> = tokens.iter().map(|t| match_surface_forms(t)).collect();
+        let token_matches = |j: usize, alias_t: &String| {
+            tokens[j] == *alias_t
+                || forms[j].contains(alias_t)
+                || cyrillic_spelling_match(&tokens[j], alias_t)
+        };
         let mut found = Vec::new();
         for i in 0..tokens.len() {
             let max_l = self.max_phrase_len.min(tokens.len() - i);
             for len in (2..=max_l).rev() {
-                let window = &tokens[i..i + len];
                 for phrase in &self.phrases {
-                    if phrase
-                        .sequences
-                        .iter()
-                        .any(|seq| self.token_sequence_matches(window, seq))
-                    {
+                    let matched = phrase.sequences.iter().any(|seq| {
+                        seq.len() == len
+                            && seq.iter().enumerate().all(|(k, alias_t)| token_matches(i + k, alias_t))
+                    });
+                    if matched {
                         found.push(PhraseMatch {
                             key: phrase.key.clone(),
                             start: i,
                             end: i + len,
-                            tokens: window.to_vec(),
+                            tokens: tokens[i..i + len].to_vec(),
                         });
                         break;
                     }

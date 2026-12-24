@@ -4,6 +4,18 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 #[cfg(test)]
 use std::cmp::Ordering;
+use std::sync::LazyLock;
+
+/// Cue words normalized once; they are compared with every token of every paragraph.
+static REPORTING_CUES_NORMALIZED: LazyLock<Vec<String>> =
+    LazyLock::new(|| REPORTING_CUES.iter().map(|c| normalize_token(c.token)).collect());
+
+static CONTENT_CUES_NORMALIZED: LazyLock<Vec<(&'static str, Vec<String>)>> = LazyLock::new(|| {
+    CONTENT_CUES
+        .iter()
+        .map(|(label, cues)| (*label, cues.iter().map(|c| normalize_token(c)).collect()))
+        .collect()
+});
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AttributionSignal {
@@ -566,7 +578,11 @@ fn cue_supports_inherited_subject(
 }
 
 fn attribution_cue_at(tokens: &[String], idx: usize, mentions: &[PersonMention]) -> Option<CueMatch> {
-    if let Some(cue) = REPORTING_CUES.iter().find(|c| token_matches_cue(&tokens[idx], c.token)) {
+    let reporting = REPORTING_CUES_NORMALIZED
+        .iter()
+        .position(|cue| token_matches_cue(&tokens[idx], cue))
+        .map(|i| &REPORTING_CUES[i]);
+    if let Some(cue) = reporting {
         return Some(CueMatch {
             text: tokens[idx].clone(),
             label: cue.label,
@@ -659,7 +675,6 @@ fn perspective_cue_at(tokens: &[String], idx: usize, mentions: &[PersonMention])
 }
 
 fn token_matches_cue(token: &str, cue: &str) -> bool {
-    let cue = normalize_token(cue);
     token == cue
         || token
             .strip_prefix('و')
@@ -889,11 +904,12 @@ fn content_intent_families(labels: &[String]) -> Vec<String> {
 
 fn classify_content_labels(tokens: &[String]) -> Vec<String> {
     let mut labels = Vec::new();
-    for (label, cues) in CONTENT_CUES {
+    let forms: Vec<Vec<String>> = tokens.iter().map(|t| content_match_forms(t)).collect();
+    for (label, cues) in CONTENT_CUES_NORMALIZED.iter() {
         let matched = if *label == "condition" {
             tokens.iter().any(|t| cue_matches_condition_token(t))
         } else {
-            tokens.iter().any(|t| cue_matches_token(t, cues))
+            forms.iter().any(|f| cue_matches_forms(f, cues))
         };
         if matched {
             labels.push((*label).to_string());
@@ -910,14 +926,9 @@ fn cue_matches_condition_token(token: &str) -> bool {
         || normalized.contains("услов")
 }
 
-fn cue_matches_token(token: &str, cues: &[&str]) -> bool {
-    let forms = content_match_forms(token);
-    cues.iter().any(|cue| {
-        let cue_norm = normalize_token(cue);
-        forms
-            .iter()
-            .any(|form| form == &cue_norm || form.starts_with(&cue_norm))
-    })
+fn cue_matches_forms(forms: &[String], cues: &[String]) -> bool {
+    cues.iter()
+        .any(|cue| forms.iter().any(|form| form.starts_with(cue.as_str())))
 }
 
 fn content_match_forms(token: &str) -> Vec<String> {
