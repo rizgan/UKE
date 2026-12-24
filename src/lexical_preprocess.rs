@@ -113,12 +113,17 @@ impl LexicalCacheKeyParts {
         format!("{}-{}", self.scope(), self.digest(self.algo_version))
     }
 
+    /// One snapshot is kept per scope: a database, corpus and view (language and archive
+    /// filters), so switching between `--lang` values does not rebuild every time.
     fn scope(&self) -> String {
+        let archive = self.archive_filter.clone().unwrap_or_default();
         let identity = [
             &self.surreal_url,
             &self.surreal_ns,
             &self.surreal_db,
             &self.corpus_id,
+            &self.lang_filter,
+            &archive,
         ];
         sha256_hex(&serde_json::to_vec(&identity).expect("serialize cache identity"))
     }
@@ -739,12 +744,14 @@ variants = ["سنجار", "Синджар", "Sinjar"]
     }
 
     #[test]
-    fn replacement_prunes_same_scope_and_obsolete_v1_snapshots() {
+    fn replacement_prunes_same_view_and_obsolete_v1_snapshots() {
         let dir = std::env::temp_dir().join(format!("uke-prune-{}", uuid::Uuid::new_v4()));
         let mut cfg = sample_cfg();
         let prep = build_preprocess(&[], &invented_aliases(), "all").unwrap();
         let key = make_key(&cfg, "all", None, &[], "current");
-        let old = store_snapshot(&dir, &make_key(&cfg, "ru", None, &[], "old"), &prep).unwrap();
+        let old = store_snapshot(&dir, &make_key(&cfg, "all", None, &[], "old"), &prep).unwrap();
+        let other_lang =
+            store_snapshot(&dir, &make_key(&cfg, "ru", None, &[], "old"), &prep).unwrap();
         let legacy = cache_path_for_key(&dir, &key.digest(1));
         let other_view = make_key(&cfg, "ar", Some("previous"), &[], "older-aliases");
         let legacy_other = cache_path_for_key(&dir, &other_view.digest(1));
@@ -776,6 +783,7 @@ variants = ["سنجار", "Синджар", "Sinjar"]
         assert!(!old.exists() && !legacy.exists() && !legacy_other.exists());
         assert!(unrelated.exists() && newer.exists());
         assert!(current.exists() && lock.exists() && other_db.exists() && other_corpus.exists());
+        assert!(other_lang.exists(), "another view keeps its snapshot");
         fs::remove_dir_all(dir).unwrap();
     }
 
