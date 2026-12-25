@@ -38,7 +38,9 @@ Search defaults to lexical mode. Replace `your search terms` with words from you
 
 For semantic or hybrid search, configure a running OpenAI-compatible BGE-M3 endpoint using [the example environment settings](.env.example). The endpoint must return a matching model ID and 1,024-dimensional vectors. Set `UKE_EMBED_MODEL_SHA256` to the deployed model's fingerprint, run `cargo run -- index`, and use the same embedding settings when searching with `--mode hybrid` or `--mode semantic`.
 
-Add `--collapse-reprints` in any search mode to keep the highest-ranked copy of each paragraph after optional reranking. UKE compares full paragraphs using lexical normalization, ignoring punctuation and extra whitespace. Text output shows `reprints: N` under a repeated hit. JSON lists the other copies in rank order as `reprints` entries with `archive_id` and `quote_uri`. The flag is off by default.
+Add `--collapse-reprints` in any search mode to group exact and near-identical copies after optional reranking. Each hit joins the first matching hit kept in rank order. UKE compares nonempty sequences of normalized words, treating `3` and `٣` alike and leaving number words unchanged. Exact matches qualify at any length. When both paragraphs have at least 8 tokens, they also match if at least 70% of the distinct three-word sequences found in either paragraph occur in both.
+
+Text output shows `reprints: N` under a repeated hit. JSON lists the other copies in rank order as `reprints` entries with `archive_id` and `quote_uri`. The flag is off by default.
 
 Add `--rerank` to lexical, semantic or hybrid search to score the first `--rerank-pool N` hits (default 50) with a cross-encoder. For example, run `cargo run -- search "terms" --mode hybrid --rerank --rerank-pool 30 --limit 5 --json`. The output keeps the original scores and quote URIs, adds `rerank_score` and updates ranks. Ties keep retrieval order. A pool smaller than the limit caps the number of results.
 

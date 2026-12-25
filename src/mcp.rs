@@ -45,7 +45,7 @@ pub fn tool_defs() -> Value {
                     "query": {"type": "string", "description": "Search query (AR/RU)."},
                     "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 5},
                     "mode": {"type": "string", "enum": ["lexical", "semantic", "hybrid"], "default": "lexical"},
-                    "collapse_reprints": {"type": "boolean", "default": false, "description": "Group matching normalized paragraphs after ranking. Return other citations in reprints."},
+                    "collapse_reprints": {"type": "boolean", "default": false, "description": "Group exact and near-identical paragraphs after ranking. Return other citations in reprints."},
                     "rerank": {"type": "boolean", "default": false, "description": "Rescore hits in any mode before selecting reader passages. Adds rerank_score to hits. Unavailable for multi_hop."},
                     "rerank_pool": {"type": "integer", "minimum": 1, "maximum": MAX_RERANK_POOL, "default": DEFAULT_RERANK_POOL, "description": "Maximum candidates to score before applying limit when rerank is true."},
                     "language": {"type": "string", "enum": ["all", "ar", "ru"], "default": "all"},
