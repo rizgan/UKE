@@ -35,13 +35,13 @@ import shutil
 import random
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 from uke_reader.book_prompt import judge_prompt
+from uke_reader.codex_cli import check_passages
 
 # BOOK_EVAL_SET: another question set with the same layout, e.g. eval/book_independent.
 SET = ROOT / os.environ.get("BOOK_EVAL_SET", "eval/book")
@@ -147,12 +147,8 @@ def ask_judge(cli: str, prompt: str) -> str:
         out = subprocess.run(["claude", "-p", "--model", JUDGE_MODEL], input=prompt.encode("utf-8"),
                              capture_output=True, timeout=600)
         return out.stdout.decode("utf-8", "replace")
-    # codex: another vendor, used as a second judge to measure agreement.
-    with tempfile.TemporaryDirectory() as tmp:
-        last = Path(tmp) / "last.txt"
-        subprocess.run([shutil.which("codex") or "codex", "exec", "-s", "read-only", "--skip-git-repo-check", "-C", tmp,
-                        "-o", str(last), "-"], input=prompt.encode("utf-8"), capture_output=True, timeout=900)
-        return last.read_text(encoding="utf-8") if last.exists() else ""
+    # codex: another vendor; the same call as `python -m uke_reader check`.
+    return check_passages(prompt)
 
 
 def judge_batch(question: str, batch: list[tuple[str, str]], cli: str = "claude") -> dict[str, int]:

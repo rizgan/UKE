@@ -19,7 +19,11 @@ def search(question, top, database):
 
 
 def parse_labels(reply: str, count: int) -> list[int]:
-    rows = json.loads(reply)
+    # The JSON array may come with a sentence or code fences around it.
+    start, end = reply.find("["), reply.rfind("]")
+    if start < 0 or end < start:
+        raise ValueError("no JSON array in the reply")
+    rows = json.loads(reply[start:end + 1])
     if not isinstance(rows, list) or len(rows) != count:
         raise ValueError("expected one label per hit")
     labels = []

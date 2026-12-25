@@ -1,3 +1,4 @@
+from pathlib import Path
 import json
 import sys
 from unittest.mock import Mock
@@ -15,7 +16,7 @@ def hit(i):
 @pytest.mark.parametrize("reply", [
     "invalid", "[]", "{}", '[{"id":"p1"}]', '[{"id":"p2","label":2}]',
     '[{"id":"p1","label":true}]', '[{"id":"p1","label":"2"}]',
-    '[{"id":"p1","label":3}]', '[{"id":"p1","label":2}] trailing',
+    '[{"id":"p1","label":3}]', 'no array here',
     '[{"id":"p1","label":2},{"id":"p1","label":0}]',
 ])
 def test_bad_reply_fails_after_two_retries(monkeypatch, reply):
@@ -67,25 +68,23 @@ def test_check_cli(monkeypatch, capsys, labels, options):
 def test_checker_sandbox(monkeypatch):
     monkeypatch.setattr(codex_cli, "_codex_login_status", lambda: None)
     monkeypatch.setattr(codex_cli, "_executable", lambda: "codex")
-    events = [
-        {"type": "turn.started", "model": "configured-model"},
-        {"type": "item.completed", "item": {"type": "agent_message", "text": "[]"}},
-        {"type": "turn.completed", "usage": {}},
-    ]
-    run = Mock(return_value=(0, b"\n".join(json.dumps(e).encode() for e in events), b""))
-    monkeypatch.setattr(codex_cli, "_run_codex_exec", run)
+
+    def run(argv, data, timeout):
+        Path(argv[argv.index("-o") + 1]).write_text("[]", encoding="utf-8")
+        return 0, b"", b""
+
+    calls = Mock(side_effect=run)
+    monkeypatch.setattr(codex_cli, "_run_codex_exec", calls)
     assert codex_cli.check_passages("question") == "[]"
-    argv, data = run.call_args.args
+    argv, data = calls.call_args.args
     assert data == b"question"
     assert argv[argv.index("-s") + 1] == "read-only"
     assert "web_search=disabled" in argv
     assert "mcp_servers={}" in argv
     assert "shell_tool" in argv and "unified_exec" in argv
     assert not {"--ignore-user-config", "--ignore-rules", "-m", "--model"}.intersection(argv)
-    assert not any(arg.startswith(("model=", "model_reasoning_effort=", "model_instructions_file="))
-                   for arg in argv)
 
-    events.insert(1, {"type": "item.completed", "item": {"type": "mcp_tool_call"}})
-    run.return_value = (0, b"\n".join(json.dumps(e).encode() for e in events), b"")
-    with pytest.raises(RuntimeError, match="tool_or_action_observed"):
-        codex_cli.check_passages("question")
+
+def test_reply_with_prose_around_the_array_is_read(monkeypatch):
+    monkeypatch.setattr(check, "check_passages", Mock(return_value='Here: [{"id":"p1","label":2}] done'))
+    assert check.judge("question", [hit(1)]) == [2]

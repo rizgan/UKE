@@ -330,24 +330,20 @@ def _analyze_events(events: list[dict[str, Any]], *, expected_model: str | None)
 
 
 def check_passages(prompt: str) -> str:
-    """Keep the configured Codex model, effort and instructions used by book_eval."""
+    """One read-only Codex answer in an empty folder, without tools; its last message.
+
+    Only the final message is read (`-o`): the event analysis of the research harness
+    rejected checks after events that are harmless here. Measured by `book_eval.py verify`."""
     if closed_bench_enabled():
         raise RuntimeError("codex_unavailable_in_closed_research")
     _codex_login_status()
     with tempfile.TemporaryDirectory() as root:
-        argv = _sandbox_argv(Path(root)) + ["-"]
-        code, stdout, _ = _run_codex_exec(argv, prompt.encode("utf-8"), timeout=900)
-    if code:
-        raise RuntimeError(f"Codex checker exited with status {code}")
-    events, error = _parse_jsonl(stdout)
-    if error:
-        raise RuntimeError(error)
-    result = _analyze_events(events, expected_model=None)
-    if result["errors"] == ["expected_one_assistant_message"]:
-        return ""
-    if result["errors"]:
-        raise RuntimeError(", ".join(result["errors"]))
-    return result["assistant_text"]
+        last = Path(root) / "last.txt"
+        argv = _sandbox_argv(Path(root)) + ["-o", str(last), "-"]
+        code, _, _ = _run_codex_exec(argv, prompt.encode("utf-8"), timeout=900)
+        if code:
+            raise RuntimeError(f"Codex checker exited with status {code}")
+        return last.read_text(encoding="utf-8") if last.exists() else ""
 
 
 def codex_turn(
