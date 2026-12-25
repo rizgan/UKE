@@ -136,6 +136,12 @@ from the reordered hits. If either model service is unreachable or returns inval
 the tool reports an error. To search without either service, pass
 `{"mode":"lexical","rerank":false}` alongside the query (CLI `--mode lexical --no-rerank`).
 
+## Before writing a book sentence
+
+Run `python -m uke_reader check "<question>" --top 10 --database ezidi_book` from the repository root with `PYTHONPATH=python`, `uke` on PATH (or `UKE_BIN` set), and Codex CLI signed in through ChatGPT. Omit `--database` for the configured database.
+
+**No sentence without a supporting hit labelled 2.** Select a passage from `answers` and reopen its `quote_uri` to verify the exact claim before drafting. Codex judges the first 2,500 characters of each default search hit. The `on_topic` list (label 1) provides leads only. If `answered` is false, no checked hit states the answer. Refine the query or increase `--top`. A checker error leaves the question unresolved.
+
 ## CLI author/read
 
 Критерий изоляции для выпуска `ask_knowledge`: запрашиваемый профиль входит в разрешённое множество именно этого корпуса. Тесты должны отказать для существующего URI чужого корпуса и для профиля, который доступен только в другом корпусе. Действующий `open_quote` извлекает идентификатор корпуса из URI; положительный smoke 4.0 подтверждает открытие выбранного документа. При старте текущий бинарник вызывает `apply_schema`; свойство «операция чтения» относится к обработке вопроса, а не к инициализации процесса.
