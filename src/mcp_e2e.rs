@@ -58,7 +58,7 @@ async fn e2e_mcp_search_chapter_coverage_and_invalid_args() -> Result<()> {
         &state,
         json!({
             "jsonrpc":"2.0","id":2,"method":"tools/call",
-            "params":{"name":"search_corpus","arguments":{"query":"سنجار","limit":3,"mode":"lexical"}}
+            "params":{"name":"search_corpus","arguments":{"query":"سنجار","limit":3,"mode":"lexical","rerank":false}}
         }),
     )
     .await

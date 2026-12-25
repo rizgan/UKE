@@ -6,7 +6,7 @@ use crate::chapter::{self, EvidenceRef};
 use crate::config::Config;
 use crate::embed_client::EmbedClient;
 use crate::evidence;
-use crate::hybrid_search::{self, SearchMode};
+use crate::hybrid_search::{self, SearchMode, DEFAULT_RERANK_POOL};
 use crate::search::SearchFilters;
 use crate::surreal::SurrealHttp;
 use anyhow::{bail, Context, Result};
@@ -31,8 +31,7 @@ pub struct McpState {
     pub aliases: AliasIndex,
 }
 
-const DEFAULT_RERANK_POOL: u64 = 100;
-const MAX_RERANK_POOL: u64 = 200;
+const MAX_RERANK_POOL: u64 = 300;
 
 pub fn tool_defs() -> Value {
     json!([
@@ -44,9 +43,9 @@ pub fn tool_defs() -> Value {
                 "properties": {
                     "query": {"type": "string", "description": "Search query (AR/RU)."},
                     "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 5},
-                    "mode": {"type": "string", "enum": ["lexical", "semantic", "hybrid"], "default": "lexical"},
+                    "mode": {"type": "string", "enum": ["lexical", "semantic", "hybrid"], "default": "hybrid", "description": "multi_hop defaults to and requires lexical."},
                     "collapse_reprints": {"type": "boolean", "default": false, "description": "Group exact and near-identical paragraphs after ranking. Return other citations in reprints."},
-                    "rerank": {"type": "boolean", "default": false, "description": "Rescore hits in any mode before selecting reader passages. Adds rerank_score to hits. Unavailable for multi_hop."},
+                    "rerank": {"type": "boolean", "default": true, "description": "Rescore hits in any mode before selecting reader passages. Adds rerank_score to hits. Unavailable for multi_hop."},
                     "rerank_pool": {"type": "integer", "minimum": 1, "maximum": MAX_RERANK_POOL, "default": DEFAULT_RERANK_POOL, "description": "Maximum candidates to score before applying limit when rerank is true."},
                     "language": {"type": "string", "enum": ["all", "ar", "ru"], "default": "all"},
                     "task": {"type": "string", "enum": ["search", "multi_hop", "verify"], "default": "search", "description": "Choose multi_hop only for explicit multi-hop question answering; verify uses single retrieval."},
@@ -410,9 +409,13 @@ fn multi_hop_task(args: &Value) -> Result<bool> {
     }
 }
 
+fn search_mode(args: &Value, multi_hop: bool) -> Result<SearchMode> {
+    SearchMode::parse(opt_str(args, "mode").unwrap_or(if multi_hop { "lexical" } else { "hybrid" }))
+}
+
 fn rerank_pool(args: &Value, multi_hop: bool) -> Result<Option<usize>> {
     let enabled = match args.get("rerank") {
-        None => false,
+        None => !multi_hop,
         Some(value) => value.as_bool().context("rerank must be a boolean")?,
     };
     anyhow::ensure!(
@@ -420,7 +423,7 @@ fn rerank_pool(args: &Value, multi_hop: bool) -> Result<Option<usize>> {
         "rerank is unavailable for multi_hop"
     );
     let pool = match args.get("rerank_pool") {
-        None => DEFAULT_RERANK_POOL,
+        None => DEFAULT_RERANK_POOL as u64,
         Some(value) => value
             .as_u64()
             .filter(|n| (1..=MAX_RERANK_POOL).contains(n))
@@ -517,7 +520,7 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             };
             let anchor_count = reader_anchor_count(args)?;
             let limit = opt_usize(args, "limit", if multi_hop { 20 } else { 5 }).clamp(1, 50);
-            let mode = SearchMode::parse(opt_str(args, "mode").unwrap_or("lexical"))?;
+            let mode = search_mode(args, multi_hop)?;
             if multi_hop && (!matches!(mode, SearchMode::Lexical) || anchor_count != 6) {
                 anyhow::bail!("multi_hop requires lexical mode and six reader anchors");
             }
@@ -778,22 +781,39 @@ mod tests {
         assert_eq!(props["collapse_reprints"]["type"], "boolean");
         assert_eq!(props["collapse_reprints"]["default"], false);
         assert_eq!(props["rerank"]["type"], "boolean");
-        assert_eq!(props["rerank"]["default"], false);
+        assert_eq!(props["mode"]["default"], "hybrid");
+        assert_eq!(props["rerank"]["default"], true);
         let pool = &props["rerank_pool"];
         assert_eq!(pool["type"], "integer");
         assert_eq!(pool["minimum"], 1);
-        assert_eq!(pool["maximum"], 200);
-        assert_eq!(pool["default"], 100);
-        assert_eq!(rerank_pool(&json!({}), false).unwrap(), None);
+        assert_eq!(pool["maximum"], 300);
+        assert_eq!(pool["default"], 200);
+        for args in [
+            json!({}),
+            json!({"task":"search"}),
+            json!({"task":"verify"}),
+        ] {
+            let multi = multi_hop_task(&args).unwrap();
+            assert_eq!(search_mode(&args, multi).unwrap(), SearchMode::Hybrid);
+            assert_eq!(rerank_pool(&args, multi).unwrap(), Some(200));
+        }
+        let args = json!({"task":"multi_hop"});
+        let multi = multi_hop_task(&args).unwrap();
+        assert_eq!(search_mode(&args, multi).unwrap(), SearchMode::Lexical);
+        assert_eq!(rerank_pool(&args, multi).unwrap(), None);
         assert_eq!(
-            rerank_pool(&json!({"rerank_pool": 10}), false).unwrap(),
+            rerank_pool(&json!({"rerank_pool":10}), false).unwrap(),
+            Some(10)
+        );
+        assert_eq!(
+            rerank_pool(&json!({"rerank":false,"rerank_pool": 10}), false).unwrap(),
             None
         );
         assert_eq!(
             rerank_pool(&json!({"rerank": true}), false).unwrap(),
-            Some(100)
+            Some(200)
         );
-        for n in [1, 200] {
+        for n in [1, 200, 300] {
             assert_eq!(
                 rerank_pool(&json!({"rerank": true, "rerank_pool": n}), false).unwrap(),
                 Some(n)
@@ -806,7 +826,7 @@ mod tests {
         let state = dummy_state();
         for (mut args, message) in [
             (json!({"rerank_pool": 0}), "rerank_pool"),
-            (json!({"rerank": true, "rerank_pool": 201}), "rerank_pool"),
+            (json!({"rerank": true, "rerank_pool": 301}), "rerank_pool"),
             (json!({"rerank_pool": 1.5}), "rerank_pool"),
             (json!({"collapse_reprints": "true"}), "boolean"),
             (json!({"rerank": "true"}), "boolean"),

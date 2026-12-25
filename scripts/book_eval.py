@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as futures
+import functools
 import json
 import math
 import os
@@ -59,7 +60,26 @@ def para_key(hit: dict) -> str:
     return f"{hit['archive_id']}:{hit['version_sha256']}:{hit['para_index']}"
 
 
+@functools.cache
+def supports_no_rerank(binary: Path) -> bool:
+    help_text = subprocess.run(
+        [str(binary), "search", "--help"], cwd=ROOT, capture_output=True, check=True, timeout=30,
+    ).stdout
+    return b"--no-rerank" in help_text.split()
+
+
 def search(query: str, args: list[str]) -> list[dict]:
+    # Preserve the original benchmark defaults across CLI versions.
+    options = {arg.split("=", 1)[0] for arg in args}
+    if "--mode" not in options:
+        args = [*args, "--mode", "lexical"]
+    if "--no-rerank" in options or "--rerank" not in options:
+        # Older builds already skip reranking and reject --no-rerank.
+        args = [arg for arg in args if arg not in ("--rerank", "--no-rerank")]
+        if supports_no_rerank(UKE):
+            args.append("--no-rerank")
+    elif "--rerank-pool" not in options:
+        args = [*args, "--rerank-pool", "50"]
     out = subprocess.run(
         [str(UKE), "search", query, "--json", *args],
         capture_output=True, cwd=ROOT, timeout=3600,

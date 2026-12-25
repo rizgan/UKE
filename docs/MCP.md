@@ -116,21 +116,23 @@ objects in rank order. Search requests three times the limit or the rerank pool,
 whichever is larger. When reranking, only the scored pool participates, so fewer
 than `limit` distinct hits may remain.
 
-### Optional reranking for `search_corpus`
+### Search defaults and reranking for `search_corpus`
 
-Set `rerank` (boolean, default `false`) to `true` to rescore lexical, semantic or
-hybrid hits for `search` or `verify`. The server rejects reranking for `multi_hop`.
-`rerank_pool` (integer, 1–200 inclusive, default 100) caps the candidates scored
+For `search` and `verify`, the defaults are `mode: "hybrid"`, `rerank: true` and
+`rerank_pool: 200`. Set `rerank` to `false` to skip rescoring in any mode.
+`multi_hop` always uses lexical retrieval and rejects `rerank: true`.
+`rerank_pool` (integer, 1–300 inclusive) caps the candidates scored
 before applying `limit`. A pool smaller than `limit` caps the returned hits too.
-Setting the pool alone leaves reranking off.
+An explicit `rerank: false` disables scoring even when a pool is supplied.
 
 ```json
 {"query":"administrative history","mode":"hybrid","rerank":true,"rerank_pool":100,"limit":10}
 ```
 
 Each reranked hit includes `rerank_score`. The server builds `reader_context`
-from the reordered hits. An unreachable reranker or invalid response produces
-a tool error. The CLI keeps its default pool of 50.
+from the reordered hits. If either model service is unreachable or returns invalid data,
+the tool reports an error. To search without either service, pass
+`{"mode":"lexical","rerank":false}` alongside the query (CLI `--mode lexical --no-rerank`).
 
 ## CLI author/read
 

@@ -31,10 +31,10 @@ $env:UKE_SURREAL_DB = 'my_corpus'
 
 cargo run -- init-schema
 cargo run -- import --manifest .\manifest.txt
-cargo run -- search "your search terms" --limit 5 --json
+cargo run -- search "your search terms" --mode lexical --no-rerank --limit 5 --json
 ```
 
-Search defaults to lexical mode. Replace `your search terms` with words from your documents. Pass a result's `quote_uri` to `cargo run -- quote-open "<quote_uri>"` in the same database to read the cited passage. The URI includes the corpus ID, document ID, version hash, and UTF-8 byte range.
+Search defaults to hybrid retrieval and reranks up to 200 candidates. The quick start uses `--mode lexical --no-rerank` to run without either model service. Replace `your search terms` with words from your documents. Pass a result's `quote_uri` to `cargo run -- quote-open "<quote_uri>"` in the same database to read the cited passage. The URI includes the corpus ID, document ID, version hash, and UTF-8 byte range.
 
 For semantic or hybrid search, configure a running OpenAI-compatible BGE-M3 endpoint using [the example environment settings](.env.example). The endpoint must return a matching model ID and 1,024-dimensional vectors. Set `UKE_EMBED_MODEL_SHA256` to the deployed model's fingerprint, run `cargo run -- index`, and use the same embedding settings when searching with `--mode hybrid` or `--mode semantic`.
 
@@ -42,7 +42,7 @@ Add `--collapse-reprints` in any search mode to group exact and near-identical c
 
 Text output shows `reprints: N` under a repeated hit. JSON lists the other copies in rank order as `reprints` entries with `archive_id` and `quote_uri`. The flag is off by default.
 
-Add `--rerank` to lexical, semantic or hybrid search to score the first `--rerank-pool N` hits (default 50) with a cross-encoder. For example, run `cargo run -- search "terms" --mode hybrid --rerank --rerank-pool 30 --limit 5 --json`. The output keeps the original scores and quote URIs, adds `rerank_score` and updates ranks. Ties keep retrieval order. A pool smaller than the limit caps the number of results.
+All modes use a cross-encoder by default. Change the candidate count with `--rerank-pool N` or disable reranking with `--no-rerank`. Existing scripts can still pass `--rerank` to state the default explicitly. For example, run `cargo run -- search "terms" --mode hybrid --rerank --rerank-pool 30 --limit 5 --json`. The output keeps the original scores and quote URIs, adds `rerank_score` and updates ranks. Ties keep retrieval order. A pool smaller than the limit caps the number of results.
 
 Run llama-server with `--pooling rank`. The defaults are `UKE_RERANK_BASE_URL=http://127.0.0.1:8889/v1` and `UKE_RERANK_MODEL=bge-reranker-v2-m3`. UKE posts the query and up to 2,000 characters of plain text per paragraph to `/rerank` in batches of up to 16. Request failures and invalid responses stop the search.
 

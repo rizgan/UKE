@@ -163,10 +163,10 @@ uke://quote/{corpus_id}/{archive_id}/{version_sha256}/{byte_start}/{byte_end}
 - В ответе: `archive_id`, фрагмент/абзац, **байтовые границы** и `uke://quote/...` для `quote-open --context "..."`.
 
 ```powershell
-cargo run -- search "Синджар реконструкция" --limit 5
-cargo run -- search "100 منزل" --archive 99593 --lang ar
-cargo run -- search "Надия Мурад" --lang ar --json
-cargo run -- search "переселенцы" --lang ru --json   # только абзацы с доминирующей кириллицей
+cargo run -- search --mode lexical --no-rerank "Синджар реконструкция" --limit 5
+cargo run -- search --mode lexical --no-rerank "100 منزل" --archive 99593 --lang ar
+cargo run -- search --mode lexical --no-rerank "Надия Мурад" --lang ar --json
+cargo run -- search --mode lexical --no-rerank "переселенцы" --lang ru --json   # только абзацы с доминирующей кириллицей
 cargo run -- quote-open "uke://quote/..." --context "<фрагмент из поля context>"
 ```
 
@@ -251,9 +251,11 @@ cargo run -- entities-split --mention men_<id> --new
 
 Эмбеддинги: локальный OpenAI-compatible endpoint `:28743`, модель `bge-m3`, **1024** dim, fingerprint `UKE_EMBED_MODEL_SHA256`. Ключ записи: `corpus + version + span + model_id + model_sha256` (+ `text_sha256` для resume). Индексация пакетная, только **текущие** версии allowlist (8 архивов; stage 7 — отдельный манифест). Ошибки модели **не маскируются** нулевыми векторами.
 
-Во всех режимах `--rerank` отправляет запрос и первые 2000 символов очищенного текста каждого абзаца локальной модели. Параметр `--rerank-pool N` задаёт число кандидатов (по умолчанию 50). Результаты сортируются по убыванию `rerank_score` с сохранением исходного порядка при равных оценках. Если сервис недоступен или вернул некорректный ответ, поиск завершается с ошибкой.
+По умолчанию поиск использует гибридный режим и повторное ранжирование. Флаг `--no-rerank` отключает повторное ранжирование, а `--rerank` сохранён для совместимости. Для поиска без обеих моделей используйте `--mode lexical --no-rerank`.
 
-Поиск: `--mode lexical|semantic|hybrid` (по умолчанию `lexical` = этап 2). Hybrid — прозрачный RRF (`fusion=rrf`, lex/sem ranks+scores). Фильтр языка: `--lang` / `--language`. Semantic/hybrid читают `embedding_span` **одним** bulk SELECT (без per-doc roundtrip). Цитаты: `quote-open` по `quote_uri` из выдачи.
+При повторном ранжировании UKE отправляет запрос и первые 2000 символов очищенного текста каждого абзаца локальной модели. Параметр `--rerank-pool N` задаёт число кандидатов (по умолчанию 200). Результаты сортируются по убыванию `rerank_score` с сохранением исходного порядка при равных оценках. Если сервис недоступен или вернул некорректный ответ, поиск завершается с ошибкой.
+
+Поиск: `--mode lexical|semantic|hybrid` (по умолчанию `hybrid`). Hybrid — прозрачный RRF (`fusion=rrf`, lex/sem ranks+scores). Фильтр языка: `--lang` / `--language`. Semantic/hybrid читают `embedding_span` **одним** bulk SELECT (без per-doc roundtrip). Цитаты: `quote-open` по `quote_uri` из выдачи.
 
 Evidence: typed `source_link` (`cites` / `reprints` / `derives_from` / `independent_unknown`) и `event_fact` с датой **события** и датой **статьи** как в тексте, статусом `proposed|completed|reported`. `perspectives` не считает reprint/cite независимым свидетелем. Курация: `evidence/*.toml`. **Поставляемые шаблоны пусты намеренно** — не подразумевают предзаполненных событий; строки добавляются только после grounded-курации.
 
@@ -262,7 +264,7 @@ Evidence: typed `source_link` (`cites` / `reprints` / `derives_from` / `independ
 cargo run -- init-schema
 cargo run -- index                          # все 8; resume
 cargo run -- index --archive 99593 --batch-size 16
-cargo run -- search "إعادة النازحين" --mode lexical --limit 5
+cargo run -- search "إعادة النازحين" --mode lexical --no-rerank --limit 5
 cargo run -- search "return of displaced to Sinjar" --mode semantic --language ar --json
 cargo run -- search "100 منزل" --mode hybrid --json
 cargo run -- search "100 منزل" --mode hybrid --rerank --rerank-pool 50 --limit 5 --json
