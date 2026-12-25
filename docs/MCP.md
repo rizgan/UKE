@@ -104,9 +104,13 @@ Returns include `structuredContent` (machine-readable) and a pretty-printed JSON
 
 ### Collapse reprints in `search_corpus`
 
-Set `collapse_reprints` (boolean, default `false`) to keep the first hit for each
-nonempty, lexically normalized paragraph in any mode. After optional reranking,
-the server groups copies before applying `limit` and building `reader_context`.
+Set `collapse_reprints` (boolean, default `false`) in any mode to group exact and
+near-identical paragraphs after optional reranking, before applying `limit` and
+building `reader_context`. Each hit joins the first matching kept hit in rank order.
+Nonempty normalized token sequences match if equal. When both have at least 8
+tokens, they also match if their sets of consecutive word triples have Jaccard
+similarity of at least 0.7. Normalization treats `٣` and `3` alike and leaves
+number words unchanged.
 Only hits with copies include `reprints`, an array of `{archive_id, quote_uri}`
 objects in rank order. Search requests three times the limit or the rerank pool,
 whichever is larger. When reranking, only the scored pool participates, so fewer

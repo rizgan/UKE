@@ -19,7 +19,7 @@ use crate::search::{
 use crate::surreal::{json_string, SurrealHttp};
 use anyhow::{bail, Context, Result};
 use serde::Serialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchMode {
@@ -874,22 +874,55 @@ fn apply_scores(response: &mut HybridSearchResponse, scores: Vec<f64>, limit: us
     response.limit = limit;
 }
 
-fn collapse_reprints(hits: Vec<HybridSearchHit>) -> Vec<HybridSearchHit> {
-    let mut first = HashMap::<String, usize>::new();
-    let mut kept = Vec::<HybridSearchHit>::new();
-    for mut hit in hits {
-        // tokenize calls normalize_token for each token.
-        let key = tokenize(&paragraph_scorable_text(hit.text.as_bytes())).join(" ");
-        if !key.is_empty() {
-            if let Some(&index) = first.get(&key) {
-                kept[index].reprints.push(Reprint {
-                    archive_id: hit.archive_id,
-                    quote_uri: hit.quote_uri,
-                });
-                continue;
-            }
-            first.insert(key, kept.len());
+// Require 70% overlap of distinct word triples to allow small edits in reprints.
+const REPRINT_JACCARD_THRESHOLD: f64 = 0.7;
+
+struct ReprintKey<'a> {
+    tokens: &'a [String],
+    shingles: HashSet<&'a [String]>,
+}
+
+impl<'a> ReprintKey<'a> {
+    fn new(tokens: &'a [String]) -> Self {
+        let shingles = if tokens.len() >= 8 {
+            tokens.windows(3).collect()
+        } else {
+            HashSet::new()
+        };
+        Self { tokens, shingles }
+    }
+
+    fn matches(&self, other: &Self) -> bool {
+        if self.tokens == other.tokens {
+            return !self.tokens.is_empty();
         }
+        if self.shingles.is_empty() || other.shingles.is_empty() {
+            return false;
+        }
+        let common = self.shingles.intersection(&other.shingles).count();
+        let union = self.shingles.len() + other.shingles.len() - common;
+        common as f64 / union as f64 >= REPRINT_JACCARD_THRESHOLD
+    }
+}
+
+fn collapse_reprints(hits: Vec<HybridSearchHit>) -> Vec<HybridSearchHit> {
+    // tokenize already folds Arabic-Indic digits to Western digits via normalize_token.
+    let tokens: Vec<_> = hits
+        .iter()
+        .map(|hit| tokenize(&paragraph_scorable_text(hit.text.as_bytes())))
+        .collect();
+    let mut keys = Vec::<ReprintKey>::new();
+    let mut kept = Vec::<HybridSearchHit>::new();
+    for (mut hit, words) in hits.into_iter().zip(&tokens) {
+        let key = ReprintKey::new(words);
+        if let Some(index) = keys.iter().position(|first| first.matches(&key)) {
+            kept[index].reprints.push(Reprint {
+                archive_id: hit.archive_id,
+                quote_uri: hit.quote_uri,
+            });
+            continue;
+        }
+        keys.push(key);
         hit.rank = kept.len() + 1;
         kept.push(hit);
     }
@@ -960,6 +993,78 @@ mod tests {
             attribution_kind: None,
             attribution_cue: None,
             attribution_basis: None,
+        }
+    }
+
+    fn collapse_texts(texts: &[&str]) -> Vec<HybridSearchHit> {
+        let hits = texts
+            .iter()
+            .enumerate()
+            .map(|(i, text)| {
+                let mut h = hit(&format!("doc{i}"), 1, 1., i + 1);
+                h.text = (*text).into();
+                h
+            })
+            .collect();
+        collapse_reprints(
+            from_lexical(
+                SearchResponse {
+                    query: "q".into(),
+                    limit: texts.len(),
+                    hits,
+                },
+                "lexical",
+            )
+            .hits,
+        )
+    }
+
+    #[test]
+    fn arabic_reprints_allow_small_edits() {
+        // Invented variants modeled on archives 88474, 123854 and 28287.
+        let kept = collapse_texts(&[
+            "ينقسم الإيزيديون إلى «3» طبقات دينية هي الشيوخ والبير والمريدون ولكل طبقة من هذه الطبقات دور خاص في الحياة الدينية والاجتماعية للمجتمع الإيزيدي.",
+            "ينقسم الأيزيديون إلى ثلاث طبقات دينية هي الشيوخ والبير والمريدون ولكل طبقة من هذه الطبقات دور خاص في الحياة الدينية والاجتماعية للمجتمع الإيزيدي.",
+            "ينقسم الإيزيديون إلى “٣” طبقات دينية هي الشيوخ والبير والمريدون ولكل طبقة من هذه الطبقات دور خاص في الحياة الدينية والاجتماعية للمجتمع الإيزيدي.",
+        ]);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].reprints.len(), 2);
+    }
+
+    #[test]
+    fn shared_phrase_does_not_merge_different_reports() {
+        let kept = collapse_texts(&[
+            "The council met on Monday morning in the town hall to approve the school budget",
+            "The council met on Monday morning in the town hall to discuss flood damage",
+        ]);
+        assert_eq!(kept.len(), 2);
+    }
+
+    #[test]
+    fn short_reprints_require_exact_tokens() {
+        // Dropping the last word still leaves 5/6 of the triples.
+        let kept = collapse_texts(&[
+            "نشرت الوكالة 3 تقارير عن الاجتماع اليوم",
+            "نشرت الوكالة ٣ تقارير عن الاجتماع اليوم",
+            "نشرت الوكالة ثلاث تقارير عن الاجتماع اليوم",
+            "نشرت الوكالة 3 تقارير عن الاجتماع اليوم صباحا",
+        ]);
+        assert_eq!(kept.len(), 3);
+        assert_eq!(kept[0].reprints[0].archive_id, "doc1");
+    }
+
+    #[test]
+    fn reprints_match_only_the_first_eligible_kept_hit() {
+        // The middle length matches both endpoints (7/10 and 10/13),
+        // but the endpoints do not match each other.
+        let short = "one two three four five six seven eight nine";
+        let middle = "one two three four five six seven eight nine ten eleven twelve";
+        let long = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen";
+        for texts in [[short, middle, long], [short, long, middle]] {
+            let kept = collapse_texts(&texts);
+            assert_eq!(kept.len(), 2);
+            assert_eq!(kept[0].reprints.len(), 1);
+            assert_eq!(kept[1].text, long);
         }
     }
 

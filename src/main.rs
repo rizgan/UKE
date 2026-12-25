@@ -131,7 +131,7 @@ enum Commands {
         query: String,
         #[arg(long, default_value = "5")]
         limit: usize,
-        /// Group copies of the same normalized paragraph after ranking.
+        /// Group exact and near-identical paragraphs after ranking.
         #[arg(long)]
         collapse_reprints: bool,
         /// Reorder candidates using the configured cross-encoder.
