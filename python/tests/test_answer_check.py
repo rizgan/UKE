@@ -68,7 +68,7 @@ def test_checker_sandbox(monkeypatch):
     monkeypatch.setattr(codex_cli, "_codex_login_status", lambda: None)
     monkeypatch.setattr(codex_cli, "_executable", lambda: "codex")
     events = [
-        {"type": "turn.started"},
+        {"type": "turn.started", "model": "configured-model"},
         {"type": "item.completed", "item": {"type": "agent_message", "text": "[]"}},
         {"type": "turn.completed", "usage": {}},
     ]
@@ -79,3 +79,13 @@ def test_checker_sandbox(monkeypatch):
     assert data == b"question"
     assert argv[argv.index("-s") + 1] == "read-only"
     assert "web_search=disabled" in argv
+    assert "mcp_servers={}" in argv
+    assert "shell_tool" in argv and "unified_exec" in argv
+    assert not {"--ignore-user-config", "--ignore-rules", "-m", "--model"}.intersection(argv)
+    assert not any(arg.startswith(("model=", "model_reasoning_effort=", "model_instructions_file="))
+                   for arg in argv)
+
+    events.insert(1, {"type": "item.completed", "item": {"type": "mcp_tool_call"}})
+    run.return_value = (0, b"\n".join(json.dumps(e).encode() for e in events), b"")
+    with pytest.raises(RuntimeError, match="tool_or_action_observed"):
+        codex_cli.check_passages("question")
