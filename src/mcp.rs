@@ -31,6 +31,9 @@ pub struct McpState {
     pub aliases: AliasIndex,
 }
 
+const DEFAULT_RERANK_POOL: u64 = 100;
+const MAX_RERANK_POOL: u64 = 200;
+
 pub fn tool_defs() -> Value {
     json!([
         {
@@ -42,6 +45,8 @@ pub fn tool_defs() -> Value {
                     "query": {"type": "string", "description": "Search query (AR/RU)."},
                     "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 5},
                     "mode": {"type": "string", "enum": ["lexical", "semantic", "hybrid"], "default": "lexical"},
+                    "rerank": {"type": "boolean", "default": false, "description": "Rescore hits in any mode before selecting reader passages. Adds rerank_score to hits. Unavailable for multi_hop."},
+                    "rerank_pool": {"type": "integer", "minimum": 1, "maximum": MAX_RERANK_POOL, "default": DEFAULT_RERANK_POOL, "description": "Maximum candidates to score before applying limit when rerank is true."},
                     "language": {"type": "string", "enum": ["all", "ar", "ru"], "default": "all"},
                     "task": {"type": "string", "enum": ["search", "multi_hop", "verify"], "default": "search", "description": "Choose multi_hop only for explicit multi-hop question answering; verify uses single retrieval."},
                     "reader_anchor_count": {"type": "integer", "enum": [3, 6], "default": 6, "description": "Maximum initial ranked passages used to build reader_context."},
@@ -404,6 +409,27 @@ fn multi_hop_task(args: &Value) -> Result<bool> {
     }
 }
 
+fn rerank_pool(args: &Value, multi_hop: bool) -> Result<Option<usize>> {
+    let enabled = match args.get("rerank") {
+        None => false,
+        Some(value) => value.as_bool().context("rerank must be a boolean")?,
+    };
+    anyhow::ensure!(
+        !enabled || !multi_hop,
+        "rerank is unavailable for multi_hop"
+    );
+    let pool = match args.get("rerank_pool") {
+        None => DEFAULT_RERANK_POOL,
+        Some(value) => value
+            .as_u64()
+            .filter(|n| (1..=MAX_RERANK_POOL).contains(n))
+            .with_context(|| {
+                format!("rerank_pool must be an integer from 1 to {MAX_RERANK_POOL}")
+            })?,
+    };
+    Ok(enabled.then_some(pool as usize))
+}
+
 async fn followup_search(
     state: &McpState,
     question: &str,
@@ -442,6 +468,7 @@ async fn followup_search(
                     SearchMode::Lexical,
                     None,
                     &cfg.embed_model_sha256,
+                    None,
                 )
                 .await?;
                 reader_context::build(db, &cfg.corpus_id, query, &resp.hits, lang, 6).await
@@ -478,6 +505,7 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
         "search_corpus" => {
             let query = require_str(args, "query")?;
             let multi_hop = multi_hop_task(args)?;
+            let pool = rerank_pool(args, multi_hop)?;
             let anchor_count = reader_anchor_count(args)?;
             let limit = opt_usize(args, "limit", if multi_hop { 20 } else { 5 }).clamp(1, 50);
             let mode = SearchMode::parse(opt_str(args, "mode").unwrap_or("lexical"))?;
@@ -512,6 +540,7 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
                 mode,
                 embed_ref,
                 &cfg.embed_model_sha256,
+                pool,
             )
             .await?;
             let context =
@@ -726,6 +755,62 @@ pub async fn handle_line(state: &McpState, line: &str) -> Option<Value> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn search_rerank_schema_and_defaults() {
+        let tools = tool_defs();
+        let search = tools
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == "search_corpus")
+            .unwrap();
+        let props = &search["inputSchema"]["properties"];
+        assert_eq!(props["rerank"]["type"], "boolean");
+        assert_eq!(props["rerank"]["default"], false);
+        let pool = &props["rerank_pool"];
+        assert_eq!(pool["type"], "integer");
+        assert_eq!(pool["minimum"], 1);
+        assert_eq!(pool["maximum"], 200);
+        assert_eq!(pool["default"], 100);
+        assert_eq!(rerank_pool(&json!({}), false).unwrap(), None);
+        assert_eq!(
+            rerank_pool(&json!({"rerank_pool": 10}), false).unwrap(),
+            None
+        );
+        assert_eq!(
+            rerank_pool(&json!({"rerank": true}), false).unwrap(),
+            Some(100)
+        );
+        for n in [1, 200] {
+            assert_eq!(
+                rerank_pool(&json!({"rerank": true, "rerank_pool": n}), false).unwrap(),
+                Some(n)
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn invalid_rerank_arguments_are_tool_errors() {
+        let state = dummy_state();
+        for (mut args, message) in [
+            (json!({"rerank_pool": 0}), "rerank_pool"),
+            (json!({"rerank": true, "rerank_pool": 201}), "rerank_pool"),
+            (json!({"rerank_pool": 1.5}), "rerank_pool"),
+            (json!({"rerank": "true"}), "boolean"),
+            (json!({"rerank": true, "task": "multi_hop"}), "multi_hop"),
+        ] {
+            args["query"] = json!("test");
+            let req = json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
+                "params":{"name":"search_corpus","arguments":args}});
+            let resp = handle_message(&state, req).await.unwrap();
+            assert_eq!(resp["result"]["isError"], true);
+            assert!(resp["result"]["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains(message));
+        }
+    }
+
     #[test]
     fn only_explicit_multi_hop_selects_followup() {
         assert!(!multi_hop_task(&json!({})).unwrap());

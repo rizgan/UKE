@@ -102,6 +102,22 @@ Returns include `structuredContent` (machine-readable) and a pretty-printed JSON
 
 **Not provided:** arbitrary SQL, shell, or external LLM review of drafts.
 
+### Optional reranking for `search_corpus`
+
+Set `rerank` (boolean, default `false`) to `true` to rescore lexical, semantic or
+hybrid hits for `search` or `verify`. The server rejects reranking for `multi_hop`.
+`rerank_pool` (integer, 1–200 inclusive, default 100) caps the candidates scored
+before applying `limit`. A pool smaller than `limit` caps the returned hits too.
+Setting the pool alone leaves reranking off.
+
+```json
+{"query":"administrative history","mode":"hybrid","rerank":true,"rerank_pool":100,"limit":10}
+```
+
+Each reranked hit includes `rerank_score`. The server builds `reader_context`
+from the reordered hits. An unreachable reranker or invalid response produces
+a tool error. The CLI keeps its default pool of 50.
+
 ## CLI author/read
 
 Критерий изоляции для выпуска `ask_knowledge`: запрашиваемый профиль входит в разрешённое множество именно этого корпуса. Тесты должны отказать для существующего URI чужого корпуса и для профиля, который доступен только в другом корпусе. Действующий `open_quote` извлекает идентификатор корпуса из URI; положительный smoke 4.0 подтверждает открытие выбранного документа. При старте текущий бинарник вызывает `apply_schema`; свойство «операция чтения» относится к обработке вопроса, а не к инициализации процесса.

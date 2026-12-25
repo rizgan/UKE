@@ -105,7 +105,7 @@ struct StoredSpan {
 
 const RRF_K: f64 = 60.0;
 
-/// Public API for CLI and future MCP stage 6.
+/// CLI search preserves the native output format when reranking is off.
 pub async fn search(
     db: &SurrealHttp,
     cfg: &Config,
@@ -119,29 +119,20 @@ pub async fn search(
     rerank_pool: Option<usize>,
     json_out: bool,
 ) -> Result<HybridSearchResponse> {
-    if let Some(pool) = rerank_pool {
-        anyhow::ensure!(limit > 0 && pool > 0, "limit and rerank-pool must be >= 1");
-        let mut response = search_quiet(
+    if rerank_pool.is_some() {
+        let response = search_quiet(
             db,
             cfg,
             query,
-            limit.max(pool),
+            limit,
             filters,
             aliases,
             mode,
             embed_client,
             model_sha256,
+            rerank_pool,
         )
         .await?;
-        response.hits.truncate(pool);
-        let config = crate::config::RerankConfig::from_env();
-        let scores = crate::rerank::score(
-            &config,
-            query,
-            response.hits.iter().map(|h| h.text.as_str()),
-        )
-        .await?;
-        apply_scores(&mut response, scores, limit);
         emit(&response, json_out);
         return Ok(response);
     }
@@ -172,12 +163,16 @@ pub async fn search_quiet(
     mode: SearchMode,
     embed_client: Option<&EmbedClient>,
     model_sha256: &str,
+    rerank_pool: Option<usize>,
 ) -> Result<HybridSearchResponse> {
-    search_ex(
+    if let Some(pool) = rerank_pool {
+        anyhow::ensure!(limit > 0 && pool > 0, "limit and rerank-pool must be >= 1");
+    }
+    let mut response = search_ex(
         db,
         cfg,
         query,
-        limit,
+        limit.max(rerank_pool.unwrap_or_default()),
         filters,
         aliases,
         mode,
@@ -186,7 +181,19 @@ pub async fn search_quiet(
         false,
         true,
     )
-    .await
+    .await?;
+    if let Some(pool) = rerank_pool {
+        response.hits.truncate(pool);
+        let config = crate::config::RerankConfig::from_env();
+        let scores = crate::rerank::score(
+            &config,
+            query,
+            response.hits.iter().map(|h| h.text.as_str()),
+        )
+        .await?;
+        apply_scores(&mut response, scores, limit);
+    }
+    Ok(response)
 }
 
 async fn search_ex(
