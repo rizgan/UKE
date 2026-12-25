@@ -388,7 +388,7 @@ pub async fn handle_message(state: &McpState, msg: Value) -> Option<Value> {
                 Ok(payload) => Some(ok_result(&id, tool_result(payload, false))),
                 Err(e) => Some(ok_result(
                     &id,
-                    tool_result(json!({"error": e.to_string(), "tool": name}), true),
+                    tool_result(json!({"error": format!("{e:#}"), "tool": name}), true),
                 )),
             }
         }
