@@ -121,8 +121,10 @@ than `limit` distinct hits may remain.
 For `search` and `verify`, the defaults are `mode: "hybrid"`, `rerank: true` and
 `rerank_pool: 200`. Set `rerank` to `false` to skip rescoring in any mode.
 `multi_hop` always uses lexical retrieval and rejects `rerank: true`.
-`rerank_pool` (integer, 1–300 inclusive) caps the candidates scored
-before applying `limit`. A pool smaller than `limit` caps the returned hits too.
+`rerank_pool` (integer, 1–300 inclusive) caps the initial candidates.
+The reranker sees the article title before each body paragraph. Semantic and hybrid
+search also score indexable paragraphs from the ten closest title embeddings.
+Only hits added by this step carry `"via": "document"`. A pool smaller than `limit` caps the returned hits too.
 An explicit `rerank: false` disables scoring even when a pool is supplied.
 
 ```json

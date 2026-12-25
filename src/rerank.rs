@@ -45,10 +45,37 @@ fn validate(results: Vec<Score>, count: usize) -> Result<Vec<f64>> {
         .collect()
 }
 
+pub(crate) fn scorable_title(bytes: &[u8]) -> String {
+    let text = paragraph_scorable_text(bytes);
+    let heading = text.trim();
+    let title = heading.trim_start_matches('#').trim_start();
+    // Optional closing heading marks must be separated by whitespace (keep "C#").
+    let stripped = title.trim_end_matches('#');
+    if heading.starts_with('#') && stripped.ends_with(char::is_whitespace) {
+        stripped.trim_end().to_owned()
+    } else {
+        title.to_owned()
+    }
+}
+
+fn rerank_text(title: &str, index: u32, paragraph: &str) -> String {
+    let text = if index == 0 {
+        scorable_title(paragraph.as_bytes())
+    } else {
+        let body = paragraph_scorable_text(paragraph.as_bytes());
+        if title.is_empty() {
+            body
+        } else {
+            format!("{title}\n\n{body}")
+        }
+    };
+    text.chars().take(2000).collect()
+}
+
 pub async fn score<'a>(
     cfg: &RerankConfig,
     query: &str,
-    paragraphs: impl Iterator<Item = &'a str>,
+    paragraphs: impl Iterator<Item = (&'a str, u32, &'a str)>,
 ) -> Result<Vec<f64>> {
     let url = format!("{}/rerank", cfg.base_url.trim_end_matches('/'));
     let client = reqwest::Client::builder()
@@ -56,12 +83,7 @@ pub async fn score<'a>(
         .build()
         .context("building reranker client")?;
     let documents: Vec<String> = paragraphs
-        .map(|p| {
-            paragraph_scorable_text(p.as_bytes())
-                .chars()
-                .take(2000)
-                .collect()
-        })
+        .map(|(title, index, paragraph)| rerank_text(title, index, paragraph))
         .collect();
     let mut scores = Vec::with_capacity(documents.len());
     for batch in documents.chunks(16) {
@@ -86,6 +108,16 @@ mod tests {
         io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader},
         net::TcpListener,
     };
+
+    #[test]
+    fn title_appears_once_and_counts_toward_unicode_limit() {
+        assert_eq!(rerank_text("Автор", 0, "## [Автор](url) ##\r\n"), "Автор");
+        assert_eq!(rerank_text("Автор", 1, "[Текст](url)"), "Автор\n\nТекст");
+        assert_eq!(
+            rerank_text("Автор", 2, &"Ж".repeat(2000)),
+            format!("Автор\n\n{}", "Ж".repeat(1993))
+        );
+    }
 
     #[test]
     fn rejects_invalid_results() {
@@ -166,7 +198,7 @@ mod tests {
             .map(|i| format!("[{i}](https://example.org)"))
             .collect();
         inputs[0] = "Ж".repeat(2001);
-        let scores = score(&cfg, "question", inputs.iter().map(String::as_str)).await?;
+        let scores = score(&cfg, "question", inputs.iter().map(|p| ("", 1, p.as_str()))).await?;
         server.await?;
         assert_eq!(scores, (0..33).map(f64::from).collect::<Vec<_>>());
         Ok(())

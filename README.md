@@ -42,9 +42,9 @@ Add `--collapse-reprints` in any search mode to group exact and near-identical c
 
 Text output shows `reprints: N` under a repeated hit. JSON lists the other copies in rank order as `reprints` entries with `archive_id` and `quote_uri`. The flag is off by default.
 
-All modes use a cross-encoder by default. Change the candidate count with `--rerank-pool N` or disable reranking with `--no-rerank`. Existing scripts can still pass `--rerank` to state the default explicitly. For example, run `cargo run -- search "terms" --mode hybrid --rerank --rerank-pool 30 --limit 5 --json`. The output keeps the original scores and quote URIs, adds `rerank_score` and updates ranks. Ties keep retrieval order. A pool smaller than the limit caps the number of results.
+All modes use a cross-encoder by default. Change the initial candidate count with `--rerank-pool N` or disable reranking with `--no-rerank`. Existing scripts can still pass `--rerank` to state the default explicitly. For example, run `cargo run -- search "terms" --mode hybrid --rerank --rerank-pool 30 --limit 5 --json`. The output keeps the original scores and quote URIs, adds `rerank_score` and updates ranks. Ties keep retrieval order. A pool smaller than the limit caps the number of results.
 
-Run llama-server with `--pooling rank`. The defaults are `UKE_RERANK_BASE_URL=http://127.0.0.1:8889/v1` and `UKE_RERANK_MODEL=bge-reranker-v2-m3`. UKE posts the query and up to 2,000 characters of plain text per paragraph to `/rerank` in batches of up to 16. Request failures and invalid responses stop the search.
+Run llama-server with `--pooling rank`. The defaults are `UKE_RERANK_BASE_URL=http://127.0.0.1:8889/v1` and `UKE_RERANK_MODEL=bge-reranker-v2-m3`. UKE posts the query and up to 2,000 characters per paragraph, including the article title prepended to body paragraphs, to `/rerank` in batches of up to 16. Semantic and hybrid reranking also score indexable paragraphs from the ten closest title embeddings. Only hits added by this step carry `"via": "document"` in JSON. Request failures and invalid responses stop the search.
 
 For agent access, run `cargo run -- mcp` and configure your client as described in the [MCP guide](docs/MCP.md). Give the MCP process the same corpus and database settings used for import.
 

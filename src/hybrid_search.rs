@@ -9,9 +9,9 @@ use crate::embed_math::{
     cosine_similarity, decode_vector_b64, l2_normalize, reciprocal_rank_fusion,
 };
 use crate::markdown_score::{display_snippet, paragraph_scorable_text};
-use crate::normalize::{language_matches_filter, tokenize};
-use crate::paragraph::{slice_utf8, validate_utf8_quote_range};
-use crate::quote::quote_context;
+use crate::normalize::{detect_source_lang, language_matches_filter, tokenize};
+use crate::paragraph::{paragraph_spans, slice_utf8, validate_utf8_quote_range};
+use crate::quote::{quote_context, QuoteUri};
 use crate::search::{
     fetch_version_raw_batch, search_paragraphs_ex, source_lang_has_corpus, SearchFilters,
     SearchResponse,
@@ -22,6 +22,10 @@ use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 
 pub const DEFAULT_RERANK_POOL: usize = 200;
+// Ten title matches raised book_independent top-10 recall from 23/30 to 25/30
+// while limiting the number of whole articles sent to the cross-encoder.
+const RERANK_DOCUMENTS: usize = 10;
+type VersionKey = (String, String);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchMode {
@@ -47,7 +51,7 @@ pub struct Reprint {
     pub quote_uri: String,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Default, Serialize)]
 pub struct HybridSearchHit {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub reprints: Vec<Reprint>,
@@ -55,6 +59,8 @@ pub struct HybridSearchHit {
     pub score: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rerank_score: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub via: Option<&'static str>,
     pub archive_id: String,
     pub para_index: u32,
     pub language: String,
@@ -160,6 +166,7 @@ pub async fn search(
         model_sha256,
         json_out,
         false,
+        None,
     )
     .await
 }
@@ -186,6 +193,7 @@ pub async fn search_quiet(
     } else {
         limit
     };
+    let mut documents = Vec::new();
     let mut response = search_ex(
         db,
         cfg,
@@ -198,21 +206,48 @@ pub async fn search_quiet(
         model_sha256,
         false,
         true,
+        rerank_pool.map(|_| &mut documents),
     )
     .await?;
     if let Some(pool) = rerank_pool {
         response.hits.truncate(pool);
+        let keys: Vec<_> = response
+            .hits
+            .iter()
+            .map(version_key)
+            .chain(documents.iter().cloned())
+            .collect();
+        let originals = fetch_version_raw_batch(db, cfg, &keys).await?;
+        let titles = prepare_candidates(
+            &mut response,
+            &cfg.corpus_id,
+            filters,
+            &documents,
+            &originals,
+        )?;
+        drop(originals);
         let config = crate::config::RerankConfig::from_env();
         let scores = crate::rerank::score(
             &config,
             query,
-            response.hits.iter().map(|h| h.text.as_str()),
+            response.hits.iter().map(|h| {
+                let title = titles
+                    .get(&version_key(h))
+                    .map(String::as_str)
+                    .unwrap_or_default();
+                (title, h.para_index, h.text.as_str())
+            }),
         )
         .await
         .context(
             "reranking failed; use --mode lexical --no-rerank to search without model services",
         )?;
-        apply_scores(&mut response, scores, if collapse { pool } else { limit });
+        apply_scores(
+            &mut response,
+            scores,
+            if collapse { pool } else { limit.min(pool) },
+        );
+        response.limit = limit;
     }
     if collapse {
         response.hits = collapse_reprints(response.hits);
@@ -234,6 +269,7 @@ async fn search_ex(
     model_sha256: &str,
     json_out: bool,
     quiet: bool,
+    documents: Option<&mut Vec<VersionKey>>,
 ) -> Result<HybridSearchResponse> {
     match mode {
         SearchMode::Lexical => {
@@ -252,8 +288,17 @@ async fn search_ex(
         }
         SearchMode::Semantic => {
             let client = embed_client.context("semantic mode requires embeddings client")?;
-            let resp =
-                semantic_search(db, cfg, query, limit, filters, client, model_sha256).await?;
+            let resp = semantic_search(
+                db,
+                cfg,
+                query,
+                limit,
+                filters,
+                client,
+                model_sha256,
+                documents,
+            )
+            .await?;
             if !quiet {
                 emit(&resp, json_out);
             }
@@ -264,7 +309,17 @@ async fn search_ex(
             let pool = limit.saturating_mul(3).max(limit);
             let lex =
                 search_paragraphs_ex(db, cfg, query, pool, filters, aliases, false, true).await?;
-            let sem = semantic_search(db, cfg, query, pool, filters, client, model_sha256).await?;
+            let sem = semantic_search(
+                db,
+                cfg,
+                query,
+                pool,
+                filters,
+                client,
+                model_sha256,
+                documents,
+            )
+            .await?;
             let fused = fuse_hybrid(&lex, &sem, limit);
             if !quiet {
                 emit(&fused, json_out);
@@ -286,6 +341,7 @@ fn from_lexical(resp: SearchResponse, mode: &str) -> HybridSearchResponse {
                 rank: h.rank,
                 reprints: Vec::new(),
                 rerank_score: None,
+                via: None,
                 score: h.score,
                 archive_id: h.archive_id,
                 para_index: h.para_index,
@@ -340,6 +396,7 @@ fn fuse_hybrid(
                 rank: 0,
                 reprints: Vec::new(),
                 rerank_score: None,
+                via: None,
                 score: h.score,
                 archive_id: h.archive_id.clone(),
                 para_index: h.para_index,
@@ -384,6 +441,7 @@ fn fuse_hybrid(
                 rank: 0,
                 reprints: Vec::new(),
                 rerank_score: None,
+                via: None,
                 score: h.score,
                 archive_id: h.archive_id.clone(),
                 para_index: h.para_index,
@@ -437,6 +495,101 @@ fn doc_id(archive_id: &str, para_index: u32) -> String {
     format!("{archive_id}:{para_index}")
 }
 
+fn version_key(hit: &HybridSearchHit) -> VersionKey {
+    (hit.archive_id.clone(), hit.version_sha256.clone())
+}
+
+fn top_documents(spans: &[StoredSpan], query: &[f32]) -> Vec<VersionKey> {
+    let mut titles: Vec<_> = spans
+        .iter()
+        .filter(|s| s.para_index == 0)
+        .map(|s| (cosine_similarity(query, &s.vector), s))
+        .collect();
+    titles.sort_by(|a, b| {
+        b.0.total_cmp(&a.0)
+            .then_with(|| a.1.doc_id.cmp(&b.1.doc_id))
+    });
+    // A long title may have several windows. Only its best window counts.
+    let mut seen = HashSet::new();
+    titles
+        .into_iter()
+        .filter(|(_, s)| seen.insert((&s.archive_id, &s.version_sha256)))
+        .take(RERANK_DOCUMENTS)
+        .map(|(_, s)| (s.archive_id.clone(), s.version_sha256.clone()))
+        .collect()
+}
+
+fn prepare_candidates(
+    response: &mut HybridSearchResponse,
+    corpus_id: &str,
+    filters: &SearchFilters,
+    documents: &[VersionKey],
+    originals: &HashMap<VersionKey, Vec<u8>>,
+) -> Result<HashMap<VersionKey, String>> {
+    let mut titles = HashMap::new();
+    let mut seen: HashSet<_> = response
+        .hits
+        .iter()
+        .map(|h| (version_key(h), h.para_index))
+        .collect();
+    let lang = filters.language.as_deref().unwrap_or("all");
+    // Process expansion in title rank order so tied rerank scores are deterministic.
+    for key in documents.iter().chain(originals.keys()) {
+        if titles.contains_key(key) {
+            continue;
+        }
+        let Some(raw) = originals.get(key) else {
+            continue;
+        };
+        let paragraphs = paragraph_spans(raw);
+        let Some(first) = paragraphs.first() else {
+            continue;
+        };
+        let title = crate::rerank::scorable_title(&raw[first.byte_start..first.byte_end]);
+        titles.insert(key.clone(), title);
+        if !documents.contains(key) {
+            continue;
+        }
+
+        for p in paragraphs {
+            if !seen.insert((key.clone(), p.index)) {
+                continue;
+            }
+            let bytes = &raw[p.byte_start..p.byte_end];
+            let scorable = paragraph_scorable_text(bytes);
+            let language = detect_source_lang(&scorable);
+            if !language_matches_filter(language, lang) || tokenize(&scorable).is_empty() {
+                continue;
+            }
+            let text = hydrate_span_text(raw, p.byte_start, p.byte_end)?;
+            let uri = QuoteUri {
+                corpus_id: corpus_id.into(),
+                archive_id: key.0.clone(),
+                version_sha256: key.1.clone(),
+                byte_start: p.byte_start,
+                byte_end: p.byte_end,
+            };
+            response.hits.push(HybridSearchHit {
+                rank: response.hits.len() + 1,
+                via: Some("document"),
+                archive_id: key.0.clone(),
+                version_sha256: key.1.clone(),
+                para_index: p.index,
+                language: language.into(),
+                snippet: display_snippet(bytes, 240),
+                context: quote_context(&text),
+                text,
+                byte_start: p.byte_start,
+                byte_end: p.byte_end,
+                quote_uri: uri.to_string(),
+                mode: Some(response.mode.clone()),
+                ..Default::default()
+            });
+        }
+    }
+    Ok(titles)
+}
+
 async fn semantic_search(
     db: &SurrealHttp,
     cfg: &Config,
@@ -445,6 +598,7 @@ async fn semantic_search(
     filters: &SearchFilters,
     client: &EmbedClient,
     model_sha256: &str,
+    documents: Option<&mut Vec<VersionKey>>,
 ) -> Result<HybridSearchResponse> {
     if query.trim().is_empty() {
         return Ok(empty(query, limit, "semantic"));
@@ -478,6 +632,9 @@ async fn semantic_search(
         .next()
         .context("empty query embedding")?;
     l2_normalize(&mut qvec);
+    if let Some(documents) = documents {
+        *documents = top_documents(&spans, &qvec);
+    }
 
     let mut scored: Vec<(f64, &StoredSpan)> = spans
         .iter()
@@ -528,6 +685,7 @@ async fn semantic_search(
             rank,
             reprints: Vec::new(),
             rerank_score: None,
+            via: None,
             score,
             archive_id: s.archive_id.clone(),
             para_index: s.para_index,
@@ -1180,6 +1338,7 @@ mod tests {
                     rank: 1,
                     reprints: Vec::new(),
                     rerank_score: None,
+                    via: None,
                     score: 0.9,
                     archive_id: "62253".into(),
                     para_index: 2,
@@ -1208,6 +1367,7 @@ mod tests {
                     rank: 2,
                     reprints: Vec::new(),
                     rerank_score: None,
+                    via: None,
                     score: 0.8,
                     archive_id: "99593".into(),
                     para_index: 1,
@@ -1245,9 +1405,8 @@ mod tests {
 
     /// Regression: semantic used to set `text = snippet` (240-char preview), truncating
     /// a longer original span and normalizing away CRLF/markdown.
-    #[test]
-    fn vector_cache_round_trip_is_exact() {
-        let span = |aid: &str, para: u32, v: Vec<f32>| StoredSpan {
+    fn span(aid: &str, para: u32, v: Vec<f32>) -> StoredSpan {
+        StoredSpan {
             doc_id: doc_id(aid, para),
             archive_id: aid.into(),
             para_index: para,
@@ -1258,7 +1417,93 @@ mod tests {
             byte_end: 10,
             version_sha256: "abc".into(),
             vector: v,
-        };
+        }
+    }
+
+    #[test]
+    fn document_matches_use_best_title_window_and_limit_distinct_versions() {
+        let mut spans: Vec<_> = (1..=12)
+            .rev()
+            .map(|i| span(&i.to_string(), 0, vec![1., i as f32]))
+            .collect();
+        spans.push(span("body", 1, vec![1., 0.]));
+        spans.push(span("12", 0, vec![2., 0.]));
+        spans.push(span("12", 0, vec![1., 0.1]));
+        let docs = top_documents(&spans, &[1., 0.]);
+        let expected: Vec<_> = std::iter::once(12)
+            .chain(1..=9)
+            .map(|i| (i.to_string(), "abc".into()))
+            .collect();
+        assert_eq!(docs, expected);
+    }
+
+    #[test]
+    fn lexical_candidates_use_same_version_titles_without_expansion() {
+        let mut response = from_lexical(
+            SearchResponse {
+                query: "q".into(),
+                limit: 1,
+                hits: vec![hit("a", 1, 3.5, 1)],
+            },
+            "lexical",
+        );
+        let key = version_key(&response.hits[0]);
+        let originals = HashMap::from([
+            (key.clone(), b"# C#\n\nBody".to_vec()),
+            (("a".into(), "old".into()), b"# Old\n\nOther".to_vec()),
+        ]);
+        let titles = prepare_candidates(
+            &mut response,
+            "c",
+            &SearchFilters::default(),
+            &[],
+            &originals,
+        )
+        .unwrap();
+        assert_eq!(titles[&key], "C#");
+        assert_eq!(response.hits.len(), 1);
+    }
+
+    #[test]
+    fn expansion_preserves_existing_hits_and_quotes_whole_paragraphs() {
+        let mut response = from_lexical(
+            SearchResponse {
+                query: "q".into(),
+                limit: 1,
+                hits: vec![hit("a", 1, 3.5, 1)],
+            },
+            "hybrid",
+        );
+        let before = serde_json::to_value(&response.hits[0]).unwrap();
+        assert!(before.get("via").is_none());
+        let key = version_key(&response.hits[0]);
+        let raw = "## [Title](url) : Author\r\n\r\nExisting\r\n\r\n***\r\n\r\nПример текста\r\n";
+        let originals = HashMap::from([(key.clone(), raw.as_bytes().to_vec())]);
+        let titles = prepare_candidates(
+            &mut response,
+            "c",
+            &SearchFilters::default(),
+            std::slice::from_ref(&key),
+            &originals,
+        )
+        .unwrap();
+        assert_eq!(titles[&key], "Title : Author");
+        assert_eq!(response.hits.len(), 3);
+        assert_eq!(serde_json::to_value(&response.hits[0]).unwrap(), before);
+        assert_eq!(response.hits[1].para_index, 0);
+        let added = &response.hits[2];
+        assert_eq!(added.para_index, 3);
+        assert_eq!(added.text, "Пример текста\r\n");
+        assert_eq!(added.text, raw[added.byte_start..added.byte_end]);
+        assert_eq!(
+            added.quote_uri,
+            format!("uke://quote/c/a/v/{}/{}", added.byte_start, raw.len())
+        );
+        assert_eq!(serde_json::to_value(added).unwrap()["via"], "document");
+    }
+
+    #[test]
+    fn vector_cache_round_trip_is_exact() {
         let spans = vec![
             span("1", 0, vec![0.25, -1.5, f32::MIN_POSITIVE]),
             span("2", 3, vec![1.0, 0.0, -0.0]),

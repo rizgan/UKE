@@ -140,7 +140,7 @@ enum Commands {
         /// Reranking is already enabled by default (accepted for compatibility).
         #[arg(long = "rerank")]
         explicit_rerank: bool,
-        /// Maximum number of candidates to rescore.
+        /// Initial candidates to rescore before document expansion.
         #[arg(long, default_value_t = hybrid_search::DEFAULT_RERANK_POOL)]
         rerank_pool: usize,
         /// Фильтр archive_id (doc_current membership).
