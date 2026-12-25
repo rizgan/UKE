@@ -1,0 +1,8 @@
+55 questions with an answer paragraph, 5 without
+run                         S@5   R@20   R@50  nDCG@10    P@5 unjudged@10
+full-hybrid-rerank200     0.945  0.721  0.757    0.840  0.782         0.0
+ctx-hybrid-rerank200      0.964  0.703  0.740    0.823  0.775         0.0
+
+answer check, codex reads the first 10 hits of ctx-hybrid-rerank200:
+answerable  questions:  55, answer check right on 53 (96%)
+no answer   questions:   5, answer check right on 5 (100%)

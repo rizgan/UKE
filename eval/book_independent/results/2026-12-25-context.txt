@@ -1,0 +1,9 @@
+60 questions with an answer paragraph, 40 without
+30 questions with a known source paragraph (src@10: found in the first 10)
+run                         S@5   R@20   R@50  nDCG@10    P@5 unjudged@10  src@10
+hybrid-rerank200          0.883  0.756  0.861    0.749  0.473         0.0   0.733
+ctx-hybrid-rerank200      0.900  0.760  0.872    0.766  0.450         0.1   0.833
+
+answer check, codex reads the first 10 hits of ctx-hybrid-rerank200:
+answerable  questions:  60, answer check right on 60 (100%)
+no answer   questions:  40, answer check right on 40 (100%)

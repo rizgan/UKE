@@ -5,6 +5,7 @@
     python scripts/book_eval.py run    NAME -- <extra uke search args>   (e.g. --mode hybrid)
     python scripts/book_eval.py score  NAME [NAME...]
     python scripts/book_eval.py agree  [--cli codex] [--sample 400]   (second judge, agreement)
+    python scripts/book_eval.py verify NAME [--cli codex] [--top 10]  (answer check by a second model)
 
 Paragraphs are identified by `archive_id:version_sha256:para_index`, so a hit on a window of a
 long paragraph and a hit on the whole paragraph are the same paragraph.
@@ -265,6 +266,56 @@ def cmd_agree(a: argparse.Namespace) -> None:
           sum(x and not y for x, y in ans), "| only", a.cli, sum(y and not x for x, y in ans))
 
 
+def second_labels(cli: str) -> dict[tuple[str, str], int]:
+    path = JUDGMENTS.with_name(f"judgments-{cli}.jsonl")
+    out: dict[tuple[str, str], int] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            j = json.loads(line)
+            out[(j["qid"], j["para"])] = j["label"]
+    return out
+
+
+def cmd_verify(a: argparse.Namespace) -> None:
+    """Answer check: a second model reads the first `top` hits of a run; the question counts as
+    answered when it labels one of them 2. Compared with the pool judgments of the first judge."""
+    qs = {q["id"]: q for q in questions()}
+    ranking = json.loads((WORK / "runs" / f"{a.name}.json").read_text(encoding="utf-8"))
+    judged = load_judgments()
+    second = second_labels(a.cli)
+    todo: dict[str, list[tuple[str, str]]] = {}
+    for qid, ranked in ranking.items():
+        pool = json.loads((WORK / "pool" / f"{qid}.json").read_text(encoding="utf-8"))
+        for para in ranked[:a.top]:
+            if (qid, para) not in second and para in pool:
+                todo.setdefault(qid, []).append((para, pool[para]["text"]))
+    jobs = [(qid, items[i:i + a.batch]) for qid, items in todo.items() for i in range(0, len(items), a.batch)]
+    print(len(jobs), "batches for", a.cli, flush=True)
+    path = JUDGMENTS.with_name(f"judgments-{a.cli}.jsonl")
+    with futures.ThreadPoolExecutor(a.workers) as pool, path.open("a", encoding="utf-8", newline="\n") as out:
+        running = {pool.submit(judge_batch, qs[qid]["question"], batch, a.cli): (qid, batch) for qid, batch in jobs}
+        for fut in futures.as_completed(running):
+            qid, batch = running[fut]
+            try:
+                labels = fut.result()
+            except Exception as e:  # one failed batch must not lose the others
+                print(qid, "judge failed:", e, file=sys.stderr, flush=True)
+                continue
+            for para, _ in batch:
+                second[(qid, para)] = labels[para]
+                out.write(json.dumps({"qid": qid, "para": para, "label": labels[para], "judge": a.cli}) + "\n")
+            out.flush()
+    rows = {"answerable": [0, 0], "no answer": [0, 0]}
+    for qid, ranked in ranking.items():
+        truth = any(l == 2 for (q, _), l in judged.items() if q == qid)
+        said = any(second.get((qid, p)) == 2 for p in ranked[:a.top])
+        row = rows["answerable" if truth else "no answer"]
+        row[0] += 1
+        row[1] += said == truth
+    for kind, (n, ok) in rows.items():
+        print(f"{kind:11} questions: {n:3}, answer check right on {ok} ({ok / max(n, 1):.0%})")
+
+
 def cmd_run(a: argparse.Namespace) -> None:
     run_dir = WORK / "runs"
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -335,6 +386,9 @@ def main() -> None:
     s = sub.add_parser("agree"); s.add_argument("--cli", default="codex"); s.add_argument("--sample", type=int, default=400)
     s.add_argument("--seed", type=int, default=1); s.add_argument("--batch", type=int, default=12)
     s.add_argument("--workers", type=int, default=3)
+    s = sub.add_parser("verify"); s.add_argument("name"); s.add_argument("--cli", default="codex")
+    s.add_argument("--top", type=int, default=10); s.add_argument("--batch", type=int, default=10)
+    s.add_argument("--workers", type=int, default=3)
     s = sub.add_parser("run"); s.add_argument("name"); s.add_argument("--only")
     s.add_argument("search_args", nargs=argparse.REMAINDER)
     s = sub.add_parser("score"); s.add_argument("names", nargs="+")
@@ -344,7 +398,7 @@ def main() -> None:
     if a.cmd in ("pool", "run"):
         WORK.mkdir(parents=True, exist_ok=True)
         shutil.copy2(BUILT_UKE, UKE)
-    {"pool": cmd_pool, "judge": cmd_judge, "agree": cmd_agree, "run": cmd_run, "score": cmd_score}[a.cmd](a)
+    {"pool": cmd_pool, "judge": cmd_judge, "agree": cmd_agree, "verify": cmd_verify, "run": cmd_run, "score": cmd_score}[a.cmd](a)
 
 
 if __name__ == "__main__":
