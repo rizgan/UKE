@@ -134,11 +134,14 @@ enum Commands {
         /// Group exact and near-identical paragraphs after ranking.
         #[arg(long)]
         collapse_reprints: bool,
-        /// Reorder candidates using the configured cross-encoder.
-        #[arg(long)]
+        /// Disable cross-encoder reranking.
+        #[arg(long = "no-rerank", action = clap::ArgAction::SetFalse)]
         rerank: bool,
-        /// Maximum number of candidates to score with --rerank.
-        #[arg(long, default_value_t = 50)]
+        /// Reranking is already enabled by default (accepted for compatibility).
+        #[arg(long = "rerank")]
+        explicit_rerank: bool,
+        /// Maximum number of candidates to rescore.
+        #[arg(long, default_value_t = hybrid_search::DEFAULT_RERANK_POOL)]
         rerank_pool: usize,
         /// Фильтр archive_id (doc_current membership).
         #[arg(long, alias = "source")]
@@ -146,8 +149,8 @@ enum Commands {
         /// ar | ru | all — фильтр языка источника (по фактическому тексту абзаца).
         #[arg(long, visible_alias = "language", default_value = "all")]
         lang: String,
-        /// lexical | semantic | hybrid (по умолчанию lexical — поведение этапа 2).
-        #[arg(long, default_value = "lexical")]
+        /// lexical | semantic | hybrid
+        #[arg(long, default_value = "hybrid")]
         mode: String,
         /// Машиночитаемый JSON на stdout.
         #[arg(long)]
@@ -689,6 +692,7 @@ async fn main() -> Result<()> {
             query,
             collapse_reprints,
             rerank,
+            explicit_rerank: _,
             rerank_pool,
             limit,
             archive,
@@ -1459,4 +1463,39 @@ async fn cmd_smoke_test() -> Result<()> {
 
 fn print_json(rows: &[Value]) {
     println!("{}", serde_json::to_string_pretty(rows).unwrap_or_default());
+}
+
+#[test]
+fn search_cli_defaults_and_overrides() {
+    for (flags, expected_mode, enabled, pool) in [
+        (vec![], "hybrid", true, 200),
+        (vec!["--no-rerank"], "hybrid", false, 200),
+        (
+            vec!["--mode", "lexical", "--no-rerank"],
+            "lexical",
+            false,
+            200,
+        ),
+        (
+            vec!["--rerank", "--rerank-pool", "300"],
+            "hybrid",
+            true,
+            300,
+        ),
+    ] {
+        let cli = Cli::try_parse_from(["uke", "search", "query"].into_iter().chain(flags)).unwrap();
+        let Commands::Search {
+            mode,
+            rerank,
+            rerank_pool,
+            ..
+        } = cli.command
+        else {
+            panic!("expected search")
+        };
+        assert_eq!(
+            (mode.as_str(), rerank, rerank_pool),
+            (expected_mode, enabled, pool)
+        );
+    }
 }

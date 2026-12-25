@@ -21,6 +21,8 @@ use anyhow::{bail, Context, Result};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 
+pub const DEFAULT_RERANK_POOL: usize = 200;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchMode {
     Lexical,
@@ -206,7 +208,10 @@ pub async fn search_quiet(
             query,
             response.hits.iter().map(|h| h.text.as_str()),
         )
-        .await?;
+        .await
+        .context(
+            "reranking failed; use --mode lexical --no-rerank to search without model services",
+        )?;
         apply_scores(&mut response, scores, if collapse { pool } else { limit });
     }
     if collapse {
@@ -459,7 +464,7 @@ async fn semantic_search(
     let spans = load_current_embeddings(db, cfg, client.model(), model_sha256, filters).await?;
     if spans.is_empty() {
         bail!(
-            "no embeddings indexed for model {} / {}; run `uke index` first",
+            "no embeddings indexed for model {} / {}; run `uke index` first or use --mode lexical --no-rerank",
             client.model(),
             model_sha256
         );
@@ -468,7 +473,7 @@ async fn semantic_search(
     let mut qvec = client
         .embed_texts(&[query.to_string()])
         .await
-        .context("query embedding failed (not faked)")?
+        .context("query embedding failed; use --mode lexical --no-rerank to search without model services")?
         .into_iter()
         .next()
         .context("empty query embedding")?;

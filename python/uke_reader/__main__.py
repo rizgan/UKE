@@ -48,7 +48,7 @@ class Corpus:
             if not isinstance(query, str) or not query.strip() or (scope and scope not in self.documents):
                 results.append({"error": "Provide a query and a previously observed document for scoped search."})
                 continue
-            args = [self.binary, "search", "--database", self.database, "--mode", "lexical",
+            args = [self.binary, "search", "--database", self.database, "--mode", "lexical", "--no-rerank",
                     "--lang", "all", "--limit", "12", "--json"]
             if scope:
                 args.extend(["--archive", scope])

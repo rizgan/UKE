@@ -60,6 +60,14 @@ def para_key(hit: dict) -> str:
 
 
 def search(query: str, args: list[str]) -> list[dict]:
+    # Preserve the original benchmark defaults across CLI versions.
+    options = {arg.split("=", 1)[0] for arg in args}
+    if "--mode" not in options:
+        args = [*args, "--mode", "lexical"]
+    if not options.intersection({"--rerank", "--no-rerank"}):
+        args = [*args, "--no-rerank"]
+    elif "--rerank" in options and "--rerank-pool" not in options:
+        args = [*args, "--rerank-pool", "50"]
     out = subprocess.run(
         [str(UKE), "search", query, "--json", *args],
         capture_output=True, cwd=ROOT, timeout=3600,
