@@ -46,7 +46,7 @@ pub fn tool_defs() -> Value {
                     "mode": {"type": "string", "enum": ["lexical", "semantic", "hybrid"], "default": "hybrid", "description": "multi_hop defaults to and requires lexical."},
                     "collapse_reprints": {"type": "boolean", "default": false, "description": "Group exact and near-identical paragraphs after ranking. Return other citations in reprints."},
                     "rerank": {"type": "boolean", "default": true, "description": "Rescore hits in any mode before selecting reader passages. Adds rerank_score to hits. Unavailable for multi_hop."},
-                    "rerank_pool": {"type": "integer", "minimum": 1, "maximum": MAX_RERANK_POOL, "default": DEFAULT_RERANK_POOL, "description": "Maximum candidates to score before applying limit when rerank is true."},
+                    "rerank_pool": {"type": "integer", "minimum": 1, "maximum": MAX_RERANK_POOL, "default": DEFAULT_RERANK_POOL, "description": "Initial candidates before document expansion. Also caps returned hits when reranking."},
                     "language": {"type": "string", "enum": ["all", "ar", "ru"], "default": "all"},
                     "task": {"type": "string", "enum": ["search", "multi_hop", "verify"], "default": "search", "description": "Choose multi_hop only for explicit multi-hop question answering; verify uses single retrieval."},
                     "reader_anchor_count": {"type": "integer", "enum": [3, 6], "default": 6, "description": "Maximum initial ranked passages used to build reader_context."},
