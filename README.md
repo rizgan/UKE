@@ -48,6 +48,18 @@ Run llama-server with `--pooling rank`. The defaults are `UKE_RERANK_BASE_URL=ht
 
 For agent access, run `cargo run -- mcp` and configure your client as described in the [MCP guide](docs/MCP.md). Give the MCP process the same corpus and database settings used for import.
 
+## Check an answer before writing
+
+From the repository root, set `PYTHONPATH=python`, put `uke` on PATH (or set `UKE_BIN`), and sign in to Codex CLI with ChatGPT.
+
+```sh
+python -m uke_reader check "What is the role of a Sheikh?" --top 10 --database ezidi_book
+```
+
+Omit `--database` to use the configured database. Codex reads up to 2,500 characters per hit from the first 10 default search results (hybrid, rerank 200, document context). Each entry in `answers` (label 2) or `on_topic` (label 1) contains `quote_uri`, `archive_id`, and the full hit `text`. Unrelated hits (0) are omitted.
+
+**Write a sentence only when a label-2 hit supports it.** Reopen its `quote_uri` to verify the wording. If `answered` is false, the checked hits contain no answer. Try another query or increase `--top`.
+
 ## Evaluation results
 
 ### Finding Arabic evidence from Russian and Arabic queries

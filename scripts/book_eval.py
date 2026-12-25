@@ -40,6 +40,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "python"))
+from uke_reader.book_prompt import judge_prompt
+
 # BOOK_EVAL_SET: another question set with the same layout, e.g. eval/book_independent.
 SET = ROOT / os.environ.get("BOOK_EVAL_SET", "eval/book")
 QUESTIONS = SET / "questions.jsonl"
@@ -51,7 +54,6 @@ BUILT_UKE = Path(os.environ.get("BOOK_EVAL_UKE") or
 # Searches run from a copy: Windows locks a running exe and `cargo build` would fail for hours.
 UKE = WORK / BUILT_UKE.name
 JUDGE_MODEL = os.environ.get("BOOK_EVAL_JUDGE_MODEL", "claude-sonnet-5-6")
-JUDGE_CHARS = 2500
 
 
 def questions(only: str | None = None) -> list[dict]:
@@ -140,24 +142,6 @@ def load_judgments() -> dict[tuple[str, str], int]:
     return out
 
 
-PROMPT = """You label passages for a retrieval benchmark of a scholarly book about the Yezidi religion.
-
-Question: {question}
-
-For each passage give one label:
-2 = the passage itself states the answer or a substantial part of it, so a book could cite it for the answer;
-1 = about the topic of the question but does not state its answer;
-0 = not about the question.
-Judge only by what the passage says; do not fill gaps with your own knowledge. A passage that only
-mentions the words of the question without answering it is 1, not 2.
-
-Passages:
-{passages}
-
-Reply with JSON only, one object per passage, in the same order:
-[{{"id": "p1", "label": 0}}, ...]"""
-
-
 def ask_judge(cli: str, prompt: str) -> str:
     if cli == "claude":
         out = subprocess.run(["claude", "-p", "--model", JUDGE_MODEL], input=prompt.encode("utf-8"),
@@ -172,10 +156,7 @@ def ask_judge(cli: str, prompt: str) -> str:
 
 
 def judge_batch(question: str, batch: list[tuple[str, str]], cli: str = "claude") -> dict[str, int]:
-    passages = "\n\n".join(
-        f"<passage id=\"p{i + 1}\">\n{text[:JUDGE_CHARS]}\n</passage>" for i, (_, text) in enumerate(batch)
-    )
-    prompt = PROMPT.format(question=question, passages=passages)
+    prompt = judge_prompt(question, [text for _, text in batch])
     for attempt in range(3):
         reply = ask_judge(cli, prompt)
         start, end = reply.find("["), reply.rfind("]")

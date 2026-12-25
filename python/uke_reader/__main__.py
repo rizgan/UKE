@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import uuid
 
 from . import research
@@ -83,6 +84,10 @@ def default_attempt_root(repo: Path) -> Path:
 
 
 def main():
+    if sys.argv[1:2] == ["check"]:
+        from .check import main as check_main
+        return check_main(sys.argv[2:])
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
     parser.add_argument("--database", required=True)
