@@ -240,6 +240,7 @@ pub async fn run_eval(
             embed_client.as_ref(),
             &cfg.embed_model_sha256,
             None,
+            false,
         )
         .await
         .with_context(|| format!("eval search failed for question {}", q.id))?;

@@ -40,7 +40,15 @@ impl SearchMode {
 }
 
 #[derive(Clone, Debug, Serialize)]
+pub struct Reprint {
+    pub archive_id: String,
+    pub quote_uri: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
 pub struct HybridSearchHit {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reprints: Vec<Reprint>,
     pub rank: usize,
     pub score: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -105,7 +113,7 @@ struct StoredSpan {
 
 const RRF_K: f64 = 60.0;
 
-/// CLI search preserves the native output format when reranking is off.
+/// CLI search preserves the native output format when no post-processing is requested.
 pub async fn search(
     db: &SurrealHttp,
     cfg: &Config,
@@ -117,9 +125,10 @@ pub async fn search(
     embed_client: Option<&EmbedClient>,
     model_sha256: &str,
     rerank_pool: Option<usize>,
+    collapse: bool,
     json_out: bool,
 ) -> Result<HybridSearchResponse> {
-    if rerank_pool.is_some() {
+    if rerank_pool.is_some() || collapse {
         let response = search_quiet(
             db,
             cfg,
@@ -131,6 +140,7 @@ pub async fn search(
             embed_client,
             model_sha256,
             rerank_pool,
+            collapse,
         )
         .await?;
         emit(&response, json_out);
@@ -164,15 +174,21 @@ pub async fn search_quiet(
     embed_client: Option<&EmbedClient>,
     model_sha256: &str,
     rerank_pool: Option<usize>,
+    collapse: bool,
 ) -> Result<HybridSearchResponse> {
     if let Some(pool) = rerank_pool {
         anyhow::ensure!(limit > 0 && pool > 0, "limit and rerank-pool must be >= 1");
     }
+    let candidates = if collapse {
+        limit.saturating_mul(3)
+    } else {
+        limit
+    };
     let mut response = search_ex(
         db,
         cfg,
         query,
-        limit.max(rerank_pool.unwrap_or_default()),
+        candidates.max(rerank_pool.unwrap_or_default()),
         filters,
         aliases,
         mode,
@@ -191,7 +207,12 @@ pub async fn search_quiet(
             response.hits.iter().map(|h| h.text.as_str()),
         )
         .await?;
-        apply_scores(&mut response, scores, limit);
+        apply_scores(&mut response, scores, if collapse { pool } else { limit });
+    }
+    if collapse {
+        response.hits = collapse_reprints(response.hits);
+        response.hits.truncate(limit);
+        response.limit = limit;
     }
     Ok(response)
 }
@@ -258,6 +279,7 @@ fn from_lexical(resp: SearchResponse, mode: &str) -> HybridSearchResponse {
             .into_iter()
             .map(|h| HybridSearchHit {
                 rank: h.rank,
+                reprints: Vec::new(),
                 rerank_score: None,
                 score: h.score,
                 archive_id: h.archive_id,
@@ -311,6 +333,7 @@ fn fuse_hybrid(
             id,
             HybridSearchHit {
                 rank: 0,
+                reprints: Vec::new(),
                 rerank_score: None,
                 score: h.score,
                 archive_id: h.archive_id.clone(),
@@ -354,6 +377,7 @@ fn fuse_hybrid(
             })
             .or_insert(HybridSearchHit {
                 rank: 0,
+                reprints: Vec::new(),
                 rerank_score: None,
                 score: h.score,
                 archive_id: h.archive_id.clone(),
@@ -497,6 +521,7 @@ async fn semantic_search(
         let rank = hits.len() + 1;
         hits.push(HybridSearchHit {
             rank,
+            reprints: Vec::new(),
             rerank_score: None,
             score,
             archive_id: s.archive_id.clone(),
@@ -849,6 +874,28 @@ fn apply_scores(response: &mut HybridSearchResponse, scores: Vec<f64>, limit: us
     response.limit = limit;
 }
 
+fn collapse_reprints(hits: Vec<HybridSearchHit>) -> Vec<HybridSearchHit> {
+    let mut first = HashMap::<String, usize>::new();
+    let mut kept = Vec::<HybridSearchHit>::new();
+    for mut hit in hits {
+        // tokenize calls normalize_token for each token.
+        let key = tokenize(&paragraph_scorable_text(hit.text.as_bytes())).join(" ");
+        if !key.is_empty() {
+            if let Some(&index) = first.get(&key) {
+                kept[index].reprints.push(Reprint {
+                    archive_id: hit.archive_id,
+                    quote_uri: hit.quote_uri,
+                });
+                continue;
+            }
+            first.insert(key, kept.len());
+        }
+        hit.rank = kept.len() + 1;
+        kept.push(hit);
+    }
+    kept
+}
+
 fn emit(resp: &HybridSearchResponse, json_out: bool) {
     if json_out {
         if let Ok(s) = serde_json::to_string_pretty(resp) {
@@ -881,6 +928,9 @@ fn emit(resp: &HybridSearchResponse, json_out: bool) {
         println!("{}", h.snippet);
         println!("{}", h.quote_uri);
         println!("context: {}", h.context);
+        if !h.reprints.is_empty() {
+            println!("reprints: {}", h.reprints.len());
+        }
         println!("---");
     }
 }
@@ -910,6 +960,53 @@ mod tests {
             attribution_kind: None,
             attribution_cue: None,
             attribution_basis: None,
+        }
+    }
+
+    #[test]
+    fn reprints_follow_final_order_and_skip_empty_text() {
+        let texts = [
+            "خبر اليوم",
+            "خبر آخر",
+            "خَبَـر،   اليوم!",
+            "...",
+            "خبر  اليوم",
+            "",
+        ];
+        let hits = texts
+            .into_iter()
+            .enumerate()
+            .map(|(i, text)| {
+                let mut h = hit(&format!("doc{i}"), 1, 1., i + 1);
+                h.text = text.into();
+                h
+            })
+            .collect();
+        let mut response = from_lexical(
+            SearchResponse {
+                query: "q".into(),
+                limit: 6,
+                hits,
+            },
+            "lexical",
+        );
+        apply_scores(&mut response, vec![1., 5., 6., 3., 4., 2.], 6);
+        let kept = collapse_reprints(response.hits);
+        assert_eq!(
+            kept.iter()
+                .map(|h| (h.rank, h.archive_id.as_str()))
+                .collect::<Vec<_>>(),
+            [(1, "doc2"), (2, "doc1"), (3, "doc3"), (4, "doc5")]
+        );
+        assert_eq!(
+            serde_json::to_value(&kept[0]).unwrap()["reprints"],
+            serde_json::json!([
+                {"archive_id":"doc4","quote_uri":"uke://quote/c/doc4/v/0/1"},
+                {"archive_id":"doc0","quote_uri":"uke://quote/c/doc0/v/0/1"}
+            ])
+        );
+        for h in &kept[1..] {
+            assert!(serde_json::to_value(h).unwrap().get("reprints").is_none());
         }
     }
 
@@ -971,6 +1068,7 @@ mod tests {
             hits: vec![
                 HybridSearchHit {
                     rank: 1,
+                    reprints: Vec::new(),
                     rerank_score: None,
                     score: 0.9,
                     archive_id: "62253".into(),
@@ -998,6 +1096,7 @@ mod tests {
                 },
                 HybridSearchHit {
                     rank: 2,
+                    reprints: Vec::new(),
                     rerank_score: None,
                     score: 0.8,
                     archive_id: "99593".into(),

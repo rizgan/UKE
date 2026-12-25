@@ -131,6 +131,9 @@ enum Commands {
         query: String,
         #[arg(long, default_value = "5")]
         limit: usize,
+        /// Group copies of the same normalized paragraph after ranking.
+        #[arg(long)]
+        collapse_reprints: bool,
         /// Reorder candidates using the configured cross-encoder.
         #[arg(long)]
         rerank: bool,
@@ -684,6 +687,7 @@ async fn main() -> Result<()> {
         Commands::SmokeTest => cmd_smoke_test().await,
         Commands::Search {
             query,
+            collapse_reprints,
             rerank,
             rerank_pool,
             limit,
@@ -726,6 +730,7 @@ async fn main() -> Result<()> {
                 embed_client.as_ref(),
                 &cfg.embed_model_sha256,
                 rerank.then_some(rerank_pool),
+                collapse_reprints,
                 json,
             )
             .await?;

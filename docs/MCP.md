@@ -102,6 +102,16 @@ Returns include `structuredContent` (machine-readable) and a pretty-printed JSON
 
 **Not provided:** arbitrary SQL, shell, or external LLM review of drafts.
 
+### Collapse reprints in `search_corpus`
+
+Set `collapse_reprints` (boolean, default `false`) to keep the first hit for each
+nonempty, lexically normalized paragraph in any mode. After optional reranking,
+the server groups copies before applying `limit` and building `reader_context`.
+Only hits with copies include `reprints`, an array of `{archive_id, quote_uri}`
+objects in rank order. Search requests three times the limit or the rerank pool,
+whichever is larger. When reranking, only the scored pool participates, so fewer
+than `limit` distinct hits may remain.
+
 ### Optional reranking for `search_corpus`
 
 Set `rerank` (boolean, default `false`) to `true` to rescore lexical, semantic or
