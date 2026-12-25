@@ -1,0 +1,9 @@
+60 questions with an answer paragraph, 0 without
+30 questions with a known source paragraph (src@10: found in the first 10)
+run                         S@5   R@20   R@50  nDCG@10    P@5 unjudged@10  src@10
+lexical                   0.250  0.110  0.147    0.171  0.070         0.0   0.133
+semantic                  0.617  0.465  0.715    0.519  0.263         0.0   0.400
+hybrid                    0.633  0.413  0.637    0.436  0.240         0.0   0.367
+semantic-rerank100        0.883  0.768  0.852    0.758  0.480         0.0   0.733
+hybrid-rerank100          0.883  0.702  0.785    0.754  0.470         0.0   0.700
+hybrid-rerank200          0.883  0.788  0.882    0.759  0.473         0.0   0.733

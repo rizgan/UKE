@@ -4,6 +4,7 @@
     python scripts/book_eval.py judge  [--batch 12] [--workers 3]
     python scripts/book_eval.py run    NAME -- <extra uke search args>   (e.g. --mode hybrid)
     python scripts/book_eval.py score  NAME [NAME...]
+    python scripts/book_eval.py agree  [--cli codex] [--sample 400]   (second judge, agreement)
 
 Paragraphs are identified by `archive_id:version_sha256:para_index`, so a hit on a window of a
 long paragraph and a hit on the whole paragraph are the same paragraph.
@@ -30,15 +31,19 @@ import json
 import math
 import os
 import shutil
+import random
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-QUESTIONS = ROOT / "eval" / "book" / "questions.jsonl"
-JUDGMENTS = ROOT / "eval" / "book" / "judgments.jsonl"
-WORK = ROOT / "tmp" / "book_eval"
+# BOOK_EVAL_SET: another question set with the same layout, e.g. eval/book_independent.
+SET = ROOT / os.environ.get("BOOK_EVAL_SET", "eval/book")
+QUESTIONS = SET / "questions.jsonl"
+JUDGMENTS = SET / "judgments.jsonl"
+WORK = ROOT / "tmp" / "book_eval" / SET.name
 # BOOK_EVAL_UKE: evaluate another build, e.g. the one before a change.
 BUILT_UKE = Path(os.environ.get("BOOK_EVAL_UKE") or
                  ROOT / "target" / "release" / ("uke.exe" if os.name == "nt" else "uke"))
@@ -152,15 +157,26 @@ Reply with JSON only, one object per passage, in the same order:
 [{{"id": "p1", "label": 0}}, ...]"""
 
 
-def judge_batch(question: str, batch: list[tuple[str, str]]) -> dict[str, int]:
+def ask_judge(cli: str, prompt: str) -> str:
+    if cli == "claude":
+        out = subprocess.run(["claude", "-p", "--model", JUDGE_MODEL], input=prompt.encode("utf-8"),
+                             capture_output=True, timeout=600)
+        return out.stdout.decode("utf-8", "replace")
+    # codex: another vendor, used as a second judge to measure agreement.
+    with tempfile.TemporaryDirectory() as tmp:
+        last = Path(tmp) / "last.txt"
+        subprocess.run([shutil.which("codex") or "codex", "exec", "-s", "read-only", "--skip-git-repo-check", "-C", tmp,
+                        "-o", str(last), "-"], input=prompt.encode("utf-8"), capture_output=True, timeout=900)
+        return last.read_text(encoding="utf-8") if last.exists() else ""
+
+
+def judge_batch(question: str, batch: list[tuple[str, str]], cli: str = "claude") -> dict[str, int]:
     passages = "\n\n".join(
         f"<passage id=\"p{i + 1}\">\n{text[:JUDGE_CHARS]}\n</passage>" for i, (_, text) in enumerate(batch)
     )
     prompt = PROMPT.format(question=question, passages=passages)
     for attempt in range(3):
-        out = subprocess.run(["claude", "-p", "--model", JUDGE_MODEL], input=prompt.encode("utf-8"),
-                             capture_output=True, timeout=600)
-        reply = out.stdout.decode("utf-8", "replace")
+        reply = ask_judge(cli, prompt)
         start, end = reply.find("["), reply.rfind("]")
         try:
             labels = json.loads(reply[start:end + 1])
@@ -203,6 +219,52 @@ def cmd_judge(a: argparse.Namespace) -> None:
             print(f"{n}/{len(jobs)} {q['id']}", flush=True)
 
 
+def cmd_agree(a: argparse.Namespace) -> None:
+    """Label a random sample again with a second judge and report agreement."""
+    qs = {q["id"]: q for q in questions()}
+    judged = load_judgments()
+    out_path = JUDGMENTS.with_name(f"judgments-{a.cli}.jsonl")
+    second: dict[tuple[str, str], int] = {}
+    if out_path.exists():
+        for line in out_path.read_text(encoding="utf-8").splitlines():
+            j = json.loads(line)
+            second[(j["qid"], j["para"])] = j["label"]
+    keys = sorted(judged)
+    random.Random(a.seed).shuffle(keys)
+    todo = [k for k in keys[:a.sample] if k not in second]
+    by_q: dict[str, list[tuple[str, str]]] = {}
+    for qid, para in todo:
+        text = json.loads((WORK / "pool" / f"{qid}.json").read_text(encoding="utf-8"))[para]["text"]
+        by_q.setdefault(qid, []).append((para, text))
+    jobs = [(qid, items[i:i + a.batch]) for qid, items in by_q.items() for i in range(0, len(items), a.batch)]
+    print(len(jobs), "batches for", a.cli, flush=True)
+    with futures.ThreadPoolExecutor(a.workers) as pool, out_path.open("a", encoding="utf-8", newline="\n") as out:
+        running = {pool.submit(judge_batch, qs[qid]["question"], batch, a.cli): (qid, batch) for qid, batch in jobs}
+        for fut in futures.as_completed(running):
+            qid, batch = running[fut]
+            try:
+                labels = fut.result()
+            except Exception as e:  # one failed batch must not lose the others
+                print(qid, "judge failed:", e, file=sys.stderr, flush=True)
+                continue
+            for para, _ in batch:
+                second[(qid, para)] = labels[para]
+                out.write(json.dumps({"qid": qid, "para": para, "label": labels[para], "judge": a.cli}) + "\n")
+            out.flush()
+    both = [(judged[k], second[k]) for k in keys[:a.sample] if k in second]
+    n = len(both)
+    if not n:
+        sys.exit("no paragraph was judged by both")
+    agree = sum(x == y for x, y in both) / n
+    labels = (0, 1, 2)
+    pe = sum((sum(x == l for x, _ in both) / n) * (sum(y == l for _, y in both) / n) for l in labels)
+    kappa = (agree - pe) / (1 - pe) if pe < 1 else 1.0
+    ans = [(x == 2, y == 2) for x, y in both]
+    print(f"{n} paragraphs judged by both: exact agreement {agree:.3f}, Cohen kappa {kappa:.3f}")
+    print("'states the answer': both", sum(x and y for x, y in ans), "| only first judge",
+          sum(x and not y for x, y in ans), "| only", a.cli, sum(y and not x for x, y in ans))
+
+
 def cmd_run(a: argparse.Namespace) -> None:
     run_dir = WORK / "runs"
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -233,7 +295,16 @@ def cmd_score(a: argparse.Namespace) -> None:
     graded = {q["id"]: {p: l for (qid, p), l in judged.items() if qid == q["id"]} for q in qs}
     with_answer = [q["id"] for q in qs if answers[q["id"]]]
     print(f"{len(with_answer)} questions with an answer paragraph, {len(qs) - len(with_answer)} without")
-    print(f"{'run':24} {'S@5':>6} {'R@20':>6} {'R@50':>6} {'nDCG@10':>8} {'P@5':>6} {'unjudged@10':>11}")
+    # Questions written from an article know their source paragraph regardless of pooling.
+    sources: dict[str, set[str]] = {}
+    for line in JUDGMENTS.read_text(encoding="utf-8").splitlines():
+        j = json.loads(line)
+        if j.get("judge") == "source-of-question":
+            sources.setdefault(j["qid"], set()).add(j["para"])
+    if sources:
+        print(f"{len(sources)} questions with a known source paragraph (src@10: found in the first 10)")
+    print(f"{'run':24} {'S@5':>6} {'R@20':>6} {'R@50':>6} {'nDCG@10':>8} {'P@5':>6} {'unjudged@10':>11}"
+          + (f" {'src@10':>7}" if sources else ""))
     for name in a.names:
         ranking = json.loads((WORK / "runs" / f"{name}.json").read_text(encoding="utf-8"))
         s5 = r20 = r50 = ndcg = p5 = unjudged = 0.0
@@ -250,7 +321,9 @@ def cmd_score(a: argparse.Namespace) -> None:
             p5 += sum(1 for p in ranked[:5] if p in rel) / 5
             unjudged += sum(1 for p in ranked[:10] if p not in graded[qid])
         n = len(with_answer) or 1
-        print(f"{name:24} {s5 / n:6.3f} {r20 / n:6.3f} {r50 / n:6.3f} {ndcg / n:8.3f} {p5 / n:6.3f} {unjudged / n:11.1f}")
+        src = sum(bool(paras & set(ranking.get(qid, [])[:10])) for qid, paras in sources.items())
+        print(f"{name:24} {s5 / n:6.3f} {r20 / n:6.3f} {r50 / n:6.3f} {ndcg / n:8.3f} {p5 / n:6.3f} {unjudged / n:11.1f}"
+              + (f" {src / len(sources):7.3f}" if sources else ""))
 
 
 def main() -> None:
@@ -259,6 +332,9 @@ def main() -> None:
     s = sub.add_parser("pool"); s.add_argument("--depth", type=int, default=40); s.add_argument("--only")
     s = sub.add_parser("judge"); s.add_argument("--batch", type=int, default=12)
     s.add_argument("--workers", type=int, default=3); s.add_argument("--only")
+    s = sub.add_parser("agree"); s.add_argument("--cli", default="codex"); s.add_argument("--sample", type=int, default=400)
+    s.add_argument("--seed", type=int, default=1); s.add_argument("--batch", type=int, default=12)
+    s.add_argument("--workers", type=int, default=3)
     s = sub.add_parser("run"); s.add_argument("name"); s.add_argument("--only")
     s.add_argument("search_args", nargs=argparse.REMAINDER)
     s = sub.add_parser("score"); s.add_argument("names", nargs="+")
@@ -268,7 +344,7 @@ def main() -> None:
     if a.cmd in ("pool", "run"):
         WORK.mkdir(parents=True, exist_ok=True)
         shutil.copy2(BUILT_UKE, UKE)
-    {"pool": cmd_pool, "judge": cmd_judge, "run": cmd_run, "score": cmd_score}[a.cmd](a)
+    {"pool": cmd_pool, "judge": cmd_judge, "agree": cmd_agree, "run": cmd_run, "score": cmd_score}[a.cmd](a)
 
 
 if __name__ == "__main__":
