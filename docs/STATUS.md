@@ -6,14 +6,15 @@ Update this file when a meaningful step is finished. Newest first.
 
 - Database `ezidi_book`, corpus `ezidi-archive` (25 617 articles, 385 028 paragraphs), BGE-M3 on `:8888`,
   bge-reranker-v2-m3 on `:8889` (llama.cpp, `-b 8192 -ub 8192`: with `-ub 1024` long paragraphs fail).
-- Book eval (`eval/book/`, `scripts/book_eval.py`): hybrid + rerank of 100 candidates S@5 0.94, nDCG@10 0.86
-  (hybrid alone 0.89 / 0.59). See `docs/ROADMAP.md`.
+- Book eval (`eval/book/`, `scripts/book_eval.py`, full index): semantic or hybrid + rerank of 100 candidates
+  S@5 0.94, nDCG@10 0.85 (hybrid alone 0.89 / 0.59). See `docs/ROADMAP.md`.
 - Fixed: alias groups counted once per variant in BM25; free text over JSON-RPC (base64); HTTP 413 on big
   documents (`SURREAL_HTTP_MAX_RPC_BODY_SIZE`); long paragraphs embedded as windows; import and index wait out a
   database restart; live tests remove their databases; fmt and clippy clean and checked.
 - Faster: lexical snapshot 14× faster to build and without document originals (UKE-4); semantic search reads
   vectors from a local file and hydrates only its hits.
-- Through ADeveloper (Codex implements, Claude reviews): UKE-3 reranker, UKE-4 lexical speed, UKE-5 index progress.
+- Through ADeveloper (Codex implements, Claude reviews): UKE-3 reranker, UKE-4 lexical speed, UKE-5 index progress,
+  UKE-6 reranker in MCP search, UKE-7/8 `--collapse-reprints`.
 - Section 7.1 of the book: chapter `ch7`, readable copy `C:\Users\Dell\Documents\Езиды\Глава_7_1_Кастовая_система.md`.
 
 ## 2026-12-24 — clean environment, ADeveloper, accuracy roadmap

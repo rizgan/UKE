@@ -1,0 +1,9 @@
+54 questions with an answer paragraph, 6 without
+run                         S@5   R@20   R@50  nDCG@10    P@5 unjudged@10
+lexical-before            0.222  0.141  0.166    0.183  0.093         0.0
+lexical-v3                0.556  0.236  0.295    0.348  0.237         0.0
+full-lexical              0.556  0.236  0.295    0.348  0.237         0.0
+full-semantic             0.833  0.485  0.633    0.567  0.433         0.0
+full-hybrid               0.889  0.454  0.583    0.586  0.489         0.0
+full-semantic-rerank100   0.944  0.736  0.763    0.847  0.785         0.0
+full-hybrid-rerank100     0.944  0.713  0.768    0.843  0.767         0.0

@@ -15,7 +15,8 @@ Limits, honestly:
   Every run adds its first 20 hits to the pool and is judged before scoring
   (`unjudged@10` = 0 for all rows).
 - One LLM judge, no human check yet; a sample of labels should be checked by a person.
-- 2026-12-25: semantic search covered about 305 000 of 385 000 paragraphs (indexing was still
-  running); all rows were measured on that same state.
+- `results/2026-12-25.txt`: measured while semantic search covered about 305 000 of 385 000
+  paragraphs. `results/2026-12-25-full-index.txt` (`full-*` rankings): the complete index,
+  379 546 vectors; scores of all rows there use the final 7 723 judgments.
 - Questions were written by the same assistant that built the systems; a held-out set written
   by someone else is still needed before claims against other systems.
