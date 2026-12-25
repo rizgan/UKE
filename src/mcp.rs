@@ -45,6 +45,7 @@ pub fn tool_defs() -> Value {
                     "query": {"type": "string", "description": "Search query (AR/RU)."},
                     "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 5},
                     "mode": {"type": "string", "enum": ["lexical", "semantic", "hybrid"], "default": "lexical"},
+                    "collapse_reprints": {"type": "boolean", "default": false, "description": "Group matching normalized paragraphs after ranking. Return other citations in reprints."},
                     "rerank": {"type": "boolean", "default": false, "description": "Rescore hits in any mode before selecting reader passages. Adds rerank_score to hits. Unavailable for multi_hop."},
                     "rerank_pool": {"type": "integer", "minimum": 1, "maximum": MAX_RERANK_POOL, "default": DEFAULT_RERANK_POOL, "description": "Maximum candidates to score before applying limit when rerank is true."},
                     "language": {"type": "string", "enum": ["all", "ar", "ru"], "default": "all"},
@@ -436,6 +437,7 @@ async fn followup_search(
     filters: &SearchFilters,
     lang: &str,
     limit: usize,
+    collapse: bool,
     payload: &mut Value,
 ) {
     if std::env::var_os("UKE_FOLLOWUP_PYTHON").is_none() {
@@ -469,6 +471,7 @@ async fn followup_search(
                     None,
                     &cfg.embed_model_sha256,
                     None,
+                    collapse,
                 )
                 .await?;
                 reader_context::build(db, &cfg.corpus_id, query, &resp.hits, lang, 6).await
@@ -506,6 +509,12 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             let query = require_str(args, "query")?;
             let multi_hop = multi_hop_task(args)?;
             let pool = rerank_pool(args, multi_hop)?;
+            let collapse = match args.get("collapse_reprints") {
+                None => false,
+                Some(value) => value
+                    .as_bool()
+                    .context("collapse_reprints must be a boolean")?,
+            };
             let anchor_count = reader_anchor_count(args)?;
             let limit = opt_usize(args, "limit", if multi_hop { 20 } else { 5 }).clamp(1, 50);
             let mode = SearchMode::parse(opt_str(args, "mode").unwrap_or("lexical"))?;
@@ -541,6 +550,7 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
                 embed_ref,
                 &cfg.embed_model_sha256,
                 pool,
+                collapse,
             )
             .await?;
             let context =
@@ -549,7 +559,7 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             let mut payload = serde_json::to_value(resp)?;
             payload["reader_context"] = context;
             if multi_hop {
-                followup_search(state, query, &filters, lang, limit, &mut payload).await;
+                followup_search(state, query, &filters, lang, limit, collapse, &mut payload).await;
             }
             Ok(payload)
         }
@@ -765,6 +775,8 @@ mod tests {
             .find(|t| t["name"] == "search_corpus")
             .unwrap();
         let props = &search["inputSchema"]["properties"];
+        assert_eq!(props["collapse_reprints"]["type"], "boolean");
+        assert_eq!(props["collapse_reprints"]["default"], false);
         assert_eq!(props["rerank"]["type"], "boolean");
         assert_eq!(props["rerank"]["default"], false);
         let pool = &props["rerank_pool"];
@@ -796,6 +808,7 @@ mod tests {
             (json!({"rerank_pool": 0}), "rerank_pool"),
             (json!({"rerank": true, "rerank_pool": 201}), "rerank_pool"),
             (json!({"rerank_pool": 1.5}), "rerank_pool"),
+            (json!({"collapse_reprints": "true"}), "boolean"),
             (json!({"rerank": "true"}), "boolean"),
             (json!({"rerank": true, "task": "multi_hop"}), "multi_hop"),
         ] {
