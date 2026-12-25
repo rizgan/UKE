@@ -13,9 +13,10 @@ long paragraph and a hit on the whole paragraph are the same paragraph.
 with an LLM through the local `claude` CLI (subscription, no API key):
 2 = states the answer, 1 = on the topic only, 0 = unrelated. Judgments are appended to
 eval/book/judgments.jsonl and never rewritten. A question with no paragraph labelled 2 is
-a "no answer" question. `run` stores a system's ranking in tmp/book_eval/runs/, `score`
-reports Recall@20/50, nDCG@10, answer paragraphs in the top 5 (P@5) and, for questions without
-an answer, nothing to measure but how many of them a system still fills with hits.
+a "no answer" question. `run` stores a system's ranking in tmp/book_eval/runs/ and adds its first 20 hits to the
+pool (judge again after a run of a new system), `score`
+reports S@5 (an answer paragraph among the first 5), Recall@20/50 capped at the number of
+answer paragraphs, nDCG@10 and P@5, and how many of the first 10 hits were never judged.
 
 Pooled judgments are incomplete by construction: a paragraph no pooled system found is
 counted as not relevant. Re-pool after adding a system, then judge the new candidates.
@@ -37,7 +38,9 @@ ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS = ROOT / "eval" / "book" / "questions.jsonl"
 JUDGMENTS = ROOT / "eval" / "book" / "judgments.jsonl"
 WORK = ROOT / "tmp" / "book_eval"
-BUILT_UKE = ROOT / "target" / "release" / ("uke.exe" if os.name == "nt" else "uke")
+# BOOK_EVAL_UKE: evaluate another build, e.g. the one before a change.
+BUILT_UKE = Path(os.environ.get("BOOK_EVAL_UKE") or
+                 ROOT / "target" / "release" / ("uke.exe" if os.name == "nt" else "uke"))
 # Searches run from a copy: Windows locks a running exe and `cargo build` would fail for hours.
 UKE = WORK / BUILT_UKE.name
 JUDGE_MODEL = os.environ.get("BOOK_EVAL_JUDGE_MODEL", "claude-sonnet-5-6")
@@ -70,26 +73,35 @@ def queries(q: dict) -> list[str]:
     return [q["question"]] + ([q["arabic"]] if q.get("arabic") else [])
 
 
+POOL_FROM_RUNS = 20
+
+
+def add_to_pool(qid: str, hits: list[dict], found_by: str) -> int:
+    path = WORK / "pool" / f"{qid}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pool = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    for hit in hits:
+        key = para_key(hit)
+        old = pool.get(key)
+        # Keep the longest text seen: the whole paragraph rather than one window.
+        if old is None or len(hit["text"]) > len(old["text"]):
+            pool[key] = {"quote_uri": hit["quote_uri"], "text": hit["text"],
+                         "found_by": sorted(set((old or {}).get("found_by", [])) | {found_by})}
+        else:
+            old["found_by"] = sorted(set(old["found_by"]) | {found_by})
+    path.write_text(json.dumps(pool, ensure_ascii=False, indent=1), encoding="utf-8")
+    return len(pool)
+
+
 def cmd_pool(a: argparse.Namespace) -> None:
-    pool_dir = WORK / "pool"
-    pool_dir.mkdir(parents=True, exist_ok=True)
     for q in questions(a.only):
-        path = pool_dir / f"{q['id']}.json"
-        pool = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        size = 0
         for text in queries(q):
             # Hybrid is fused from these two lists; its top hits come from their tops.
             for mode in ("lexical", "semantic"):
-                for hit in search(text, ["--mode", mode, "--limit", str(a.depth), "--lang", "all"]):
-                    key = para_key(hit)
-                    old = pool.get(key)
-                    # Keep the longest text seen: the whole paragraph rather than one window.
-                    if old is None or len(hit["text"]) > len(old["text"]):
-                        pool[key] = {"quote_uri": hit["quote_uri"], "text": hit["text"],
-                                     "found_by": sorted(set((old or {}).get("found_by", [])) | {mode})}
-                    else:
-                        old["found_by"] = sorted(set(old["found_by"]) | {mode})
-        path.write_text(json.dumps(pool, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(q["id"], len(pool), "candidates", flush=True)
+                hits = search(text, ["--mode", mode, "--limit", str(a.depth), "--lang", "all"])
+                size = add_to_pool(q["id"], hits, mode)
+        print(q["id"], size, "candidates", flush=True)
 
 
 def load_judgments() -> dict[tuple[str, str], int]:
@@ -176,13 +188,16 @@ def cmd_run(a: argparse.Namespace) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     ranking = {}
     for q in questions(a.only):
-        seen, ranked = set(), []
+        seen, ranked, hits = set(), [], []
         for hit in search(q["question"], ["--limit", "50", *a.search_args]):
             key = para_key(hit)
             if key not in seen:
                 seen.add(key)
                 ranked.append(key)
+                hits.append(hit)
         ranking[q["id"]] = ranked
+        # Every evaluated system adds its first hits to the pool, so `judge` labels them.
+        add_to_pool(q["id"], hits[:POOL_FROM_RUNS], f"run:{a.name}")
         print(q["id"], len(ranked), flush=True)
     (run_dir / f"{a.name}.json").write_text(json.dumps(ranking, indent=1), encoding="utf-8")
 
@@ -198,22 +213,24 @@ def cmd_score(a: argparse.Namespace) -> None:
     graded = {q["id"]: {p: l for (qid, p), l in judged.items() if qid == q["id"]} for q in qs}
     with_answer = [q["id"] for q in qs if answers[q["id"]]]
     print(f"{len(with_answer)} questions with an answer paragraph, {len(qs) - len(with_answer)} without")
-    print(f"{'run':24} {'R@20':>6} {'R@50':>6} {'nDCG@10':>8} {'P@5':>6} {'unjudged@10':>11}")
+    print(f"{'run':24} {'S@5':>6} {'R@20':>6} {'R@50':>6} {'nDCG@10':>8} {'P@5':>6} {'unjudged@10':>11}")
     for name in a.names:
         ranking = json.loads((WORK / "runs" / f"{name}.json").read_text(encoding="utf-8"))
-        r20 = r50 = ndcg = p5 = unjudged = 0.0
+        s5 = r20 = r50 = ndcg = p5 = unjudged = 0.0
         for qid in with_answer:
             ranked = ranking.get(qid, [])
             rel = answers[qid]
-            r20 += len(rel & set(ranked[:20])) / len(rel)
-            r50 += len(rel & set(ranked[:50])) / len(rel)
+            s5 += any(p in rel for p in ranked[:5])
+            # Capped recall: a question with 40 answer paragraphs cannot have them all in 20.
+            r20 += len(rel & set(ranked[:20])) / min(len(rel), 20)
+            r50 += len(rel & set(ranked[:50])) / min(len(rel), 50)
             gains = [graded[qid].get(p, 0) for p in ranked[:10]]
             ideal = sorted(graded[qid].values(), reverse=True)[:10]
             ndcg += dcg(gains) / dcg(ideal) if dcg(ideal) else 0.0
             p5 += sum(1 for p in ranked[:5] if p in rel) / 5
             unjudged += sum(1 for p in ranked[:10] if p not in graded[qid])
         n = len(with_answer) or 1
-        print(f"{name:24} {r20 / n:6.3f} {r50 / n:6.3f} {ndcg / n:8.3f} {p5 / n:6.3f} {unjudged / n:11.1f}")
+        print(f"{name:24} {s5 / n:6.3f} {r20 / n:6.3f} {r50 / n:6.3f} {ndcg / n:8.3f} {p5 / n:6.3f} {unjudged / n:11.1f}")
 
 
 def main() -> None:

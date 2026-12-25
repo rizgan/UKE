@@ -148,19 +148,11 @@ impl AliasIndex {
         self.canonical.get(&n).cloned().unwrap_or(n)
     }
 
-    fn cluster_terms(&self, canon: &str) -> Vec<String> {
-        let mut out = vec![canon.to_string()];
-        for (variant, c) in &self.canonical {
-            if c == canon {
-                out.push(variant.clone());
-            }
-        }
-        out.sort();
-        out.dedup();
-        out
-    }
-
-    /// Map a document or query token to alias-backed index terms (exact, morph, spelling).
+    /// The canonical forms a document or query token stands for (exact, morph, spelling).
+    ///
+    /// A group is one index term, its canonical form: indexing and querying every variant
+    /// counted the concept once per variant. With 18 variants of «Yezidi», any paragraph
+    /// mentioning Yezidis outscored one with the rare word the question was about.
     fn resolve_alias_terms(&self, raw_normalized: &str) -> Vec<String> {
         let mut canons: Vec<String> = Vec::new();
         for form in match_surface_forms(raw_normalized) {
@@ -181,13 +173,9 @@ impl AliasIndex {
                 }
             }
         }
-        let mut out = Vec::new();
-        for canon in canons {
-            out.extend(self.cluster_terms(&canon));
-        }
-        out.sort();
-        out.dedup();
-        out
+        canons.sort();
+        canons.dedup();
+        canons
     }
 
     pub fn phrase_keys_in_tokens(&self, tokens: &[String]) -> Vec<String> {
@@ -284,26 +272,16 @@ impl AliasIndex {
     pub fn expand_query_tokens(&self, tokens: &[String]) -> Vec<String> {
         let phrase_keys = self.phrase_keys_in_tokens(tokens);
         let canon: Vec<String> = tokens.iter().map(|t| self.canonicalize_token(t)).collect();
-        let mut out = canon.clone();
+        let mut out = canon;
         for t in tokens {
-            out.extend(self.resolve_alias_terms(t));
-            for form in match_surface_forms(t) {
-                if !out.contains(&form) {
-                    out.push(form);
-                }
+            let aliased = self.resolve_alias_terms(t);
+            if aliased.is_empty() {
+                // Clitic and inflection forms of an ordinary word.
+                out.extend(match_surface_forms(t));
             }
+            out.extend(aliased);
         }
         self.append_phrase_expansion(&mut out, &phrase_keys);
-
-        for t in &canon {
-            let c = self.canonicalize_token(t);
-            out.push(c.clone());
-            for (variant, canon_t) in &self.canonical {
-                if canon_t == &c && variant != &c {
-                    out.push(variant.clone());
-                }
-            }
-        }
         out.sort();
         out.dedup();
         out
@@ -398,15 +376,27 @@ variants = ["\u0437\u043e\u0440\u043a\u0430 \u0444\u0435\u044f\u043b", "\u0632\u
         let inflected_place =
             tokenize("\u{041a}\u{0442}\u{0443}\u{043b}\u{0445}\u{043e}\u{0432}\u{0435}");
         let place_terms = idx.enrich_token_terms(&inflected_place);
-        let ar = normalize_token("كتلهوف");
-        let ru = normalize_token("Ктулхов");
-        assert!(
-            place_terms.iter().any(|t| t == &ar) && place_terms.iter().any(|t| t == &ru),
-            "place_terms={place_terms:?}"
-        );
+        // The inflected Russian form and an Arabic query meet in one term, the group's.
+        let group = idx.canonicalize_token(&normalize_token("كتلهوف"));
+        assert_eq!(group, idx.canonicalize_token(&normalize_token("Ктулхов")));
+        assert!(place_terms.contains(&group), "place_terms={place_terms:?}");
+        let query = idx.expand_query_tokens(&tokenize("كتلهوف"));
+        assert!(query.contains(&group), "query={query:?}");
         let doc = tokenize("وصلت زوركا فيال اليوم");
         let keys = idx.phrase_keys_in_tokens(&doc);
         assert!(keys.iter().any(|k| k == "pg:invented_hero"), "{keys:?}");
+    }
+
+    #[test]
+    fn a_group_is_one_term_however_many_variants_it_has() {
+        let idx = AliasIndex::from_toml(include_str!("../aliases.toml")).unwrap();
+        let query = idx.expand_query_tokens(&tokenize("الإيزيديين"));
+        let doc = idx.enrich_token_terms(&tokenize("الايزيديين"));
+        let shared: std::collections::BTreeSet<_> =
+            query.iter().filter(|t| doc.contains(t)).collect();
+        assert_eq!(shared.len(), 1, "query={query:?} doc={doc:?}");
+        let russian = idx.expand_query_tokens(&tokenize("езиды"));
+        assert!(russian.iter().any(|t| shared.contains(t)), "{russian:?}");
     }
 
     #[test]

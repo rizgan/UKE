@@ -34,7 +34,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 /// Bump when preprocess / BM25 inputs change in a way that must invalidate caches.
-pub const LEXICAL_PREPROCESS_ALGO_VERSION: u32 = 2;
+pub const LEXICAL_PREPROCESS_ALGO_VERSION: u32 = 3;
 
 const CACHE_FILE_MAGIC: &str = "uke-lexical-preprocess-v1";
 
