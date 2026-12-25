@@ -1,0 +1,14 @@
+
+book: 55 answerable questions (by UKE pool judgments)
+run                     S@5  DCG@10n    P@5  src@10 unjudged@10
+uke:ctx-hybrid-rerank200  0.964    0.792  0.775     nan         0.0
+uke:hybrid            0.873    0.560  0.473     nan         0.0
+ragflow               0.673    0.428  0.367     nan         0.0
+ragflow-rerank        0.709    0.549  0.527     nan         0.0
+
+book_independent: 60 answerable questions (by UKE pool judgments)
+run                     S@5  DCG@10n    P@5  src@10 unjudged@10
+uke:ctx-hybrid-rerank200  0.900    0.585  0.450   0.833         0.1
+uke:hybrid            0.633    0.342  0.240   0.367         0.0
+ragflow               0.383    0.202  0.127   0.367         0.0
+ragflow-rerank        0.483    0.260  0.190   0.400         0.0
