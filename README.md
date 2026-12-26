@@ -87,6 +87,24 @@ The experiment tests how supplemental passages affect the UKE reader. It does no
 
 **External benchmarks.** [haiku.rag](https://ggozad.github.io/haiku.rag/benchmarks/#frames) reports 90.63% with Qwen4-35B-A3B-FP8 and 90.15% with Inkling-2-Mini on 822 cases. The [original FRAMES study](https://aclanthology.org/2025.naacl-long.243/) reports 66% for multi-step retrieval on 824 questions. Different question sets, models, corpora and grading protocols preclude ranking these systems against the UKE sample.
 
+### Multi-hop retrieval: UKE vs HippoRAG 2
+
+[Experiment report](docs/acceptance/multihop-retrieval-bench.md) · HippoRAG 2 benchmark sets, first 50 questions each, full corpora · same models for all systems (BGE-M3, bge-reranker-v2-m3, local Qwen3.8-27B) · retrieval only
+
+Recall@5 is the share of gold passages among the first five results. "All in top 5" is the share of questions with every gold passage there.
+
+| # | System and mode | Multi-hop | LLM at indexing | LLM at query | MuSiQue R@5 | 2Wiki R@5 | HotpotQA R@5 | All in top 5 (MuSiQue / 2Wiki / HotpotQA) | s/question |
+|---|---|:---:|:---:|:---:|---:|---:|---:|---|---:|
+| 1 | Plain vector search, BGE-M3 (baseline RAG) | no | no | no | 45.0 | 70.5 | 86.0 | 10 / 38 / 72 % | 0.3 |
+| 2 | UKE lexical | no | no | no | 41.0 | 64.0 | 75.0 | 8 / 28 / 52 % | 0.3 |
+| 3 | UKE hybrid | no | no | no | 45.5 | 70.0 | 84.0 | 14 / 38 / 68 % | 0.6 |
+| 4 | UKE hybrid + reranker | no | no | no | 60.5 | 71.0 | 95.0 | 26 / 38 / 90 % | 1.3 |
+| 5 | HippoRAG 2 (graph RAG) | yes, graph | yes, every passage | 1 call | 61.3 | not run | not run | 38 / – / – % | 2.3 |
+| 6 | UKE + 1 follow-up query | yes, 1 step | no | 1 call | 74.3 | 94.5 | 99.0 | 48 / 80 / 98 % | 3–4 |
+| 7 | UKE + up to 2 follow-up queries | yes, ≤2 steps | no | ≤2 calls | **75.0** | **99.0** | **99.0** | **48 / 98 / 98 %** | 4–7 |
+
+HippoRAG 2 finds the next hop by walking a graph of LLM-extracted entities and facts. UKE has no graph in search; its multi-hop mode asks the LLM for a follow-up query and searches again. HippoRAG 2 ran on MuSiQue only: its graph needs LLM extraction over every passage, published only for MuSiQue. The follow-up used the product prompt on a local model instead of the paid OpenRouter model. With 50 questions per set, differences under about 7 points are within noise.
+
 ### Experimental vector search
 
 A local DiskANN F16 trial used 10,000 real vectors with 1,024 dimensions. On 12 held-out questions in Russian and Arabic, the index recovered **479 of 480** exact F32 top-20 neighbors (99.79%). This measures agreement with exhaustive search.

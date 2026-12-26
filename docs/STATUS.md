@@ -2,6 +2,14 @@
 
 Update this file when a meaningful step is finished. Newest first.
 
+## 2026-12-26 — multi-hop retrieval: UKE vs HippoRAG 2
+
+- MuSiQue / 2Wiki / HotpotQA, 50 questions each, same models (`docs/acceptance/multihop-retrieval-bench.md`).
+  MuSiQue R@5: UKE hybrid + rerank 60.5, HippoRAG 2 61.3, UKE + follow-up queries (local LLM) 75.0;
+  2Wiki / HotpotQA with follow-up 99 / 99.
+- Product follow-up still calls paid OpenRouter only; local provider and reranking in multi-hop are next.
+- Local DBs `musique_bench_t`, `wiki2_bench_t`, `hotpot_bench_t`; scripts in `tmp/musique_bench/`.
+
 ## 2026-12-25 — first book eval; reranker; search fixes
 
 - Database `ezidi_book`, corpus `ezidi-archive` (25 617 articles, 385 028 paragraphs), BGE-M3 on `:8888`,
