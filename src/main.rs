@@ -12,6 +12,7 @@ mod entities;
 mod eval_offline;
 mod evidence;
 mod extract;
+mod follow_up;
 mod hash;
 mod hybrid_search;
 mod import_doc;
@@ -155,6 +156,10 @@ enum Commands {
         /// Машиночитаемый JSON на stdout.
         #[arg(long)]
         json: bool,
+        /// Multi-hop: up to N supplemental queries proposed by an LLM (local first, capped cloud
+        /// fallback; see python/uke_reader/next_query.py). 0 = single search.
+        #[arg(long, default_value_t = 0)]
+        follow_ups: usize,
         #[arg(long, default_value = "")]
         database: String,
     },
@@ -699,6 +704,7 @@ async fn main() -> Result<()> {
             lang,
             mode,
             json,
+            follow_ups,
             database,
         } => {
             let cfg = db_config(&database)?;
@@ -723,6 +729,30 @@ async fn main() -> Result<()> {
             } else {
                 None
             };
+            if follow_ups > 0 {
+                let searcher = follow_up::Searcher {
+                    db: &db,
+                    cfg: &cfg,
+                    filters: &filters,
+                    aliases: &aliases,
+                    mode,
+                    embed: embed_client.as_ref(),
+                    rerank_pool: rerank.then_some(rerank_pool),
+                    collapse: collapse_reprints,
+                };
+                let (resp, steps) = follow_up::search(&searcher, &query, limit, follow_ups).await?;
+                if json {
+                    let mut out = serde_json::to_value(&resp)?;
+                    out["follow_ups"] = serde_json::json!(steps);
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    hybrid_search::emit(&resp, false);
+                    for step in &steps {
+                        println!("follow-up {step}");
+                    }
+                }
+                return Ok(());
+            }
             hybrid_search::search(
                 &db,
                 &cfg,

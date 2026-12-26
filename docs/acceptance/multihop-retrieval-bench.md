@@ -37,6 +37,10 @@ MuSiQue R@2: row 4 — 45.0, row 5 — 45.7, rows 6–7 — 57.2. R@5 by hops on
 The HippoRAG 2 paper (1000 questions, NV-Embed-v2 7B + Llama-3.3-70B) reports R@5 of about 75 / 90 / 96 on
 these sets; different sample and models, shown for orientation only.
 
+Product path (`uke search --follow-ups 2`, same questions, hybrid + rerank 100): with the 2B local model
+MARTHA-2B Q4 (the 27B model did not fit beside another GPU job) R@5 64.5, R@2 44.7, all in top 5 32 % —
+the generator model, not the mechanism, sets the gain.
+
 ## Limits
 
 - 50 questions per set: about ±6–7 points.

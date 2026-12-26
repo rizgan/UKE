@@ -4,6 +4,7 @@
     python scripts/book_eval.py judge  [--batch 12] [--workers 3]
     python scripts/book_eval.py run    NAME -- <extra uke search args>   (e.g. --mode hybrid)
     python scripts/book_eval.py score  NAME [NAME...]
+    python scripts/book_eval.py compare A B   (paired: McNemar on S@5/src@10, sign test on R@50)
     python scripts/book_eval.py agree  [--cli codex] [--sample 400]   (second judge, agreement)
     python scripts/book_eval.py verify NAME [--cli codex] [--top 10]  (answer check by a second model)
 
@@ -354,6 +355,45 @@ def cmd_score(a: argparse.Namespace) -> None:
               + (f" {src / len(sources):7.3f}" if sources else ""))
 
 
+def mcnemar_p(only_a: int, only_b: int) -> float:
+    """Exact two-sided McNemar test: binomial on the discordant questions."""
+    n, k = only_a + only_b, min(only_a, only_b)
+    if n == 0:
+        return 1.0
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+def cmd_compare(a: argparse.Namespace) -> None:
+    """Paired comparison of two runs on the same questions (S@5, src@10: McNemar; R@50: sign test)."""
+    judged = load_judgments()
+    answers: dict[str, set[str]] = {}
+    for (qid, p), label in judged.items():
+        if label == 2:
+            answers.setdefault(qid, set()).add(p)
+    sources: dict[str, set[str]] = {}
+    for line in JUDGMENTS.read_text(encoding="utf-8").splitlines():
+        j = json.loads(line)
+        if j.get("judge") == "source-of-question":
+            sources.setdefault(j["qid"], set()).add(j["para"])
+    runs = [json.loads((WORK / "runs" / f"{n}.json").read_text(encoding="utf-8")) for n in (a.a, a.b)]
+    qids = [q["id"] for q in questions() if q["id"] in answers]
+
+    def paired(name, pairs):
+        only_a = sum(1 for x, y in pairs if x and not y)
+        only_b = sum(1 for x, y in pairs if y and not x)
+        print(f"{name:8} {a.a}: {sum(x for x, _ in pairs)}/{len(pairs)}  {a.b}: {sum(y for _, y in pairs)}/{len(pairs)}"
+              f"  only {a.a}: {only_a}  only {a.b}: {only_b}  p={mcnemar_p(only_a, only_b):.3f}")
+
+    paired("S@5", [tuple(bool(answers[q] & set(r.get(q, [])[:5])) for r in runs) for q in qids])
+    if sources:
+        paired("src@10", [tuple(bool(sources[q] & set(r.get(q, [])[:10])) for r in runs) for q in sources])
+    r50 = [tuple(len(answers[q] & set(r.get(q, [])[:50])) / min(len(answers[q]), 50) for r in runs) for q in qids]
+    better = sum(1 for x, y in r50 if y > x)
+    worse = sum(1 for x, y in r50 if y < x)
+    print(f"R@50     mean {sum(x for x, _ in r50) / len(r50):.3f} -> {sum(y for _, y in r50) / len(r50):.3f}"
+          f"  {a.b} better on {better}, worse on {worse}  sign-test p={mcnemar_p(better, worse):.3f}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -369,13 +409,15 @@ def main() -> None:
     s = sub.add_parser("run"); s.add_argument("name"); s.add_argument("--only")
     s.add_argument("search_args", nargs=argparse.REMAINDER)
     s = sub.add_parser("score"); s.add_argument("names", nargs="+")
+    s = sub.add_parser("compare"); s.add_argument("a"); s.add_argument("b")
     a = p.parse_args()
     if getattr(a, "search_args", None) and a.search_args[0] == "--":
         a.search_args = a.search_args[1:]
     if a.cmd in ("pool", "run"):
         WORK.mkdir(parents=True, exist_ok=True)
         shutil.copy2(BUILT_UKE, UKE)
-    {"pool": cmd_pool, "judge": cmd_judge, "agree": cmd_agree, "verify": cmd_verify, "run": cmd_run, "score": cmd_score}[a.cmd](a)
+    {"pool": cmd_pool, "judge": cmd_judge, "agree": cmd_agree, "verify": cmd_verify, "run": cmd_run, "score": cmd_score,
+     "compare": cmd_compare}[a.cmd](a)
 
 
 if __name__ == "__main__":

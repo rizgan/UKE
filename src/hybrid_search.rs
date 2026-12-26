@@ -1092,7 +1092,7 @@ fn collapse_reprints(hits: Vec<HybridSearchHit>) -> Vec<HybridSearchHit> {
     kept
 }
 
-fn emit(resp: &HybridSearchResponse, json_out: bool) {
+pub fn emit(resp: &HybridSearchResponse, json_out: bool) {
     if json_out {
         if let Ok(s) = serde_json::to_string_pretty(resp) {
             println!("{s}");

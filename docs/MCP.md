@@ -131,6 +131,31 @@ An explicit `rerank: false` disables scoring even when a pool is supplied.
 {"query":"administrative history","mode":"hybrid","rerank":true,"rerank_pool":100,"limit":10}
 ```
 
+### Multi-hop by supplemental queries: `follow_ups`
+
+`follow_ups` (integer 0–3, default 0; CLI `uke search --follow-ups N`) adds up to N rounds after the
+first search. Each round an LLM sees the question and the six best passages so far and returns one
+query for the missing link or STOP; the query is searched with the same mode, reranking and filters.
+Per-query hit lists are interleaved round-robin (first occurrence of a paragraph wins), truncated to
+`limit`, and hits from supplemental queries carry `"via": "follow_up"`. The response adds
+`follow_ups`: one step per round with `round`, `status` (`query` | `stop` | `unavailable` |
+`search_error`), `query`, `provider` (`local` | `cloud`), `cost_usd`, `error`. A failed round ends the
+rounds and keeps the hits found so far. Not combinable with `task: "multi_hop"` (the frozen FRAMES path).
+
+The generator (`python/uke_reader/next_query.py`) tries the local OpenAI-compatible server first
+(`UKE_FOLLOWUP_LOCAL_URL`, else `UKE_LLM_BASE_URL`; skipped when all llama.cpp slots are busy or no
+answer within `UKE_FOLLOWUP_LOCAL_TIMEOUT`, default 30 s), then OpenRouter `openai/gpt-oss-120b` on
+DeepInfra with the key from `OPENROUTER_API_KEY` or `UKE_FOLLOWUP_DPAPI_FILE`. Cloud spend is
+reserved before each call in `UKE_CLOUD_LEDGER` (default `tmp/uke-cloud-ledger.sqlite`) and capped per
+day by `UKE_CLOUD_DAILY_USD` (default 3); an unverifiable provider receipt blocks the cloud for the rest
+of the day; `UKE_FOLLOWUP_CLOUD=0` disables it. Model quality matters: on 50 MuSiQue questions R@5 was
+60.5 without follow-ups, 64.5 with a 2B local model and 75.0 with Qwen3.8-27B
+([benchmark](acceptance/multihop-retrieval-bench.md)).
+
+```json
+{"query":"When was the person whose goals Messi's were compared to signed by Barcelona?","follow_ups":2,"rerank_pool":100,"limit":10}
+```
+
 Each reranked hit includes `rerank_score`. The server builds `reader_context`
 from the reordered hits. If either model service is unreachable or returns invalid data,
 the tool reports an error. To search without either service, pass

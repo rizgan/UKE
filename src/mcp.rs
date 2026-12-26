@@ -50,6 +50,7 @@ pub fn tool_defs() -> Value {
                     "language": {"type": "string", "enum": ["all", "ar", "ru"], "default": "all"},
                     "task": {"type": "string", "enum": ["search", "multi_hop", "verify"], "default": "search", "description": "Choose multi_hop only for explicit multi-hop question answering; verify uses single retrieval."},
                     "reader_anchor_count": {"type": "integer", "enum": [3, 6], "default": 6, "description": "Maximum initial ranked passages used to build reader_context."},
+                    "follow_ups": {"type": "integer", "minimum": 0, "maximum": 3, "default": 0, "description": "Multi-hop by supplemental queries: up to N LLM-proposed queries for missing links, searched with the same mode and reranking; hit lists are interleaved. Returns follow_ups steps. Not combinable with task multi_hop."},
                     "archive_id": {"type": "string", "description": "Optional archive filter."}
                 },
                 "required": ["query"],
@@ -409,6 +410,22 @@ fn multi_hop_task(args: &Value) -> Result<bool> {
     }
 }
 
+fn follow_up_rounds(args: &Value) -> Result<usize> {
+    match args.get("follow_ups") {
+        None => Ok(0),
+        Some(value) => value
+            .as_u64()
+            .filter(|n| *n <= crate::follow_up::MAX_FOLLOW_UPS as u64)
+            .map(|n| n as usize)
+            .with_context(|| {
+                format!(
+                    "follow_ups must be an integer from 0 to {}",
+                    crate::follow_up::MAX_FOLLOW_UPS
+                )
+            }),
+    }
+}
+
 fn search_mode(args: &Value, multi_hop: bool) -> Result<SearchMode> {
     SearchMode::parse(opt_str(args, "mode").unwrap_or(if multi_hop { "lexical" } else { "hybrid" }))
 }
@@ -524,6 +541,10 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             if multi_hop && (!matches!(mode, SearchMode::Lexical) || anchor_count != 6) {
                 anyhow::bail!("multi_hop requires lexical mode and six reader anchors");
             }
+            let follow_ups = follow_up_rounds(args)?;
+            if multi_hop && follow_ups > 0 {
+                anyhow::bail!("follow_ups is unavailable for task multi_hop");
+            }
             let lang = opt_str(args, "language").unwrap_or("all");
             let archive = opt_str(args, "archive_id");
             let filters = SearchFilters {
@@ -542,25 +563,46 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             } else {
                 None
             };
-            let resp = hybrid_search::search_quiet(
-                db,
-                cfg,
-                query,
-                limit,
-                &filters,
-                &state.aliases,
-                mode,
-                embed_ref,
-                &cfg.embed_model_sha256,
-                pool,
-                collapse,
-            )
-            .await?;
+            let mut steps = None;
+            let resp = if follow_ups > 0 {
+                let searcher = crate::follow_up::Searcher {
+                    db,
+                    cfg,
+                    filters: &filters,
+                    aliases: &state.aliases,
+                    mode,
+                    embed: embed_ref,
+                    rerank_pool: pool,
+                    collapse,
+                };
+                let (resp, s) =
+                    crate::follow_up::search(&searcher, query, limit, follow_ups).await?;
+                steps = Some(s);
+                resp
+            } else {
+                hybrid_search::search_quiet(
+                    db,
+                    cfg,
+                    query,
+                    limit,
+                    &filters,
+                    &state.aliases,
+                    mode,
+                    embed_ref,
+                    &cfg.embed_model_sha256,
+                    pool,
+                    collapse,
+                )
+                .await?
+            };
             let context =
                 reader_context::build(db, &cfg.corpus_id, query, &resp.hits, lang, anchor_count)
                     .await?;
             let mut payload = serde_json::to_value(resp)?;
             payload["reader_context"] = context;
+            if let Some(steps) = steps {
+                payload["follow_ups"] = json!(steps);
+            }
             if multi_hop {
                 followup_search(state, query, &filters, lang, limit, collapse, &mut payload).await;
             }
@@ -841,6 +883,15 @@ mod tests {
                 .as_str()
                 .unwrap()
                 .contains(message));
+        }
+    }
+
+    #[test]
+    fn follow_ups_are_bounded_integers() {
+        assert_eq!(follow_up_rounds(&json!({})).unwrap(), 0);
+        assert_eq!(follow_up_rounds(&json!({"follow_ups": 2})).unwrap(), 2);
+        for bad in [json!(4), json!(-1), json!("2"), json!(1.5)] {
+            assert!(follow_up_rounds(&json!({ "follow_ups": bad })).is_err());
         }
     }
 

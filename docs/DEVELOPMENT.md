@@ -58,6 +58,7 @@ encoding cached by `setup`, no network): Rust 194 passed; Python 175 passed, 29 
 ```powershell
 cargo run -- import --manifest .\manifest.txt
 cargo run -- search "terms" --limit 5 --json                 # --mode lexical|semantic|hybrid, --lang ar|ru|all
+cargo run -- search "question" --follow-ups 2                # multi-hop by LLM supplemental queries (docs/MCP.md)
 cargo run -- index                                           # embeddings for semantic/hybrid
 cargo run -- quote-open "uke://quote/<corpus>/<archive>/<sha>/<start>/<end>"
 cargo run -- extract --profile history|law|medicine ...      # needs local LLM
