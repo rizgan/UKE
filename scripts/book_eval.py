@@ -376,7 +376,15 @@ def cmd_compare(a: argparse.Namespace) -> None:
         if j.get("judge") == "source-of-question":
             sources.setdefault(j["qid"], set()).add(j["para"])
     runs = [json.loads((WORK / "runs" / f"{n}.json").read_text(encoding="utf-8")) for n in (a.a, a.b)]
-    qids = [q["id"] for q in questions() if q["id"] in answers]
+    # Pair only questions both runs answered (a run made with --only covers a subset).
+    common = set(runs[0]) & set(runs[1])
+    skipped = [q["id"] for q in questions() if q["id"] in answers and q["id"] not in common]
+    if skipped:
+        print(f"{len(skipped)} questions missing from a run and left out: {', '.join(skipped)}")
+    qids = [q["id"] for q in questions() if q["id"] in answers and q["id"] in common]
+    sources = {q: paras for q, paras in sources.items() if q in common}
+    if not qids:
+        raise SystemExit("no common questions with an answer paragraph")
 
     def paired(name, pairs):
         only_a = sum(1 for x, y in pairs if x and not y)

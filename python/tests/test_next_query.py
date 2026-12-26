@@ -40,7 +40,7 @@ def serve(slots, content, status=200):
 def env(monkeypatch, tmp_path):
     monkeypatch.setenv("UKE_CLOUD_LEDGER", str(tmp_path / "ledger.sqlite"))
     monkeypatch.delenv("UKE_CLOUD_DAILY_USD", raising=False)
-    monkeypatch.delenv("UKE_FOLLOWUP_CLOUD", raising=False)
+    monkeypatch.setenv("UKE_FOLLOWUP_CLOUD", "1")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("UKE_FOLLOWUP_DPAPI_FILE", raising=False)
     return monkeypatch
@@ -133,11 +133,65 @@ def test_unverified_receipt_blocks_cloud_for_the_day(env):
         nq.ask_cloud(prompt, key="zz-test-key", today="2026-12-26")
 
 
-def test_cloud_can_be_disabled(env):
-    env.setenv("UKE_FOLLOWUP_CLOUD", "0")
-    env.setattr(nq, "provider_key", lambda: pytest.fail("key read"))
-    with pytest.raises(nq.Busy, match="disabled"):
-        nq.ask_cloud("prompt")
+@pytest.mark.parametrize("value", [None, "0", "yes"])
+def test_cloud_needs_explicit_opt_in_even_with_a_key(env, value):
+    if value is None:
+        env.delenv("UKE_FOLLOWUP_CLOUD")
+    else:
+        env.setenv("UKE_FOLLOWUP_CLOUD", value)
+    env.setenv("OPENROUTER_API_KEY", "zz-test-key")
+    env.setenv("UKE_FOLLOWUP_LOCAL_URL", "http://127.0.0.1:9/v1")
+    def post(url, *_a, **_k):
+        if url == nq.CLOUD_URL:
+            pytest.fail("paid request without opt-in")
+        raise OSError("local down")
+    env.setattr(nq, "post", post)
+    out = nq.next_query("Who?", PASSAGES)
+    assert out["status"] == "unavailable" and "UKE_FOLLOWUP_CLOUD=1" in out["error"]
+
+
+def test_default_ledger_is_per_user_not_per_checkout(env, tmp_path):
+    env.delenv("UKE_CLOUD_LEDGER")
+    env.setattr(nq.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    env.chdir(tmp_path)
+    assert nq.ledger_path() == tmp_path / "home" / ".uke" / "cloud-ledger.sqlite"
+
+
+def test_redirect_never_forwards_the_key():
+    seen = []
+
+    class Target(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            seen.append(self.headers.get("Authorization"))
+            self.send_response(200)
+            self.end_headers()
+
+    target = HTTPServer(("127.0.0.1", 0), Target)
+
+    class Redirect(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            self.send_response(307)
+            self.send_header("Location", f"http://127.0.0.1:{target.server_port}/steal")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+    source = HTTPServer(("127.0.0.1", 0), Redirect)
+    for server in (target, source):
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with pytest.raises(OSError):
+            nq.post(f"http://127.0.0.1:{source.server_port}/v1", {}, 5,
+                    {"Authorization": "Bearer zz-test-key"})
+    finally:
+        target.shutdown()
+        source.shutdown()
+    assert seen == []
 
 
 def test_credential_never_leaves_in_output(env):

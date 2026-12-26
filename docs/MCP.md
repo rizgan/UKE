@@ -144,11 +144,13 @@ rounds and keeps the hits found so far. Not combinable with `task: "multi_hop"` 
 
 The generator (`python/uke_reader/next_query.py`) tries the local OpenAI-compatible server first
 (`UKE_FOLLOWUP_LOCAL_URL`, else `UKE_LLM_BASE_URL`; skipped when all llama.cpp slots are busy or no
-answer within `UKE_FOLLOWUP_LOCAL_TIMEOUT`, default 30 s), then OpenRouter `openai/gpt-oss-120b` on
-DeepInfra with the key from `OPENROUTER_API_KEY` or `UKE_FOLLOWUP_DPAPI_FILE`. Cloud spend is
-reserved before each call in `UKE_CLOUD_LEDGER` (default `tmp/uke-cloud-ledger.sqlite`) and capped per
-day by `UKE_CLOUD_DAILY_USD` (default 3); an unverifiable provider receipt blocks the cloud for the rest
-of the day; `UKE_FOLLOWUP_CLOUD=0` disables it. Model quality matters: on 50 MuSiQue questions R@5 was
+answer within `UKE_FOLLOWUP_LOCAL_TIMEOUT`, default 30 s). Only with the owner's explicit opt-in
+`UKE_FOLLOWUP_CLOUD=1` does it then call paid OpenRouter `openai/gpt-oss-120b` on DeepInfra, with the key
+from `OPENROUTER_API_KEY` or `UKE_FOLLOWUP_DPAPI_FILE` and without following redirects. Cloud spend is
+reserved before each call in one ledger per user (`UKE_CLOUD_LEDGER`, default
+`~/.uke/cloud-ledger.sqlite`, shared by every checkout and process) and capped per day by
+`UKE_CLOUD_DAILY_USD` (default 3); a failed call keeps its reservation, and an unverifiable provider
+receipt blocks the cloud for the rest of the day. Model quality matters: on 50 MuSiQue questions R@5 was
 60.5 without follow-ups, 64.5 with a 2B local model and 75.0 with Qwen3.8-27B
 ([benchmark](acceptance/multihop-retrieval-bench.md)).
 

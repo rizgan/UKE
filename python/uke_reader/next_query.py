@@ -6,9 +6,11 @@ Reads {"question": str, "passages": [{"title", "text"}]} on stdin, writes
 Local: an OpenAI-compatible server (llama.cpp) at UKE_FOLLOWUP_LOCAL_URL, else UKE_LLM_BASE_URL.
 It is skipped when every llama.cpp slot is busy, unreachable, or slower than
 UKE_FOLLOWUP_LOCAL_TIMEOUT seconds (default 30; a model squeezed out of GPU memory by another job
-answers in minutes, not seconds). Cloud: OpenRouter gpt-oss-120b on DeepInfra, only when a key is
-available (OPENROUTER_API_KEY or UKE_FOLLOWUP_DPAPI_FILE) and the daily spend recorded in the
-ledger stays under UKE_CLOUD_DAILY_USD (default 3). Set UKE_FOLLOWUP_CLOUD=0 to disable the cloud.
+answers in minutes, not seconds). Cloud (paid): OpenRouter gpt-oss-120b on DeepInfra, only with the
+owner's explicit opt-in UKE_FOLLOWUP_CLOUD=1, a key (OPENROUTER_API_KEY or UKE_FOLLOWUP_DPAPI_FILE),
+and while the day's spend in the ledger stays under UKE_CLOUD_DAILY_USD (default 3). The ledger is
+one per user (UKE_CLOUD_LEDGER, default ~/.uke/cloud-ledger.sqlite), so every checkout and process
+shares the same cap. Requests never follow redirects, so the key cannot be forwarded elsewhere.
 """
 
 import json
@@ -23,7 +25,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from .followup import PROMPT, provider_key, validate_query
+from .followup import PROMPT, NoRedirect, provider_key, validate_query
 
 UNITS = 10_000_000_000  # ledger amounts are integer units of 10^-10 USD
 RESERVATION = 19_087_360  # worst case of one call under max_price and the token caps below
@@ -31,6 +33,9 @@ CLOUD_URL = "https://openrouter.ai/api/v1/chat/completions"
 CLOUD_MODEL = "openai/gpt-oss-120b"
 SCHEMA = {"type": "object", "properties": {"query": {"type": "string"}},
           "required": ["query"], "additionalProperties": False}
+
+
+OPENER = urllib.request.build_opener(NoRedirect())
 
 
 class Busy(Exception):
@@ -53,8 +58,11 @@ def parse(content):
 def post(url, body, timeout, headers=()):
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json", **dict(headers)})
-    with urllib.request.urlopen(req, timeout=timeout) as reply:
-        return json.loads(reply.read(2_000_001), parse_float=Decimal)
+    with OPENER.open(req, timeout=timeout) as reply:
+        raw = reply.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("response too large")
+    return json.loads(raw, parse_float=Decimal)
 
 
 def local_base():
@@ -66,7 +74,7 @@ def slots_busy(base):
     """True when llama.cpp reports every slot processing; unknown counts as free."""
     root = base[:-3] if base.endswith("/v1") else base
     try:
-        with urllib.request.urlopen(root + "/slots", timeout=2) as reply:
+        with OPENER.open(root + "/slots", timeout=2) as reply:
             slots = json.loads(reply.read(200_000))
     except (OSError, ValueError):
         return False
@@ -91,7 +99,7 @@ def ask_local(prompt):
 
 def ledger_path():
     explicit = os.environ.get("UKE_CLOUD_LEDGER")
-    path = Path(explicit) if explicit else Path.cwd() / "tmp" / "uke-cloud-ledger.sqlite"
+    path = Path(explicit) if explicit else Path.home() / ".uke" / "cloud-ledger.sqlite"
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -147,8 +155,8 @@ def settle(path, attempt, response):
 
 
 def ask_cloud(prompt, key=None, today=None):
-    if os.environ.get("UKE_FOLLOWUP_CLOUD", "1") == "0":
-        raise Busy("cloud disabled")
+    if os.environ.get("UKE_FOLLOWUP_CLOUD") != "1":
+        raise Busy("cloud not enabled (UKE_FOLLOWUP_CLOUD=1)")
     key = key or provider_key()
     if not key:
         raise Busy("no cloud credential")

@@ -597,7 +597,13 @@ async fn call_tool(state: &McpState, name: &str, args: &Value) -> Result<Value> 
             };
             let context =
                 reader_context::build(db, &cfg.corpus_id, query, &resp.hits, lang, anchor_count)
-                    .await?;
+                    .await;
+            let context = match (context, &steps) {
+                (Ok(context), _) => context,
+                // Follow-up rounds degrade instead of failing: keep the hits already found.
+                (Err(e), Some(_)) => json!({"passages": [], "error": format!("{e:#}")}),
+                (Err(e), None) => return Err(e),
+            };
             let mut payload = serde_json::to_value(resp)?;
             payload["reader_context"] = context;
             if let Some(steps) = steps {
