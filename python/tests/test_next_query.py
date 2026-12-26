@@ -157,7 +157,8 @@ def test_default_ledger_is_per_user_not_per_checkout(env, tmp_path):
     assert nq.ledger_path() == tmp_path / "home" / ".uke" / "cloud-ledger.sqlite"
 
 
-def test_redirect_never_forwards_the_key():
+@pytest.mark.parametrize("code", [301, 302, 303, 307, 308])
+def test_redirect_never_forwards_the_key(code):
     seen = []
 
     class Target(BaseHTTPRequestHandler):
@@ -169,6 +170,8 @@ def test_redirect_never_forwards_the_key():
             self.send_response(200)
             self.end_headers()
 
+        do_GET = do_POST
+
     target = HTTPServer(("127.0.0.1", 0), Target)
 
     class Redirect(BaseHTTPRequestHandler):
@@ -176,7 +179,7 @@ def test_redirect_never_forwards_the_key():
             pass
 
         def do_POST(self):
-            self.send_response(307)
+            self.send_response(code)
             self.send_header("Location", f"http://127.0.0.1:{target.server_port}/steal")
             self.send_header("Content-Length", "0")
             self.end_headers()
@@ -185,7 +188,7 @@ def test_redirect_never_forwards_the_key():
     for server in (target, source):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with pytest.raises(OSError):
+        with pytest.raises(Exception):  # the 3xx itself surfaces as an error
             nq.post(f"http://127.0.0.1:{source.server_port}/v1", {}, 5,
                     {"Authorization": "Bearer zz-test-key"})
     finally:
