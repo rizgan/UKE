@@ -4,7 +4,7 @@ Work only in this repository unless a managed git worktree is explicitly assigne
 
 UKE (Universal Knowledge Engine) imports versioned Markdown corpora into SurrealDB, searches them (lexical / semantic / hybrid), and returns citations as exact byte ranges of a stored document version (`uke://quote/...`). Agents use it over MCP. See `README.md` (EN) / `README.ru.md` (RU).
 
-Start of session: read `docs/STATUS.md` (where work stopped) and `docs/DEVELOPMENT.md` (setup, commands).
+Start of session: read `docs/STATUS.md` (where work stopped), `docs/DONE.md` (what was already done or tried, with results — do not repeat) and `docs/DEVELOPMENT.md` (setup, commands). Add every finished experiment to `docs/DONE.md`.
 
 ## Repository map
 
