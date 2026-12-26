@@ -1,0 +1,7 @@
+2026-12-26: uke search --follow-ups 2 (generator gpt-oss-120b via OpenRouter), hybrid + rerank 100; full index; judgments after judging the new hits
+55 questions with an answer paragraph, 5 without
+run                         S@5   R@20   R@50  nDCG@10    P@5 unjudged@10
+fu0-hybrid-rerank100      0.945  0.645  0.656    0.795  0.753         0.0
+fu2-hybrid-rerank100      0.964  0.583  0.638    0.729  0.684         0.0
+S@5      fu0-hybrid-rerank100: 52/55  fu2-hybrid-rerank100: 53/55  only fu0-hybrid-rerank100: 0  only fu2-hybrid-rerank100: 1  p=1.000
+R@50     mean 0.656 -> 0.638  fu2-hybrid-rerank100 better on 13, worse on 20  sign-test p=0.296

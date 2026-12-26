@@ -7,8 +7,15 @@ Update this file when a meaningful step is finished. Newest first.
 - MuSiQue / 2Wiki / HotpotQA, 50 questions each, same models (`docs/acceptance/multihop-retrieval-bench.md`).
   MuSiQue R@5: UKE hybrid + rerank 60.5, HippoRAG 2 61.3, UKE + follow-up queries (local LLM) 75.0;
   2Wiki / HotpotQA with follow-up 99 / 99.
-- Product follow-up still calls paid OpenRouter only; local provider and reranking in multi-hop are next.
+- `uke search --follow-ups N` / MCP `follow_ups`: supplemental queries, local LLM first, opt-in OpenRouter
+  fallback (`UKE_FOLLOWUP_CLOUD=1`) capped at $3/day in `~/.uke/cloud-ledger.sqlite`; Codex review PASS.
+- On the book sets follow-ups gave no significant gain and lower nDCG@10 (book questions are single-hop):
+  stays opt-in. `scripts/book_eval.py compare` adds paired tests (McNemar / sign test).
+- Answer check stays on Codex (`python -m uke_reader check`, 60/60 + 40/40); gpt-oss-120b was worse
+  (best 52/60 + 40/40), not adopted.
+- OpenRouter key: DPAPI file from `UKE_FOLLOWUP_DPAPI_FILE` (replaced 2026-12-26).
 - Local DBs `musique_bench_t`, `wiki2_bench_t`, `hotpot_bench_t`; scripts in `tmp/musique_bench/`.
+- Next (agreed order): Arabic lemmas in BM25; compare another reranker (no re-embedding).
 
 ## 2026-12-25 — first book eval; reranker; search fixes
 

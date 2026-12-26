@@ -41,6 +41,31 @@ Product path (`uke search --follow-ups 2`, same questions, hybrid + rerank 100):
 MARTHA-2B Q4 (the 27B model did not fit beside another GPU job) R@5 64.5, R@2 44.7, all in top 5 32 % —
 the generator model, not the mechanism, sets the gain.
 
+## On the book corpus (2026-12-26)
+
+`uke search --follow-ups 2` with the cloud generator (OpenRouter gpt-oss-120b) on the book evaluation sets,
+new hits judged before scoring, paired tests (`scripts/book_eval.py compare`):
+
+| Set | Metric | No follow-ups | 2 follow-ups | Paired test |
+|---|---|---:|---:|---|
+| `eval/book` (55 answerable) | S@5 | 52/55 | 53/55 | p = 1.0 |
+| | R@20 / nDCG@10 / P@5 | 0.645 / 0.795 / 0.753 | 0.583 / 0.729 / 0.684 | R@50 better on 13, worse on 20, p = 0.30 |
+| `eval/book_independent` (60 answerable) | S@5 | 54/60 | 56/60 | p = 0.63 |
+| | src@10 | 25/30 | 27/30 | p = 0.50 |
+| | R@20 / nDCG@10 / P@5 | 0.711 / 0.752 / 0.450 | 0.693 / 0.709 / 0.407 | R@50 better on 16, worse on 17, p = 1.0 |
+
+No significant gain; ranking quality drops because supplemental hits displace direct answers. Book
+questions are mostly single-hop (the first search already finds an answer for 90–95 %), unlike MuSiQue
+chains. Follow-ups stay opt-in for chain questions; the default search is unchanged.
+Raw scores: `eval/*/results/2026-12-26-follow-ups.txt`; rankings `fu0-*.json`, `fu2-*.json`.
+
+**Answer check with a cheap cloud model.** The product answer check (`python -m uke_reader check`, Codex)
+was right on 60/60 answerable and 40/40 unanswerable independent questions. The same check on OpenRouter
+gpt-oss-120b was worse in every variant: 51/60 and 39/40 (reasoning low, ten passages per request), 52/60
+and 40/40 (medium), 49/60 and 38/40 (medium, one passage per request, prompt tuned on `eval/book`). With
+ten long Arabic passages per request it gave all of them the same label. Not adopted; code and labels
+kept locally in `tmp/answer_check_gptoss/`.
+
 ## Limits
 
 - 50 questions per set: about ±6–7 points.
